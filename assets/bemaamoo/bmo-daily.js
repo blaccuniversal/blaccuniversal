@@ -164,6 +164,7 @@
     var n = (el.name.value || '').trim().replace(/\s+/g, ' ').slice(0, 18);
     try { localStorage.setItem(KEYN, n); } catch (e) {}
     st.name = n || 'Player'; st.t0 = Date.now(); mark(today); put(st); paint();
+    try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'bemaamoo-daily-started', title: 'Bemaamoo: Daily Challenge started', event: true }); } catch (e) {}
   }
 
   /* ---------- play ---------- */

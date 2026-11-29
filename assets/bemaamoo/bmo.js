@@ -196,6 +196,7 @@
     getList(S.cat);
     show('game');
     readyScreen();
+    try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'bemaamoo-game-started', title: 'Bemaamoo: game started', event: true }); } catch (e) {}
   }
 
   function readyScreen() {
