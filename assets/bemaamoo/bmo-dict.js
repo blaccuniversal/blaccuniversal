@@ -1,11 +1,17 @@
-/* Bemaamoo — word definitions + citation, for the Words categories only.
-   Tries three independent free, no-key, CORS-enabled sources in order, since each has
-   real gaps the others don't: dictionaryapi.dev (Wiktionary snapshot), Datamuse (WordNet,
-   English only, covers short/obscure-but-real words well), then Wiktionary's own live REST
-   API (broadest coverage, including languages the other two don't reach, like Dutch and
-   Swahili). A word only counts as "not found" if none of the sources applicable to its
-   language have it. Other categories (names, places, franchises, Road Rage, etc.) aren't
-   wired up yet. */
+/* Bemaamoo — word definitions + citation.
+   Words categories: tries three independent free, no-key, CORS-enabled dictionary sources
+   in order, since each has real gaps the others don't: dictionaryapi.dev (Wiktionary
+   snapshot), Datamuse (WordNet, English only, covers short/obscure-but-real words well),
+   then Wiktionary's own live REST API (broadest coverage, including languages the other
+   two don't reach, like Dutch and Swahili). A word only counts as "not found" if none of
+   the sources applicable to its language have it.
+   Countries category: the list mixes plain English names, official long-form names, and
+   native/alternate spellings run together with no spaces (e.g. AMERICANSAMOA), so a
+   dictionary lookup doesn't apply. Instead this tries Wikipedia directly: an exact-title
+   summary lookup first, then Wikipedia's own page search (which resolves native names,
+   alternate spellings and run-together strings to the right article far better than a
+   dictionary would), falling back to a plain Wiktionary entry as a last resort.
+   Other categories (names, franchises, Road Rage, etc.) aren't wired up yet. */
 (function () {
   'use strict';
   var cache = {};
@@ -13,9 +19,11 @@
   // dictionaryapi.dev language codes
   var DAPI_LANG = { words_en: 'en', words_es: 'es', words_fr: 'fr', words_pt: 'pt-BR', words_de: 'de', words_it: 'it' };
   // Wiktionary's own REST API — has editions in far more languages, including nl/sw
-  var WIKT_LANG = { words_en: 'en', words_es: 'es', words_fr: 'fr', words_pt: 'pt', words_de: 'de', words_it: 'it', words_nl: 'nl', words_sw: 'sw' };
+  var WIKT_LANG = { words_en: 'en', words_es: 'es', words_fr: 'fr', words_pt: 'pt', words_de: 'de', words_it: 'it', words_nl: 'nl', words_sw: 'sw', countries: 'en' };
+  // categories that should be looked up as places/entities on Wikipedia, not in a dictionary
+  var WIKI_CATS = { countries: true };
 
-  function supports(catKey) { return !!(DAPI_LANG[catKey] || WIKT_LANG[catKey]); }
+  function supports(catKey) { return !!(DAPI_LANG[catKey] || WIKT_LANG[catKey] || WIKI_CATS[catKey]); }
 
   function stripHtml(s) { return String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
 
@@ -80,12 +88,41 @@
       .catch(function () { return { ok: false, reason: 'error' }; });
   }
 
+  function titleCase(w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }
+  function truncate(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; }
+
+  function wikiSummary(title) {
+    return fetchJson('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title))
+      .then(function (data) {
+        if (!data || data.type === 'disambiguation' || !data.extract) return null;
+        var url = (data.content_urls && data.content_urls.desktop && data.content_urls.desktop.page) || ('https://en.wikipedia.org/wiki/' + encodeURIComponent(title));
+        return { ok: true, pos: data.description || '', def: truncate(data.extract, 320), src: url };
+      });
+  }
+
+  function fromWikipedia(word) {
+    return wikiSummary(titleCase(word))
+      .then(function (res) {
+        if (res) return res;
+        // exact title missed (native name, alt spelling, or run together with no spaces) — let Wikipedia's own search resolve it
+        return fetchJson('https://en.wikipedia.org/w/rest.php/v1/search/page?q=' + encodeURIComponent(word) + '&limit=1')
+          .then(function (sr) {
+            var hit = sr && sr.pages && sr.pages[0];
+            if (!hit) return { ok: false, reason: 'not-found' };
+            return wikiSummary(hit.title).then(function (r2) { return r2 || { ok: false, reason: 'not-found' }; });
+          });
+      })
+      .catch(function () { return { ok: false, reason: 'error' }; });
+  }
+
   function lookup(word, catKey) {
     if (!supports(catKey)) return Promise.resolve({ ok: false, reason: 'unsupported' });
     var w = String(word || '').toLowerCase();
     var key = catKey + ':' + w;
     if (cache[key]) return Promise.resolve(cache[key]);
-    var sources = [fromDictionaryApiDev, fromDatamuse, fromWiktionaryRest];
+    var sources = WIKI_CATS[catKey]
+      ? [function (word2) { return fromWikipedia(word2); }, fromWiktionaryRest]
+      : [fromDictionaryApiDev, fromDatamuse, fromWiktionaryRest];
     var sawNotFound = false;
     function tryNext(i) {
       if (i >= sources.length) {
@@ -112,8 +149,8 @@
         '<p class="wdef__d">' + esc(state.def) + '</p>' +
         (state.src ? '<a class="wdef__src" href="' + esc(state.src) + '" target="_blank" rel="noopener">Source ↗</a>' : '');
     }
-    if (state && state.reason === 'not-found') return '<p class="wdef__none">No dictionary entry found for ' + esc(word) + '.</p>';
-    if (state && state.reason === 'error') return '<p class="wdef__none">Couldn’t reach the dictionary just now.</p>';
+    if (state && state.reason === 'not-found') return '<p class="wdef__none">No entry found for ' + esc(word) + '.</p>';
+    if (state && state.reason === 'error') return '<p class="wdef__none">Couldn’t reach the lookup service just now.</p>';
     return '';
   }
 
