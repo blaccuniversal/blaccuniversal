@@ -500,6 +500,11 @@ input,textarea{font-size:max(16px,1em)}
 .wdef__d{margin:0;font-size:15px;line-height:1.5;color:#e6e6e6}
 .wdef__src{align-self:flex-start;font-size:12px;font-weight:600;color:var(--tx2);text-decoration:none;border-bottom:1px solid var(--bd)}
 .wdef__src:hover{color:#fff;border-color:#fff}
+.feed li.has-def{flex-direction:column;align-items:stretch;gap:6px}
+.feed li.has-def .frow{display:flex;align-items:center;gap:8px}
+.feed li.has-def .frow span:not(.tag){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wdef--nested{margin:0 0 0 26px;padding-left:10px;border-left:1px solid var(--bd)}
+.wdef--nested .wdef__d{font-size:13px}
 
 /* time's up: the clock freezes at 0 and breathes slowly while the last turns are played */
 .clock.is-fin{color:#ff8b7a;border-color:#5a2a24;animation:clkbreathe 3.6s ease-in-out infinite}

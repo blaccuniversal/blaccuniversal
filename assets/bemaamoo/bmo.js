@@ -546,10 +546,13 @@
     $('[data-pfeed]').innerHTML = perkItems();
   }
 
-  /* word sheet: meaning + citation (Words categories only) and the perks that single word earned */
+  /* word sheet: meaning + citation (Words categories only) and the perks that single word earned.
+     A Maverick is itself a separate word (read down a column), so it gets its own nested definition. */
   function wordPerkItems(e) {
     var f = [];
-    e.mavs.forEach(function (m) { f.push('<li><span class="tag tag--mav">M</span><span>Maverick</span><em>+' + m.pts + '</em></li>'); });
+    e.mavs.forEach(function (m, mi) {
+      f.push('<li class="has-def"><div class="frow"><span class="tag tag--mav">M</span><span>' + esc(m.w) + '</span><em>+' + m.pts + '</em></div><div class="wdef wdef--nested" data-mav-def="' + mi + '"></div></li>');
+    });
     if (e.con) f.push('<li><span class="tag tag--con">C</span><span>Concord</span><em>+' + e.con + '</em></li>');
     if (e.acc) f.push('<li><span class="tag tag--acc">R</span><span>Regen</span><em>+' + e.acc + '</em></li>');
     if (e.key) f.push('<li><span class="tag tag--key">K</span><span>Keystone</span><em>+' + e.key + '</em></li>');
@@ -562,12 +565,26 @@
     $('[data-wd-w]').textContent = e.w;
     $('[data-wd-perks]').innerHTML = wordPerkItems(e);
     var defEl = $('[data-wd-def]');
-    if (!window.BmoDict || !BmoDict.supports(r.cat)) { defEl.innerHTML = ''; return; }
-    defEl.innerHTML = BmoDict.renderDef('loading');
-    BmoDict.lookup(e.w, r.cat).then(function (res) {
-      if ($('[data-sheet="word"]').hidden || $('[data-wd-w]').textContent !== e.w) return; // sheet moved on
-      defEl.innerHTML = BmoDict.renderDef(res, e.w);
-    });
+    var supported = window.BmoDict && BmoDict.supports(r.cat);
+    defEl.innerHTML = supported ? BmoDict.renderDef('loading') : '';
+    if (supported) {
+      BmoDict.lookup(e.w, r.cat).then(function (res) {
+        if ($('[data-sheet="word"]').hidden || $('[data-wd-w]').textContent !== e.w) return; // sheet moved on
+        defEl.innerHTML = BmoDict.renderDef(res, e.w);
+      });
+    }
+    if (supported) {
+      e.mavs.forEach(function (m, mi) {
+        var host = $('[data-wd-perks] [data-mav-def="' + mi + '"]');
+        if (!host) return;
+        host.innerHTML = BmoDict.renderDef('loading');
+        BmoDict.lookup(m.w, r.cat).then(function (res) {
+          var h2 = $('[data-wd-perks] [data-mav-def="' + mi + '"]');
+          if (!h2 || $('[data-sheet="word"]').hidden || $('[data-wd-w]').textContent !== e.w) return;
+          h2.innerHTML = BmoDict.renderDef(res, m.w);
+        });
+      });
+    }
   }
 
   /* messages under the board */

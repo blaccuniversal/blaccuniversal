@@ -115,7 +115,9 @@
     var e = entries(st)[i]; if (!e) return;
     var f = [];
     if (e.x) f.push('<li><span class="tag tag--x">' + (e.xBonus ? WORD_MULT + '×' : 'Found') + '</span><span>The word</span><em>+' + e.base + '</em></li>');
-    e.mavs.forEach(function (m) { f.push('<li><span class="tag tag--mav">M</span><span>Maverick</span><em>+' + m.pts + '</em></li>'); });
+    e.mavs.forEach(function (m, mi) {
+      f.push('<li class="has-def"><div class="frow"><span class="tag tag--mav">M</span><span>' + esc(m.w) + '</span><em>+' + m.pts + '</em></div><div class="wdef wdef--nested" data-mav-def="' + mi + '"></div></li>');
+    });
     if (e.con) f.push('<li><span class="tag tag--con">C</span><span>Concord</span><em>+' + e.con + '</em></li>');
     if (e.acc) f.push('<li><span class="tag tag--acc">R</span><span>Regen</span><em>+' + e.acc + '</em></li>');
     if (e.key) f.push('<li><span class="tag tag--key">K</span><span>Keystone</span><em>+' + e.key + '</em></li>');
@@ -124,12 +126,24 @@
     $('[data-wd-perks]').innerHTML = f.length ? f.reverse().join('') : '<li class="feed__none">None</li>';
     $('[data-sheet="word"]').hidden = false;
     var defEl = $('[data-wd-def]');
-    if (!window.BmoDict || !BmoDict.supports('words_en')) { defEl.innerHTML = ''; return; }
-    defEl.innerHTML = BmoDict.renderDef('loading');
-    BmoDict.lookup(e.w, 'words_en').then(function (res) {
-      if ($('[data-sheet="word"]').hidden || $('[data-wd-w]').textContent !== e.w) return;
-      defEl.innerHTML = BmoDict.renderDef(res, e.w);
-    });
+    var supported = window.BmoDict && BmoDict.supports('words_en');
+    defEl.innerHTML = supported ? BmoDict.renderDef('loading') : '';
+    if (supported) {
+      BmoDict.lookup(e.w, 'words_en').then(function (res) {
+        if ($('[data-sheet="word"]').hidden || $('[data-wd-w]').textContent !== e.w) return;
+        defEl.innerHTML = BmoDict.renderDef(res, e.w);
+      });
+      e.mavs.forEach(function (m, mi) {
+        var host = $('[data-wd-perks] [data-mav-def="' + mi + '"]');
+        if (!host) return;
+        host.innerHTML = BmoDict.renderDef('loading');
+        BmoDict.lookup(m.w, 'words_en').then(function (res) {
+          var h2 = $('[data-wd-perks] [data-mav-def="' + mi + '"]');
+          if (!h2 || $('[data-sheet="word"]').hidden || $('[data-wd-w]').textContent !== e.w) return;
+          h2.innerHTML = BmoDict.renderDef(res, m.w);
+        });
+      });
+    }
   }
   function perks() {
     var f = [];
