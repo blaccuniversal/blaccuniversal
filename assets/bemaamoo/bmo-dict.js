@@ -1,53 +1,105 @@
-/* Bemaamoo — word definitions + citation, for the Words categories only (dictionaryapi.dev, built on Wiktionary).
-   Other categories (names, places, franchises, Road Rage, etc.) aren't wired up yet. */
+/* Bemaamoo — word definitions + citation, for the Words categories only.
+   Tries three independent free, no-key, CORS-enabled sources in order, since each has
+   real gaps the others don't: dictionaryapi.dev (Wiktionary snapshot), Datamuse (WordNet,
+   English only, covers short/obscure-but-real words well), then Wiktionary's own live REST
+   API (broadest coverage, including languages the other two don't reach, like Dutch and
+   Swahili). A word only counts as "not found" if none of the sources applicable to its
+   language have it. Other categories (names, places, franchises, Road Rage, etc.) aren't
+   wired up yet. */
 (function () {
   'use strict';
-  var API = 'https://api.dictionaryapi.dev/api/v2/entries/';
-  // Category key -> dictionaryapi.dev language code. Dutch and Swahili aren't covered by this API yet.
-  var LANG = { words_en: 'en', words_es: 'es', words_fr: 'fr', words_pt: 'pt-BR', words_de: 'de', words_it: 'it' };
   var cache = {};
 
-  function supports(catKey) { return !!LANG[catKey]; }
+  // dictionaryapi.dev language codes
+  var DAPI_LANG = { words_en: 'en', words_es: 'es', words_fr: 'fr', words_pt: 'pt-BR', words_de: 'de', words_it: 'it' };
+  // Wiktionary's own REST API — has editions in far more languages, including nl/sw
+  var WIKT_LANG = { words_en: 'en', words_es: 'es', words_fr: 'fr', words_pt: 'pt', words_de: 'de', words_it: 'it', words_nl: 'nl', words_sw: 'sw' };
 
-  function firstDef(entries) {
-    for (var i = 0; i < entries.length; i++) {
-      var meanings = entries[i].meanings || [];
-      for (var m = 0; m < meanings.length; m++) {
-        var defs = meanings[m].definitions || [];
-        if (defs.length && defs[0].definition) {
-          return { pos: meanings[m].partOfSpeech || '', def: defs[0].definition, src: (entries[i].sourceUrls && entries[i].sourceUrls[0]) || '' };
-        }
-      }
-    }
-    return null;
+  function supports(catKey) { return !!(DAPI_LANG[catKey] || WIKT_LANG[catKey]); }
+
+  function stripHtml(s) { return String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+
+  function fetchJson(url) {
+    return fetch(url).then(function (r) {
+      if (r.status === 404) return null; // a clean "nothing here" answer, not a failure
+      if (!r.ok) throw 0;
+      return r.json();
+    });
   }
 
-  /* resolves to { ok:true, pos, def, src } or { ok:false, reason: 'unsupported'|'not-found'|'error' } */
-  function lookup(word, catKey) {
-    var lang = LANG[catKey];
-    if (!lang) return Promise.resolve({ ok: false, reason: 'unsupported' });
-    var w = String(word || '').toLowerCase();
-    var key = lang + ':' + w;
-    if (cache[key]) return Promise.resolve(cache[key]);
-    return fetch(API + lang + '/' + encodeURIComponent(w))
-      .then(function (r) {
-        if (r.status === 404) return null; // a real "the dictionary just doesn't have this word" answer, not a failure
-        if (!r.ok) throw 0; // anything else non-OK (5xx, rate-limited, etc.) is a genuine failure
-        return r.json();
-      })
+  /* each source resolves to { ok:true, pos, def, src } or { ok:false, reason:'not-found'|'error' } */
+  function fromDictionaryApiDev(word, catKey) {
+    var lang = DAPI_LANG[catKey];
+    if (!lang) return Promise.resolve({ ok: false, reason: 'not-found' });
+    return fetchJson('https://api.dictionaryapi.dev/api/v2/entries/' + lang + '/' + encodeURIComponent(word))
       .then(function (data) {
-        var f = data && Array.isArray(data) ? firstDef(data) : null;
-        var res = f
-          ? { ok: true, pos: f.pos, def: f.def, src: f.src || ('https://en.wiktionary.org/wiki/' + encodeURIComponent(w)) }
-          : { ok: false, reason: 'not-found' };
-        cache[key] = res;
-        return res;
+        if (!data) return { ok: false, reason: 'not-found' };
+        for (var i = 0; i < data.length; i++) {
+          var meanings = data[i].meanings || [];
+          for (var m = 0; m < meanings.length; m++) {
+            var defs = meanings[m].definitions || [];
+            if (defs.length && defs[0].definition) {
+              return { ok: true, pos: meanings[m].partOfSpeech || '', def: defs[0].definition, src: (data[i].sourceUrls && data[i].sourceUrls[0]) || ('https://en.wiktionary.org/wiki/' + encodeURIComponent(word)) };
+            }
+          }
+        }
+        return { ok: false, reason: 'not-found' };
       })
-      .catch(function () {
-        var res = { ok: false, reason: 'error' };
+      .catch(function () { return { ok: false, reason: 'error' }; });
+  }
+
+  function fromDatamuse(word, catKey) {
+    if (catKey !== 'words_en') return Promise.resolve({ ok: false, reason: 'not-found' }); // English (WordNet) only
+    return fetchJson('https://api.datamuse.com/words?sp=' + encodeURIComponent(word) + '&md=d&max=1')
+      .then(function (data) {
+        var hit = data && data[0];
+        if (!hit || hit.word.toLowerCase() !== word.toLowerCase() || !hit.defs || !hit.defs.length) return { ok: false, reason: 'not-found' };
+        var parts = hit.defs[0].split('\t'); // "n\tdefinition text"
+        var posMap = { n: 'noun', v: 'verb', adj: 'adjective', adv: 'adverb', u: '' };
+        return { ok: true, pos: posMap[parts[0]] || '', def: parts[1] || parts[0], src: 'https://en.wiktionary.org/wiki/' + encodeURIComponent(word) };
+      })
+      .catch(function () { return { ok: false, reason: 'error' }; });
+  }
+
+  function fromWiktionaryRest(word, catKey) {
+    var lang = WIKT_LANG[catKey];
+    if (!lang) return Promise.resolve({ ok: false, reason: 'not-found' });
+    return fetchJson('https://' + lang + '.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(word))
+      .then(function (data) {
+        if (!data) return { ok: false, reason: 'not-found' };
+        var sections = data[lang] || data.en || Object.values(data)[0];
+        if (!sections || !sections.length) return { ok: false, reason: 'not-found' };
+        for (var i = 0; i < sections.length; i++) {
+          var defs = sections[i].definitions || [];
+          if (defs.length && defs[0].definition) {
+            return { ok: true, pos: sections[i].partOfSpeech || '', def: stripHtml(defs[0].definition), src: 'https://' + lang + '.wiktionary.org/wiki/' + encodeURIComponent(word) };
+          }
+        }
+        return { ok: false, reason: 'not-found' };
+      })
+      .catch(function () { return { ok: false, reason: 'error' }; });
+  }
+
+  function lookup(word, catKey) {
+    if (!supports(catKey)) return Promise.resolve({ ok: false, reason: 'unsupported' });
+    var w = String(word || '').toLowerCase();
+    var key = catKey + ':' + w;
+    if (cache[key]) return Promise.resolve(cache[key]);
+    var sources = [fromDictionaryApiDev, fromDatamuse, fromWiktionaryRest];
+    var sawNotFound = false;
+    function tryNext(i) {
+      if (i >= sources.length) {
+        var res = { ok: false, reason: sawNotFound ? 'not-found' : 'error' };
         cache[key] = res;
         return res;
+      }
+      return sources[i](w, catKey).then(function (res) {
+        if (res.ok) { cache[key] = res; return res; }
+        if (res.reason === 'not-found') sawNotFound = true;
+        return tryNext(i + 1);
       });
+    }
+    return tryNext(0);
   }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
