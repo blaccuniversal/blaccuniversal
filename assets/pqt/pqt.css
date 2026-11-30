@@ -1654,8 +1654,8 @@ button,a,.pbtn,.hc-tab,select,input{touch-action:manipulation;-webkit-tap-highli
 .pq-store__head h1{margin:0;font-size:clamp(28px,5vw,40px);font-weight:600;letter-spacing:-.01em}
 .pq-store__head p{margin:0;font-size:14px;color:var(--mute);line-height:1.6;max-width:46ch}
 .pq-shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
-.pq-shop-card{display:flex;flex-direction:column;gap:0;text-decoration:none;color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:16px;overflow:hidden;background:#0d0d0d;transition:border-color .2s}
-.pq-shop-card:hover{border-color:rgba(255,255,255,.35)}
+.pq-shop-card{display:flex;flex-direction:column;gap:0;text-decoration:none;color:inherit;border:1px solid #1a1a1a;border-radius:2px;overflow:hidden;background:#050505;transition:border-color .2s}
+.pq-shop-card:hover{border-color:#3a3a3a}
 .pq-shop-card__img{display:block;aspect-ratio:4/5;background:#f4f4f4;overflow:hidden}
 .pq-shop-card__img img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
 .pq-shop-card:hover .pq-shop-card__img img{transform:scale(1.03)}
@@ -1663,9 +1663,9 @@ button,a,.pbtn,.hc-tab,select,input{touch-action:manipulation;-webkit-tap-highli
 .pq-shop-card__name{font-size:15px;font-weight:600}
 .pq-shop-card__meta{font-size:12px;color:var(--mute)}
 .pq-shop-card__price{margin-top:4px;font-family:var(--dot);font-weight:900;font-size:14px;color:var(--o2)}
-.pq-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:4/5;border:1px dashed rgba(255,255,255,.22);border-radius:16px;color:var(--dim);font-size:12px;text-align:center;padding:16px}
+.pq-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:4/5;border:1px dashed #2a2a2a;border-radius:2px;color:var(--dim);font-size:12px;text-align:center;padding:16px}
 .pq-soon b{color:var(--mute);font-size:13px;font-weight:600}
-.pq-host{display:flex;flex-direction:column;gap:16px;padding:clamp(18px,3vw,26px);border:1px solid rgba(255,255,255,.18);border-radius:18px;background:radial-gradient(ellipse 90% 60% at 100% 0%,rgba(226,70,28,.28),transparent 70%),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/22px 22px,#0d0d0d}
+.pq-host{display:flex;flex-direction:column;gap:16px;padding:clamp(18px,3vw,26px);border:1px solid #1a1a1a;border-radius:2px;border-top:2px solid var(--o2);background:#050505}
 .pq-host__head h2{margin:0 0 4px;font-size:clamp(20px,3.4vw,26px);font-weight:600}
 .pq-host__head p{margin:0;font-size:13px;color:var(--mute);line-height:1.6;max-width:48ch}
 .pq-host .field label,.pq-host .field legend{color:#c9c9c9}
@@ -1688,7 +1688,7 @@ button,a,.pbtn,.hc-tab,select,input{touch-action:manipulation;-webkit-tap-highli
 .pq-prod__price{margin:0;font-family:var(--dot);font-weight:900;font-size:22px;color:var(--o2)}
 .pq-prod__desc{margin:0;font-size:14px;line-height:1.65;color:#c9c9c9;max-width:52ch}
 .pq-tier{display:flex;flex-direction:column;gap:8px}
-.pq-tier label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.18);border-radius:12px;cursor:pointer;transition:border-color .2s,background .2s}
+.pq-tier label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #1a1a1a;border-radius:2px;cursor:pointer;transition:border-color .2s,background .2s}
 .pq-tier input{position:absolute;opacity:0;pointer-events:none}
 .pq-tier input:checked+div{color:#fff}
 .pq-tier label:has(input:checked){border-color:var(--o2);background:rgba(255,106,43,.08)}
@@ -1711,7 +1711,7 @@ button,a,.pbtn,.hc-tab,select,input{touch-action:manipulation;-webkit-tap-highli
 @media (max-width:760px){.pq-prod__wrap{grid-template-columns:1fr}.pq-prod__wrap .spin{position:static}}
 
 /* ============ Top-right menu ============ */
-.pq-menu-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background:transparent;border:1px solid rgba(255,255,255,.18);border-radius:10px;color:#fff;cursor:pointer;flex:none}
+.pq-menu-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background:transparent;border:1px solid #1a1a1a;border-radius:2px;color:#fff;cursor:pointer;flex:none}
 .pq-menu-btn:hover{border-color:rgba(255,255,255,.4)}
 .pq-menu{position:fixed;inset:0;z-index:70;background:#0b0b0b;display:flex;flex-direction:column;overflow-y:auto;animation:pqMenuIn .3s ease both}
 .pq-menu[hidden]{display:none}
