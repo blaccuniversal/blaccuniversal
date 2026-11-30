@@ -66,15 +66,23 @@
   /* ---------- Product page ---------- */
   var item = document.querySelector('[data-item]');
   if (item) {
-    var mainImg = document.querySelector('[data-main-img]');
-    var thumbs = item.parentElement.querySelectorAll('[data-thumb]');
-    thumbs.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        thumbs.forEach(function (b) { b.classList.remove('is-on'); });
-        btn.classList.add('is-on');
-        if (mainImg) mainImg.src = btn.getAttribute('data-thumb');
+    var flipStage = item.querySelector('[data-flip-stage]');
+    if (flipStage) {
+      var tapHint = item.querySelector('.pq-prod__taphint');
+      function toggleFlip() {
+        var flipped = flipStage.classList.toggle('is-flipped');
+        flipStage.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+        flipStage.setAttribute('aria-label', flipped ? 'Tap to see the front' : 'Tap to see the back');
+        if (tapHint) tapHint.textContent = flipped ? 'Tap the photo to see the front' : 'Tap the photo to see the back';
+      }
+      flipStage.addEventListener('click', toggleFlip);
+      flipStage.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleFlip();
+        }
       });
-    });
+    }
 
     var qtyIn = item.querySelector('[data-qty-input]');
     var priceMain = item.querySelector('[data-price-main]');

@@ -16,22 +16,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&amp;family=Open+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css?v=202611131546">
-<link rel="stylesheet" href="/assets/pqt/pqt.css?v=3011200205">
+<link rel="stylesheet" href="/assets/pqt/pqt.css?v=3011200220">
 </head>
 <body>
 <div class="pq-land2">
   <div class="pq-blur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <header class="pq-top"><a class="pq-brand" href="/"><svg viewBox="0 0 563 418" aria-hidden="true"><g fill="#ffffff"><rect x="0" y="0" width="128" height="128" rx="3"/><rect x="0" y="145" width="128" height="128" rx="3"/><rect x="145" y="145" width="128" height="128" rx="3"/><rect x="435" y="145" width="128" height="128" rx="3"/><rect x="0" y="290" width="128" height="128" rx="3"/><rect x="145" y="290" width="128" height="128" rx="3"/><rect x="290" y="290" width="128" height="128" rx="3"/><rect x="435" y="290" width="128" height="128" rx="3"/></g></svg><span>BLACC Universal</span></a></header>
+  <header class="pq-top"><a class="pq-brand" href="/"><svg viewBox="0 0 563 418" aria-hidden="true"><g fill="#ffffff"><rect x="0" y="0" width="128" height="128" rx="3"/><rect x="0" y="145" width="128" height="128" rx="3"/><rect x="145" y="145" width="128" height="128" rx="3"/><rect x="435" y="145" width="128" height="128" rx="3"/><rect x="0" y="290" width="128" height="128" rx="3"/><rect x="145" y="290" width="128" height="128" rx="3"/><rect x="290" y="290" width="128" height="128" rx="3"/><rect x="435" y="290" width="128" height="128" rx="3"/></g></svg><span>BLACC Universal</span></a><button class="pq-menu-btn" type="button" data-pq-menu-open aria-label="Open menu" aria-expanded="false" aria-controls="pq-menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18"/></svg></button></header>
   <main class="pq-board">
     <div class="pq-prod">
       <div><a class="pq-back" href="/pqt/store/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Store</a></div>
       <div class="pq-prod__wrap" data-item data-base-price="15000">
-        <div class="pq-prod__gal">
-          <img data-main-img src="/assets/img/pqt-store/pqt-tee-front.webp" alt="PQT Tee, front: black oversized tee with a small geometric monogram and ‘ESTD. MMXXIV’ on the chest" width="1000" height="1250">
-          <div class="pq-prod__thumbs">
-            <button type="button" class="is-on" data-thumb="/assets/img/pqt-store/pqt-tee-front.webp" aria-label="Show front"><img src="/assets/img/pqt-store/pqt-tee-front.webp" alt=""></button>
-            <button type="button" data-thumb="/assets/img/pqt-store/pqt-tee-back.webp" aria-label="Show back"><img src="/assets/img/pqt-store/pqt-tee-back.webp" alt=""></button>
+        <div class="spin spin--static">
+          <div class="spin__stage" data-flip-stage role="button" tabindex="0" aria-label="Tap to see the back" aria-pressed="false">
+            <img class="spin__single spin__single--front is-on" src="/assets/img/pqt-store/pqt-tee-front.webp" alt="PQT Tee, front: black oversized tee with a small geometric monogram and “ESTD. MMXXIV” on the chest" width="803" height="1000">
+            <img class="spin__single spin__single--back" src="/assets/img/pqt-store/pqt-tee-back.webp" alt="PQT Tee, back: “PEOPLE, QUESTS &amp; TRIUMPHS” printed across the back with a small “A project by BLACCUNIVERSAL” credit line beneath it" width="803" height="1000">
+            <div class="spin__shadow" aria-hidden="true"></div>
           </div>
+          <p class="pq-prod__taphint">Tap the photo to see the back</p>
         </div>
         <div class="pq-prod__info">
           <p class="eyebrow">PQT Merch</p>
@@ -128,6 +129,17 @@
   </div>
 </div>
 
-<script src="/assets/pqt/pqt-store.js?v=1"></script>
+<div class="pq-menu" id="pq-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="pq-menu__bar">
+    <a class="pq-brand" href="/pqt/"><svg viewBox="0 0 563 418" aria-hidden="true"><g fill="#ffffff"><rect x="0" y="0" width="128" height="128" rx="3"/><rect x="0" y="145" width="128" height="128" rx="3"/><rect x="145" y="145" width="128" height="128" rx="3"/><rect x="435" y="145" width="128" height="128" rx="3"/><rect x="0" y="290" width="128" height="128" rx="3"/><rect x="145" y="290" width="128" height="128" rx="3"/><rect x="290" y="290" width="128" height="128" rx="3"/><rect x="435" y="290" width="128" height="128" rx="3"/></g></svg><span>BLACC Universal</span></a>
+    <button class="pq-menu-btn" type="button" data-pq-menu-close aria-label="Close menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+  <nav class="pq-menu__list" aria-label="PQT">
+    <a class="pq-menu__item" href="/pqt/store/"><span class="pq-menu__item__t"><b>Store</b><span>PQT merch</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="pq-menu__item" href="/pqt/book/"><span class="pq-menu__item__t"><b>Book</b><span>Get a quote to host your event</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </nav>
+</div>
+<script src="/assets/pqt/pqt-store.js?v=2"></script>
+<script src="/assets/pqt/pqt-menu.js?v=1"></script>
 </body>
 </html>
