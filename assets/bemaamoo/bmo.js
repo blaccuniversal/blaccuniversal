@@ -384,7 +384,7 @@
       while (gi < gaps.length && gaps[gi].a <= i) { h += gapRow(gaps[gi], gi); gi++; }
       seq++;
       var cls = 'row' + (conAt[i] != null ? ' is-con' + conAt[i] : '') + (i === r.entries.length - 1 ? ' is-last' : '') + (e.acc ? ' is-acc' : '');
-      h += '<div class="' + cls + '" data-row="' + i + '"><span class="row__n">' + (solo() ? '' : '<i style="background:' + color(e.p) + '"></i>') + seq + '</span>';
+      h += '<div class="' + cls + '" data-row="' + i + '" data-act="word" data-wi="' + i + '"><span class="row__n">' + (solo() ? '' : '<i style="background:' + color(e.p) + '"></i>') + seq + '</span>';
       for (var c = 0; c < e.w.length; c++) {
         var k = i + ':' + (c + 1);
         var cc = 'cell' + (mav[k] ? ' is-mav' : '') + (i === lastAdded ? ' is-new' : '') + (fresh[k] && i !== lastAdded ? ' is-glow' : '');
@@ -544,6 +544,30 @@
     var sh = $('[data-sheet="perks"]'); if (!sh || sh.hidden || !G) return;
     $('[data-pscores]').innerHTML = sumRows(B.ranking(G, R()).filter(function (s) { return !(G.players[s.id] && G.players[s.id].out); }));
     $('[data-pfeed]').innerHTML = perkItems();
+  }
+
+  /* word sheet: meaning + citation (Words categories only) and the perks that single word earned */
+  function wordPerkItems(e) {
+    var f = [];
+    e.mavs.forEach(function (m) { f.push('<li><span class="tag tag--mav">M</span><span>Maverick</span><em>+' + m.pts + '</em></li>'); });
+    if (e.con) f.push('<li><span class="tag tag--con">C</span><span>Concord</span><em>+' + e.con + '</em></li>');
+    if (e.acc) f.push('<li><span class="tag tag--acc">R</span><span>Regen</span><em>+' + e.acc + '</em></li>');
+    if (e.key) f.push('<li><span class="tag tag--key">K</span><span>Keystone</span><em>+' + e.key + '</em></li>');
+    f.push('<li><span class="tag tag--w">+</span><span>Word score</span><em>+' + e.base + '</em></li>');
+    return f.reverse().join('');
+  }
+  function openWordSheet(i) {
+    var r = R(), e = r.entries[i]; if (!e) return;
+    openSheet('word');
+    $('[data-wd-w]').textContent = e.w;
+    $('[data-wd-perks]').innerHTML = wordPerkItems(e);
+    var defEl = $('[data-wd-def]');
+    if (!window.BmoDict || !BmoDict.supports(r.cat)) { defEl.innerHTML = ''; return; }
+    defEl.innerHTML = BmoDict.renderDef('loading');
+    BmoDict.lookup(e.w, r.cat).then(function (res) {
+      if ($('[data-sheet="word"]').hidden || $('[data-wd-w]').textContent !== e.w) return; // sheet moved on
+      defEl.innerHTML = BmoDict.renderDef(res, e.w);
+    });
   }
 
   /* messages under the board */
@@ -1426,6 +1450,7 @@
       case 'claimwho': claimWho = +t.getAttribute('data-p'); paintClaim(); break;
       case 'help': openSheet('help'); break;
       case 'perks': openSheet('perks'); paintPerks(); break;
+      case 'word': openWordSheet(+t.getAttribute('data-wi')); break;
       case 'close': closeSheets(); if (cur === 'game' && running) focusIn(); break;
       case 'newgame': openSheet('mode'); break;
       case 'daily': show('daily'); break;

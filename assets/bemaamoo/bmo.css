@@ -490,6 +490,16 @@ input,textarea{font-size:max(16px,1em)}
 .pk__h{margin:18px 0 10px}
 .feed--m{max-height:none;gap:10px;font-size:14px}
 .score__n b{color:inherit}
+.tag--w{color:var(--tx3);border:1px solid var(--bd);background:transparent;font-weight:600;letter-spacing:0}
+
+/* word sheet: meaning + citation */
+.wdef{margin:2px 0 4px;display:flex;flex-direction:column;gap:6px}
+.wdef:empty{display:none}
+.wdef__load,.wdef__none{margin:0;font-size:13px;color:var(--tx3)}
+.wdef__pos{margin:0;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
+.wdef__d{margin:0;font-size:15px;line-height:1.5;color:#e6e6e6}
+.wdef__src{align-self:flex-start;font-size:12px;font-weight:600;color:var(--tx2);text-decoration:none;border-bottom:1px solid var(--bd)}
+.wdef__src:hover{color:#fff;border-color:#fff}
 
 /* time's up: the clock freezes at 0 and breathes slowly while the last turns are played */
 .clock.is-fin{color:#ff8b7a;border-color:#5a2a24;animation:clkbreathe 3.6s ease-in-out infinite}

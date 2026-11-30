@@ -90,7 +90,8 @@
     var conAt = {}; B.concords(r).forEach(function (q) { for (var k = q.from; k <= q.to; k++) conAt[k] = (k === q.from ? ' is-con-s' : '') + (k === q.to ? ' is-con-e' : ''); });
     var h = '<div class="rows">';
     r.entries.forEach(function (e, i) {
-      h += '<div class="row' + (e.x ? ' is-x' : '') + (conAt[i] != null ? ' is-con' + conAt[i] : '') + (e.acc ? ' is-acc' : '') + '"><span class="row__n">' + (i + 1) + '</span>';
+      var tapAttrs = (box === el.board && !hide) ? ' data-d="word" data-wi="' + i + '"' : '';
+      h += '<div class="row' + (e.x ? ' is-x' : '') + (conAt[i] != null ? ' is-con' + conAt[i] : '') + (e.acc ? ' is-acc' : '') + '"' + tapAttrs + '><span class="row__n">' + (i + 1) + '</span>';
       for (var k = 0; k < e.w.length; k++) h += '<span class="cell' + (mav[i + ':' + (k + 1)] ? ' is-mav' : '') + '">' + (hide && e.x ? '' : e.w[k]) + '</span>';
       h += '<span class="row__pts">+' + e.total + (e.x ? (e.xBonus ? '<span class="tag tag--x" title="The full word, found in the first ' + WORD_WINDOW + ': ' + WORD_MULT + '× points">' + WORD_MULT + '×</span>' : '<span class="tag tag--x" title="The full word — found after the first ' + WORD_WINDOW + ', so no bonus">Found</span>') : '') + (e.mavs.length ? '<span class="tag tag--mav" title="Maverick">M</span>' : '') + (e.con ? '<span class="tag tag--con" title="Concord">C</span>' : '') + (e.acc ? '<span class="tag tag--acc" title="Regen">R</span>' : '') + (e.key ? '<span class="tag tag--key" title="Keystone">K</span>' : '') + '</span></div>';
     });
@@ -108,6 +109,27 @@
     strip(); board(el.board);
     el.undo.hidden = !entries(st).length;
     requestAnimationFrame(function () { el.board.scrollTop = el.board.scrollHeight; });
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function openWord(i) {
+    var e = entries(st)[i]; if (!e) return;
+    var f = [];
+    if (e.x) f.push('<li><span class="tag tag--x">' + (e.xBonus ? WORD_MULT + '×' : 'Found') + '</span><span>The word</span><em>+' + e.base + '</em></li>');
+    e.mavs.forEach(function (m) { f.push('<li><span class="tag tag--mav">M</span><span>Maverick</span><em>+' + m.pts + '</em></li>'); });
+    if (e.con) f.push('<li><span class="tag tag--con">C</span><span>Concord</span><em>+' + e.con + '</em></li>');
+    if (e.acc) f.push('<li><span class="tag tag--acc">R</span><span>Regen</span><em>+' + e.acc + '</em></li>');
+    if (e.key) f.push('<li><span class="tag tag--key">K</span><span>Keystone</span><em>+' + e.key + '</em></li>');
+    if (!e.x) f.push('<li><span class="tag tag--w">+</span><span>Word score</span><em>+' + e.base + '</em></li>');
+    $('[data-wd-w]').textContent = e.w;
+    $('[data-wd-perks]').innerHTML = f.length ? f.reverse().join('') : '<li class="feed__none">None</li>';
+    $('[data-sheet="word"]').hidden = false;
+    var defEl = $('[data-wd-def]');
+    if (!window.BmoDict || !BmoDict.supports('words_en')) { defEl.innerHTML = ''; return; }
+    defEl.innerHTML = BmoDict.renderDef('loading');
+    BmoDict.lookup(e.w, 'words_en').then(function (res) {
+      if ($('[data-sheet="word"]').hidden || $('[data-wd-w]').textContent !== e.w) return;
+      defEl.innerHTML = BmoDict.renderDef(res, e.w);
+    });
   }
   function perks() {
     var f = [];
@@ -365,6 +387,7 @@
       else if (a === 'shuffle') { var o = shuffled(base, Date.now() % 9973); el.tiles.innerHTML = o.map(function (l) { return '<button type="button" class="dtile" data-l="' + l + '">' + l + '</button>'; }).join(''); paintTiles(); }
       else if (a === 'undo') armUndo();
       else if (a === 'perks') perks();
+      else if (a === 'word') openWord(+t.getAttribute('data-wi'));
       else if (a === 'begin') begin();
       else if (a === 'finish') { el.fin.hidden = false; }
       else if (a === 'no') { el.fin.hidden = true; }
