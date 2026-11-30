@@ -1717,11 +1717,6 @@ button,a,.pbtn,.hc-tab,select,input{touch-action:manipulation;-webkit-tap-highli
 .pq-menu[hidden]{display:none}
 @keyframes pqMenuIn{from{opacity:0}to{opacity:1}}
 .pq-menu__bar{display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,4vw,48px)}
-.pq-menu__list{display:flex;flex-direction:column;gap:10px;width:min(92vw,620px);margin:clamp(8px,2vh,24px) auto 0;padding:0 clamp(0px,0vw,0px) 40px}
-.pq-menu__item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border:1px solid rgba(255,255,255,.18);border-radius:16px;color:#fff;text-decoration:none;background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/22px 22px,#0d0d0d;transition:border-color .2s}
-.pq-menu__item:hover{border-color:rgba(255,255,255,.35)}
-.pq-menu__item__t{display:flex;flex-direction:column;gap:2px}
-.pq-menu__item b{font-size:16px;font-weight:600}
-.pq-menu__item span{font-size:12px;color:var(--mute);font-weight:400}
-.pq-menu__item svg{flex:none;color:var(--mute)}
+.pq-menu__list{display:flex;flex-direction:column;gap:10px;width:min(92vw,620px);margin:clamp(8px,2vh,24px) auto 0;padding:0 0 40px}
+.pq-menu__list .pq-lblink{margin-top:0}
 body.pq-menu-open{overflow:hidden}
