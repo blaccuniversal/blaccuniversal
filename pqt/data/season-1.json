@@ -290,6 +290,69 @@
           "points": 16
         }
       ]
+    },
+    {
+      "week": 8,
+      "date": "2026-11-19",
+      "results": [
+        {
+          "team": "Sages",
+          "points": 42,
+          "players": [
+            "Emmanuel ThankGod",
+            "Henrietta",
+            "Mak",
+            "PK",
+            "Tomiwa",
+            "Tobi Adegbite"
+          ]
+        },
+        {
+          "team": "Minions",
+          "points": 31
+        },
+        {
+          "team": "Quiztopher Knowlan",
+          "points": 28
+        },
+        {
+          "team": "We Just Met",
+          "points": 27
+        }
+      ]
+    },
+    {
+      "week": 9,
+      "date": "2026-11-26",
+      "results": [
+        {
+          "team": "Sages",
+          "points": 47,
+          "players": [
+            "Adewole Ifeoluwa",
+            "Ajoke",
+            "Dada Emmanuel",
+            "Emmanuel ThankGod",
+            "Henrietta",
+            "Lawale Abiola",
+            "Mak",
+            "PK",
+            "Tobi Adegbite"
+          ]
+        },
+        {
+          "team": "Quiztopher Knowlan",
+          "points": 46
+        },
+        {
+          "team": "Minions",
+          "points": 42
+        },
+        {
+          "team": "We Just Met",
+          "points": 19
+        }
+      ]
     }
   ]
 }
