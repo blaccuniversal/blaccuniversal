@@ -30,9 +30,13 @@
     var key = lang + ':' + w;
     if (cache[key]) return Promise.resolve(cache[key]);
     return fetch(API + lang + '/' + encodeURIComponent(w))
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (r) {
+        if (r.status === 404) return null; // a real "the dictionary just doesn't have this word" answer, not a failure
+        if (!r.ok) throw 0; // anything else non-OK (5xx, rate-limited, etc.) is a genuine failure
+        return r.json();
+      })
       .then(function (data) {
-        var f = Array.isArray(data) ? firstDef(data) : null;
+        var f = data && Array.isArray(data) ? firstDef(data) : null;
         var res = f
           ? { ok: true, pos: f.pos, def: f.def, src: f.src || ('https://en.wiktionary.org/wiki/' + encodeURIComponent(w)) }
           : { ok: false, reason: 'not-found' };
