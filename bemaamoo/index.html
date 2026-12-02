@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/bemaamoo/bmo.css?v=72">
+<link rel="stylesheet" href="/assets/bemaamoo/bmo.css?v=73">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -392,6 +392,41 @@
       <li><b>Checking.</b> Words are checked against the category's word list. If a real word isn't in the list, the table can agree to count it anyway. A word can only be used once per round.</li>
       <li><b>Rounds.</b> A round ends when the timer runs out, the word limit is reached or you end it. Every round starts at zero, and the game total adds up all the rounds.</li>
     </ol>
+
+    <div class="howto-demo">
+      <h4 class="howto-demo__h">See it happen</h4>
+
+      <p class="howto-demo__lbl"><em class="c-mav">Maverick</em></p>
+      <div class="howto-demo__bd" style="--c:30px;--gap:3px">
+        <div class="row"><span class="row__n">1</span><span class="cell">A</span><span class="cell is-mav">C</span><span class="cell">T</span><span class="row__pts">+6</span></div>
+        <div class="row"><span class="row__n">2</span><span class="cell">C</span><span class="cell is-mav">A</span><span class="cell">R</span><span class="cell">D</span><span class="row__pts">+10</span></div>
+        <div class="row"><span class="row__n">3</span><span class="cell">A</span><span class="cell is-mav">T</span><span class="cell">E</span><span class="row__pts">+12<span class="tag tag--mav" title="Maverick">M</span></span></div>
+      </div>
+      <p class="howto-demo__x">ACT, CARD, ATE. Read the 2nd letter of each row down the board: C, A, T — CAT, a real word. ATE completes it, so on top of its own 6 points it also scores CAT's 6 — 12 in all.</p>
+
+      <p class="howto-demo__lbl"><em class="c-con">Concord</em></p>
+      <div class="howto-demo__bd" style="--c:30px;--gap:3px">
+        <div class="row is-con is-con-s"><span class="row__n">1</span><span class="cell">H</span><span class="cell">O</span><span class="cell">U</span><span class="cell">S</span><span class="cell">E</span><span class="row__pts">+15</span></div>
+        <div class="row is-con"><span class="row__n">2</span><span class="cell">T</span><span class="cell">A</span><span class="cell">B</span><span class="cell">L</span><span class="cell">E</span><span class="row__pts">+15</span></div>
+        <div class="row is-con is-con-e"><span class="row__n">3</span><span class="cell">C</span><span class="cell">H</span><span class="cell">A</span><span class="cell">I</span><span class="cell">R</span><span class="row__pts">+19<span class="tag tag--con" title="Concord">C</span></span></div>
+      </div>
+      <p class="howto-demo__x">HOUSE, TABLE, CHAIR — three 5-letter words in a row. CHAIR is the 3rd, so it scores its usual 15 plus a 4-point Concord bonus. A 4th word this length would score even more.</p>
+
+      <p class="howto-demo__lbl"><em class="c-acc">Regen</em></p>
+      <div class="howto-demo__bd" style="--c:30px;--gap:3px">
+        <div class="row"><span class="row__n">1</span><span class="cell">C</span><span class="cell">A</span><span class="cell">R</span><span class="cell">E</span><span class="row__pts">+10</span></div>
+        <div class="row is-acc"><span class="row__n">2</span><span class="cell">R</span><span class="cell">A</span><span class="cell">C</span><span class="cell">E</span><span class="row__pts">+15<span class="tag tag--acc" title="Regen">R</span></span></div>
+      </div>
+      <p class="howto-demo__x">CARE, then RACE — the exact same letters, rearranged. RACE scores its usual 10 plus a 5-point Regen bonus for being an anagram of the word right above it.</p>
+
+      <p class="howto-demo__lbl"><em class="c-key">Keystone</em></p>
+      <div class="howto-demo__bd" style="--c:30px;--gap:3px">
+        <div class="row"><span class="row__n">1</span><span class="cell">A</span><span class="cell">C</span><span class="cell">T</span><span class="row__pts">+6</span></div>
+        <div class="row is-acc"><span class="row__n">2</span><span class="cell">C</span><span class="cell">A</span><span class="cell">T</span><span class="row__pts">+10<span class="tag tag--acc" title="Regen">R</span></span></div>
+        <div class="row is-con is-con-s is-con-e"><span class="row__n">3</span><span class="cell">A</span><span class="cell is-mav">T</span><span class="cell">E</span><span class="row__pts">+19<span class="tag tag--mav" title="Maverick">M</span><span class="tag tag--con" title="Concord">C</span><span class="tag tag--key" title="Keystone">K</span></span></div>
+      </div>
+      <p class="howto-demo__x">ACT, CAT, ATE — all 3 letters long, so CAT already scores a Regen bonus (it's an anagram of ACT). Then ATE finishes it: 3 words of the same length in a row (Concord) <em>and</em> the 2nd letters spell CAT down the column (Maverick) — both at once, which earns the extra 5-point Keystone on top of everything else. 6 base + 6 Maverick + 2 Concord + 5 Keystone = 19.</p>
+    </div>
   </div>
 </div>
 

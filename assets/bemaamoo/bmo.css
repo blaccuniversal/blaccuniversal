@@ -88,6 +88,14 @@ svg{display:block}
 @media (min-width:700px){.sheet{align-items:center}.sheet__card{border-bottom:1px solid var(--bd)}.sheet__card--tall{height:min(720px,88vh)}}
 .howto{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.55;color:#cfcfcf}
 .howto b{color:#fff}
+.howto-demo{margin-top:18px;padding-top:16px;border-top:1px solid #1a1a1a;display:flex;flex-direction:column;gap:8px}
+.howto-demo__h{margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#7a7a7a}
+.howto-demo__lbl{margin:10px 0 0;font-size:15px;font-weight:700}
+.howto-demo__bd{display:flex;flex-direction:column;gap:var(--gap);overflow-x:auto}
+.howto-demo__bd .row__n{position:static;background:none}
+.howto-demo__bd .row__pts{position:static;background:none;box-shadow:none;gap:6px}
+.howto-demo__x{margin:0;font-size:14px;line-height:1.55;color:#9a9a9a}
+.howto-demo__x em{font-style:normal;font-weight:700}
 .howto em{font-style:normal;font-weight:700}
 .menu{display:flex;flex-direction:column;gap:10px}
 .search{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:1px solid var(--bd2);border-radius:2px;margin-bottom:8px}
