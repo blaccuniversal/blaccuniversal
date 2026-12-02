@@ -56,6 +56,8 @@ body.sv .field-row{margin-top:clamp(8px,2vh,18px);gap:16px}
 .sv-note{font-size:13px}
 body.sv .build__send{min-width:240px;min-height:56px;font-size:16px;font-weight:600;margin-top:6px}
 body.sv .build__done{padding:clamp(24px,6vh,56px) 0}
+.sv-promo{margin-top:clamp(20px,4vh,36px);padding-top:clamp(20px,4vh,32px);border-top:1px solid #1a1a1a;display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:100%}
+.sv-promo__t{margin:0;max-width:440px;font-size:15px;line-height:1.6;color:#b5b5b5}
 @media (max-width:640px){
   .sv-q input{margin-left:0;width:100%}
   .sv-lead br{display:none}
