@@ -94,6 +94,8 @@ svg{display:block}
 .howto-demo__bd{display:flex;flex-direction:column;gap:var(--gap);overflow-x:auto}
 .howto-demo__bd .row__n{position:static;background:none}
 .howto-demo__bd .row__pts{position:static;background:none;box-shadow:none;gap:6px}
+.howto-demo__v{width:100%;max-width:280px;display:block;margin:4px auto 0;border:1px solid #262626;border-radius:8px;background:#000}
+.howto-demo__x--v{text-align:center;margin-top:6px}
 .howto-demo__x{margin:0;font-size:14px;line-height:1.55;color:#9a9a9a}
 .howto-demo__x em{font-style:normal;font-weight:700}
 .howto em{font-style:normal;font-weight:700}
