@@ -3,26 +3,36 @@
    The host publishes one retained state message; screens and phones only read it. Phones send answers to the host's inbox. */
 (function (root) {
   'use strict';
-  var BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+  var BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
   var BASE = 'blaccuniversal/pqt/wr/v1/';
   var ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   function code() { var c = ''; for (var i = 0; i < 4; i++) c += ALPHA[Math.floor(Math.random() * ALPHA.length)]; return c; }
   function clean(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); }
 
+  /* Public test brokers can go slow or stall under load with no visible disconnect, and a single
+     publish can land silently if a connection is mid-reconnect. Rather than pick one broker and sit
+     on it, connect to every broker in BROKERS at once and publish/subscribe to all of them — whichever
+     one actually gets a message through first wins, and a stall on one is masked by the other. The
+     receiving end already de-dupes by timestamp (see view()'s take()), so getting the same message
+     twice is harmless. */
   function mq(o) {
-    var bi = 0, cl = null, dead = false, ok = false, t = null;
-    function go() {
+    var dead = false, conns = BROKERS.map(function (url) { return { url: url, cl: null }; });
+    function notify() { o.state(conns.some(function (c) { return c.cl && c.cl.connected; })); }
+    function go(c) {
       if (dead || !root.mqtt) return;
-      var url = BROKERS[bi % BROKERS.length]; ok = false;
-      try { cl = root.mqtt.connect(url, { clientId: 'wr_' + Math.random().toString(16).slice(2, 10), clean: true, connectTimeout: 8000, reconnectPeriod: 2500, keepalive: 20 }); } catch (e) { bi++; setTimeout(go, 1000); return; }
-      clearTimeout(t); t = setTimeout(function () { if (!ok) { try { cl.end(true); } catch (e) {} bi++; go(); } }, 10000);
-      cl.on('connect', function () { ok = true; o.state(true); (o.subs || []).forEach(function (s) { cl.subscribe(s); }); o.ready && o.ready(); });
-      cl.on('close', function () { o.state(false); }); cl.on('offline', function () { o.state(false); });
-      cl.on('message', function (topic, p) { var m; try { m = JSON.parse(p.toString()); } catch (e) { return; } o.msg(topic, m); });
-      cl.on('error', function () {});
+      try { c.cl = root.mqtt.connect(c.url, { clientId: 'wr_' + Math.random().toString(16).slice(2, 10), clean: true, connectTimeout: 8000, reconnectPeriod: 2000, keepalive: 20 }); }
+      catch (e) { setTimeout(function () { go(c); }, 1500); return; }
+      c.cl.on('connect', function () { notify(); (o.subs || []).forEach(function (s) { c.cl.subscribe(s); }); o.ready && o.ready(); });
+      c.cl.on('close', notify); c.cl.on('offline', notify);
+      c.cl.on('message', function (topic, p) { var m; try { m = JSON.parse(p.toString()); } catch (e) { return; } o.msg(topic, m); });
+      c.cl.on('error', function () {});
     }
-    go();
-    return { pub: function (topic, obj, retain) { if (cl && cl.connected) try { cl.publish(topic, JSON.stringify(obj), { qos: 0, retain: !!retain }); } catch (e) {} }, on: function () { return !!(cl && cl.connected); }, end: function () { dead = true; if (cl) try { cl.end(true); } catch (e) {} } };
+    conns.forEach(go);
+    return {
+      pub: function (topic, obj, retain) { var s = JSON.stringify(obj); conns.forEach(function (c) { if (c.cl && c.cl.connected) try { c.cl.publish(topic, s, { qos: 0, retain: !!retain }); } catch (e) {} }); },
+      on: function () { return conns.some(function (c) { return c.cl && c.cl.connected; }); },
+      end: function () { dead = true; conns.forEach(function (c) { if (c.cl) try { c.cl.end(true); } catch (e) {} }); }
+    };
   }
 
   /* Host: publish(state) to everyone, onIn(msg) for answers from phones. */

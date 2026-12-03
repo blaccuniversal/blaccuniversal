@@ -31,8 +31,14 @@
   var tt; function toast(msg, bad) { toastEl.textContent = msg; toastEl.hidden = false; toastEl.classList.toggle('is-bad', !!bad); clearTimeout(tt); tt = setTimeout(function () { toastEl.hidden = true; }, 2600); }
 
   /* ---------- engine actions ---------- */
+  var burstT = [];
+  // A single MQTT publish can land silently if the host's connection to the broker is mid-reconnect
+  // right when a battle starts — a real risk on patchy wifi. Re-send the fresh state a couple more
+  // times over the next second so the screen catches up almost at once instead of waiting for the
+  // slower heartbeat below.
+  function burst() { broadcast(); burstT.forEach(clearTimeout); burstT = [setTimeout(broadcast, 250), setTimeout(broadcast, 900)]; }
   function act(fn, msg) {
-    try { var r = fn(); save(); events(); broadcast(); render(); if (msg) toast(msg); maybeAutoPublish(); return r; }
+    try { var r = fn(); save(); events(); burst(); render(); if (msg) toast(msg); maybeAutoPublish(); return r; }
     catch (e) { if (e && e.code) toast(e.message, true); else { toast('Something went wrong. Nothing was changed.', true); console.error(e); } save(); render(); return null; }
   }
 
@@ -336,7 +342,7 @@
     if ('cfgsave' in d) return act(function () { E.setConfig(T, readCfg()); }, 'Settings saved.');
     if ('start' in d) return act(function () { E.setConfig(T, readCfg()); T.pins = {}; T.teams.forEach(function (t) { T.pins[t.id] = String(100 + Math.floor(Math.random() * 900)); }); E.start(T); tab = 'play'; }, 'Tournament started.');
     if (d.tab) { tab = d.tab; render(); return; }
-    if (d.v && x.parentNode.hasAttribute('data-scene')) { scene = d.v; broadcast(); render(); return; }
+    if (d.v && x.parentNode.hasAttribute('data-scene')) { scene = d.v; burst(); render(); return; }
     if ('opensc' in d) { window.open('/pqt/wordrace/screen/?c=' + encodeURIComponent(T.room), 'wrscreen', 'width=1280,height=720'); return; }
     if ('newroom' in d) { T.room = WRLink.code(); save(); joined = {}; startLink(); render(); return; }
     if ('pause' in d) return act(function () { var m = curMatchup(), b = m && E.curBattle(m); if (!T.paused) { T.pausedSpin = b ? spinLeft(b) : null; T.pausedLeft = b ? left(b) : null; E.pause(T, true); } else { if (b && T.pausedSpin) b.rollAt = Date.now() + T.pausedSpin; else if (b && T.pausedLeft != null) b.rollAt = Date.now() - (b.secs * 1000 - T.pausedLeft); T.pausedLeft = null; T.pausedSpin = null; E.pause(T, false); } });
@@ -391,7 +397,7 @@
     var lt = left(b); el.textContent = lt <= 0 ? 'Time' : fmt(lt); el.classList.toggle('is-low', lt > 0 && lt < 6000); el.classList.toggle('is-up', lt <= 0);
     if (lt <= 0 && !timeUp && !T.paused) { timeUp = true; push('time', {}); broadcast(); var tb = app.querySelector('[data-timeout]'); if (tb) tb.classList.add('pbtn--o'); }
   }, 200);
-  setInterval(function () { if (T && T.status === 'live') broadcast(); }, 5000); // keeps late joiners and clocks in step
+  setInterval(function () { if (T && T.status === 'live') broadcast(); }, 2000); // keeps late joiners and clocks in step
 
   /* ---------- boot ---------- */
   if (EMBED) { if (EMBED_T) load(EMBED_T); } else { var cur = ls('wr_cur'); if (cur) load(cur); }

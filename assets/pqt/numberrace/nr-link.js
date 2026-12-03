@@ -4,7 +4,7 @@
    The host publishes one retained state message; screens and phones only read it. Phones send answers to the host's inbox. */
 (function (root) {
   'use strict';
-  var BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+  var BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
   var BASE = 'blaccuniversal/pqt/nr/v1/';
   var ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   function code() { var c = ''; for (var i = 0; i < 4; i++) c += ALPHA[Math.floor(Math.random() * ALPHA.length)]; return c; }
