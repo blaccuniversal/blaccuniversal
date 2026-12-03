@@ -104,6 +104,7 @@
     else if (e.k === 'matchup') overlay('wrs-ov--win', '<span class="wrs-ov__k">' + (d.kind === 'tb' ? 'Through on the tie-break' : d.kind === 'duel' ? 'Matchup winner' : (d.label ? esc(d.label) + ' · ' : '') + 'Bangarang winner') + '</span><div class="wrs-ov__big" style="font-size:11vh">' + esc(d.rank[0]) + '</div>' + (d.kind === 'tb' ? '' : '<span class="wrs-ov__mid">' + d.rank.map(function (n, i) { return esc(n) + ' ' + d.pts[i]; }).join(' · ') + '</span>'), 4200);
     else if (e.k === 'tiebreak') overlay('wrs-ov--rev', '<span class="wrs-ov__k">Level in the table</span><div class="wrs-ov__mid">' + d.teams.map(esc).join(' · ') + '</div><span class="wrs-ov__sub">Tie-break: first correct answer goes through</span>', 4000);
     else if (e.k === 'round') overlay('', '<span class="wrs-ov__k">Next stage</span><div class="wrs-ov__big" style="font-size:12vh">' + esc(d.label) + '</div>', 2800);
+    else if (e.k === 'reveal') overlay('wrs-ov--rev', '<span class="wrs-ov__k">The answer was</span><div class="wrs-ov__big">' + d.x + ' ' + esc(SYM[d.op] || '+') + ' ' + d.y + ' = ' + d.target + '</div>', 3200);
     else next();
   }
   function reason(r) { return { empty: 'No answer', wrong: 'Not correct', correct: '' }[r] || 'Wrong'; }

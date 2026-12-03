@@ -34,8 +34,14 @@
   var tt; function toast(msg, bad) { toastEl.textContent = msg; toastEl.hidden = false; toastEl.classList.toggle('is-bad', !!bad); clearTimeout(tt); tt = setTimeout(function () { toastEl.hidden = true; }, 2600); }
 
   /* ---------- engine actions ---------- */
+  var burstT = [];
+  // A single MQTT publish can land silently if the host's connection to the broker is mid-reconnect
+  // right when a battle starts — a real risk on patchy wifi. Re-send the fresh state a couple more
+  // times over the next second so the screen catches up almost at once instead of waiting for the
+  // slower 2s heartbeat below.
+  function burst() { broadcast(); burstT.forEach(clearTimeout); burstT = [setTimeout(broadcast, 250), setTimeout(broadcast, 900)]; }
   function act(fn, msg) {
-    try { var r = fn(); save(); events(); broadcast(); render(); if (msg) toast(msg); return r; }
+    try { var r = fn(); save(); events(); burst(); render(); if (msg) toast(msg); return r; }
     catch (e) { if (e && e.code) toast(e.message, true); else { toast('Something went wrong. Nothing was changed.', true); console.error(e); } save(); render(); return null; }
   }
 
@@ -50,6 +56,7 @@
       else if (a.act === 'matchup-done') { k = 'matchup'; var dm = T.matchups[a.matchup]; d = { kind: a.kind, rank: a.rank.map(function (x) { return E.tname(T, x); }), pts: a.rank.map(function (x) { return a.pts[x]; }), label: dm ? dm.label : '' }; }
       else if (a.act === 'tiebreak-open') { k = 'tiebreak'; d = { teams: a.teams.map(function (x) { return E.tname(T, x); }), slots: a.slots }; }
       else if (a.act === 'stage-open') { k = 'round'; d = { label: a.label }; }
+      else if (a.act === 'reveal') { k = 'reveal'; d = { x: a.x, y: a.y, op: a.op, target: a.target }; }
       else if (a.act === 'champion') { k = 'champion'; d = { team: E.tname(T, a.team) }; scene = 'battle'; toParent({ t: 'scene', v: 'battle' }); var sm = E.summary(T); var ru = T.teams.filter(function (x) { return sm[x.id].final && x.id !== a.team; })[0]; toParent({ t: 'done', id: T.id, champion: d.team, runner: ru ? ru.name : '', teams: T.teams.map(function (x) { return { name: x.name, pts: sm[x.id].pts, won: sm[x.id].won, mWon: sm[x.id].mWon, game: sm[x.id].game }; }) }); }
       if (k) push(k, d);
     }
@@ -213,13 +220,14 @@
         return h + (T.config.answerMode === 'phones' ? pinsCard() : '');
       }
       h += '<div class="wr-letters"><span class="wr-letter">' + b.x + '</span><span class="wr-arrow">' + esc(SYM[b.op]) + '</span><span class="wr-letter">' + b.y + '</span></div>' +
-        '<p class="wr-tier">' + V.tierLabel(b.tier) + (b.rolls.length ? ' · new numbers ×' + b.rolls.length : '') + ' · Answer: <b>' + b.target + '</b></p>' +
+        '<p class="wr-tier">' + V.tierLabel(b.tier) + (b.rolls.length ? ' · new numbers ×' + b.rolls.length : '') + ' · Answer: <b>' + b.target + '</b>' + (b.revealed ? ' · shown on screen' : '') + '</p>' +
         '<div class="wr-clock' + (lt <= 0 ? ' is-up' : lt < 6000 ? ' is-low' : '') + '" data-clock>' + (lt <= 0 ? 'Time' : fmt(lt)) + '</div>' +
         '<input class="hc-input wr-word" data-ans inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Answer (optional)">' +
         '<p class="wr-check" data-check></p>' +
         '<div class="wr-award wr-award--' + b.part.length + '">' + b.part.map(function (x) { return '<button class="pbtn pbtn--good pbtn--lg" data-award="' + x + '" type="button">' + esc(E.tname(T, x)) + ' got it</button>'; }).join('') +
         b.part.map(function (x) { return '<button class="pbtn pbtn--bad pbtn--sm" data-wrong="' + x + '" type="button">' + esc(E.tname(T, x)) + ': wrong</button>'; }).join('') + '</div>' +
-        '<button class="pbtn pbtn--block wr-mt' + (lt <= 0 ? ' pbtn--o' : '') + '" data-timeout type="button">Time’s up · new numbers</button>';
+        '<div class="hc-row wr-mt"><button class="pbtn pbtn--block' + (lt <= 0 ? ' pbtn--o' : '') + '" data-timeout type="button" style="flex:1">Time’s up · new numbers</button>' +
+        '<button class="pbtn pbtn--ghost' + (b.revealed ? ' is-on' : '') + '" data-reveal type="button" style="flex:none">' + (b.revealed ? 'Revealed' : 'Reveal answer') + '</button></div>';
     }
     h += battleLog(m) + '</section>';
     var done = lastFinished();
@@ -271,6 +279,7 @@
       case 'battle-start': s = (a.tb ? 'Decider' : 'Battle ' + a.battle) + ': ' + a.x + ' ' + esc(SYM[a.op]) + ' ' + a.y; break;
       case 'answer': s = n(a.team) + ' ' + (a.value != null ? '“' + esc(a.value) + '”' : '(called out)') + ' ' + (a.ok ? '✓' : '✗ ' + (E.REASONS[a.reason] || '')) + (a.by === 'host' ? ' (host)' : ''); break;
       case 'timeout': s = 'Time up · new numbers ' + esc(a.next); break;
+      case 'reveal': s = 'Answer revealed on screen: ' + a.x + ' ' + esc(SYM[a.op]) + ' ' + a.y + ' = ' + a.target; break;
       case 'matchup-done': var mm = T.matchups[a.matchup]; s = mm && mm.rank ? esc(resultLine(mm)) : 'Matchup finished'; break;
       case 'override': s = 'Host ' + (a.ok ? 'accepted' : 'rejected') + ' “' + esc(a.value) + '”' + (a.note ? ' · ' + esc(a.note) : ''); break;
       case 'correction': s = 'Correction ' + (a.delta > 0 ? '+' : '') + a.delta + ' to ' + n(a.team) + ', battle ' + a.battle + ' · “' + esc(a.reason) + '”'; break;
@@ -308,7 +317,7 @@
     if ('cfgsave' in d) return act(function () { E.setConfig(T, readCfg()); }, 'Settings saved.');
     if ('start' in d) return act(function () { E.setConfig(T, readCfg()); T.pins = {}; T.teams.forEach(function (t) { T.pins[t.id] = String(100 + Math.floor(Math.random() * 900)); }); E.start(T); tab = 'play'; }, 'Tournament started.');
     if (d.tab) { tab = d.tab; render(); return; }
-    if (d.v && x.parentNode.hasAttribute('data-scene')) { scene = d.v; broadcast(); render(); return; }
+    if (d.v && x.parentNode.hasAttribute('data-scene')) { scene = d.v; burst(); render(); return; }
     if ('opensc' in d) { window.open('/pqt/numberrace/screen/?c=' + encodeURIComponent(T.room), 'nrscreen', 'width=1280,height=720'); return; }
     if ('newroom' in d) { T.room = NRLink.code(); save(); joined = {}; startLink(); render(); return; }
     if ('pause' in d) return act(function () { var m = curMatchup(), b = m && E.curBattle(m); if (!T.paused) { T.pausedSpin = b ? spinLeft(b) : null; T.pausedLeft = b ? left(b) : null; E.pause(T, true); } else { if (b && T.pausedSpin) b.rollAt = Date.now() + T.pausedSpin; else if (b && T.pausedLeft != null) b.rollAt = Date.now() - (b.secs * 1000 - T.pausedLeft); T.pausedLeft = null; T.pausedSpin = null; E.pause(T, false); } });
@@ -322,6 +331,12 @@
     }
     if (d.wrong) { var m3 = curMatchup(); var w3 = draft.trim(); draft = ''; return act(function () { E.submit(T, m3.id, d.wrong, w3, { verdict: false }); }); }
     if ('timeout' in d) { var m4 = curMatchup(); return act(function () { E.timeout(T, m4.id); }); }
+    if ('reveal' in d) {
+      var m5 = curMatchup(), b5 = m5 && E.curBattle(m5); if (!b5 || b5.revealed) return;
+      b5.revealed = true;
+      T.audit.push({ at: Date.now(), act: 'reveal', x: b5.x, y: b5.y, op: b5.op, target: b5.target });
+      T.updated = Date.now(); save(); events(); burst(); render(); return;
+    }
     if (d.ovr) { var o = d.ovr.split(':'); return act(function () { E.override(T, o[0], +o[1], +o[2], o[3] === '1', 'host'); }, 'Updated.'); }
     if ('newt' in d) { if (link) link.end(); link = null; T = null; ls('nr_cur', null); render(); return; }
   });
@@ -359,7 +374,7 @@
     var lt = left(b); el.textContent = lt <= 0 ? 'Time' : fmt(lt); el.classList.toggle('is-low', lt > 0 && lt < 6000); el.classList.toggle('is-up', lt <= 0);
     if (lt <= 0 && !timeUp && !T.paused) { timeUp = true; push('time', {}); broadcast(); var tb = app.querySelector('[data-timeout]'); if (tb) tb.classList.add('pbtn--o'); }
   }, 200);
-  setInterval(function () { if (T && T.status === 'live') broadcast(); }, 5000); // keeps late joiners and clocks in step
+  setInterval(function () { if (T && T.status === 'live') broadcast(); }, 2000); // keeps late joiners and clocks in step
 
   /* ---------- boot ---------- */
   if (EMBED) { if (EMBED_T) load(EMBED_T); } else { var cur = ls('nr_cur'); if (cur) load(cur); }
