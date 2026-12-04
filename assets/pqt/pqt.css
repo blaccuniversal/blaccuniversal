@@ -1683,7 +1683,7 @@ button,a,.pbtn,.hc-tab,select,input{touch-action:manipulation;-webkit-tap-highli
 .pq-shop-card__name{font-size:15px;font-weight:600}
 .pq-shop-card__meta{font-size:12px;color:var(--mute)}
 .pq-shop-card__price{margin-top:4px;font-family:var(--dot);font-weight:900;font-size:14px;color:var(--o2)}
-.pq-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:4/5;border:1px dashed #2a2a2a;border-radius:2px;color:var(--dim);font-size:12px;text-align:center;padding:16px}
+.pq-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:100%;min-height:100%;border:1px dashed #2a2a2a;border-radius:2px;color:var(--dim);font-size:12px;text-align:center;padding:16px;box-sizing:border-box}
 .pq-soon b{color:var(--mute);font-size:13px;font-weight:600}
 .pq-host{display:flex;flex-direction:column;gap:16px;padding:clamp(18px,3vw,26px);border:1px solid #1a1a1a;border-radius:2px;border-top:2px solid var(--o2);background:#050505}
 .pq-host__head h2{margin:0 0 4px;font-size:clamp(20px,3.4vw,26px);font-weight:600}
