@@ -1697,7 +1697,9 @@ button,a,.pbtn,.hc-tab,select,input{touch-action:manipulation;-webkit-tap-highli
 .pq-prod{width:min(92vw,900px);margin:clamp(6px,2vh,24px) auto 0;display:flex;flex-direction:column;gap:clamp(20px,4vh,36px)}
 .pq-prod__wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,40px);align-items:start}
 .pq-prod__wrap .spin{position:sticky;top:20px}
-.pq-prod__wrap .spin__stage{cursor:pointer}
+.pq-prod__wrap .spin__stage{cursor:pointer;background:#f4f4f4}
+.pq-prod__wrap .spin__single{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none}
+.pq-prod__wrap .spin__shadow{display:none}
 .spin__single--front{transition:opacity .25s ease}
 .spin__single--back{opacity:0;transition:opacity .25s ease}
 .spin__stage.is-flipped .spin__single--front{opacity:0}
