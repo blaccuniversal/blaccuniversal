@@ -327,12 +327,16 @@ body[data-locked] .hc,body[data-locked] .sc,body[data-locked] .sc-tap{display:no
 .hc-toast{position:fixed;left:50%;bottom:20px;z-index:60;transform:translateX(-50%);padding:10px 16px;border-radius:99px;background:#fff;color:#0b0b0b;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:sheetIn .2s ease both;white-space:nowrap}
 
 /* ============ Screen v2: intro, turn, winner, pause, splash ============ */
-.sc-intro,.sc-turn,.sc-win{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
+.sc-turn,.sc-win{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
+.sc-intro{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%}
 .sc-intro__r{margin:0;font-family:var(--dot);font-weight:900;font-size:4.2vh;letter-spacing:.2em;text-transform:uppercase;color:var(--o2)}
 .sc-intro__t{margin:1.4vh 0 0;font-family:var(--dot);font-weight:900;font-size:15vh;line-height:.9;letter-spacing:.02em}
 .sc-intro__rules{list-style:none;margin:5vh 0 0;padding:0;display:flex;flex-direction:column;gap:1.6vh;text-align:left}
 .sc-intro__rules li{display:flex;gap:2vh;align-items:baseline;font-size:3vh;color:#d6d6d6;animation:fadeup .5s ease both}
 .sc-intro__rules b{font-family:var(--dot);font-weight:900;color:var(--o2);font-size:2.6vh}
+.sc-intro__teams{margin:6vh 0 0;max-width:100%;font-size:3vh;font-weight:600;color:#e9e9e9}
+.sc-intro__teamitem{display:inline-block;white-space:nowrap}
+.sc-intro__dot{display:inline-block;margin:0 1.6vh;color:var(--dim);font-weight:400;font-style:normal}
 .sc-turn__team{display:flex;align-items:center;gap:3vh;margin:2vh 0 0;font-size:14vh;font-weight:700;line-height:1}
 .sc-turn__team i{width:6vh;height:6vh;border-radius:1.6vh;background:var(--c)}
 .sc-turn__sub{margin:3vh 0 0;font-size:3vh;color:var(--mute)}
@@ -1003,6 +1007,7 @@ button.hc-status:hover{border-color:#2a2a2a;color:#cfcfcf}
   .sc-qa__q--big{font-size:min(7vw,56px)}
   .sc-intro__t{font-size:min(11vw,96px)}
   .sc-intro__rules li{font-size:min(4.2vw,30px)}
+  .sc-intro__teams{font-size:min(3.6vw,26px)}
   .sc-qa__h{font-size:min(7vw,56px)}
   .sc-numboard{grid-template-columns:repeat(4,1fr)}
   .sc-numboard span{font-size:min(9vw,64px)}

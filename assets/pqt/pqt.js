@@ -343,7 +343,7 @@ function pqtMain() {
                         : ['One team at a time answers the same questions against the clock.', 'Right answers show on the board with their points. An answer another team already gave scores nothing.', 'Each team’s answers are recapped after their turn. At the end, every answer is revealed.'];
         return '<div class="sc-intro"><p class="sc-intro__r">Round ' + (S.round || 1) + (S.rounds ? ' of ' + S.rounds : '') + '</p><h1 class="sc-intro__t">' + (isW ? 'All Except These Ones' : 'Quests Feud') + '</h1>' +
           '<ol class="sc-intro__rules">' + rules.map(function (r, i) { return '<li style="animation-delay:' + (0.35 + i * 0.15) + 's"><b>0' + (i + 1) + '</b>' + esc(r) + '</li>'; }).join('') + '</ol>' +
-          '<div class="sc-chips">' + S.teams.map(function (t) { return '<span class="sc-chip"><i style="background:' + t.color + '"></i>' + esc(t.name) + '</span>'; }).join('') + '</div></div>';
+          '<p class="sc-intro__teams">' + S.teams.map(function (t, i) { return '<span class="sc-intro__teamitem">' + (i ? '<i class="sc-intro__dot">·</i>' : '') + esc(t.name) + '</span>'; }).join('') + '</p></div>';
       },
       turn: function () {
         var t = S.teams[S.words.team] || { name: 'Team', color: '#fff' };
