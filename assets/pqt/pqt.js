@@ -1586,7 +1586,7 @@ function pqtMain() {
     else if (b.hasAttribute('data-zero')) { if (confirmTwice(b)) { snap(); H.teams.forEach(function (t) { t.score = 0; }); push(); renderTeams(); } }
     else if (b.hasAttribute('data-undo')) { var s = hist.pop(); if (s) { H = JSON.parse(s); push(); renderAll(); } }
     else if (b.hasAttribute('data-connect')) { var ok = connect($('[data-codein]').value); $('[data-codein]').classList.toggle('is-bad', !ok); delete $('[data-connect-sec]').dataset.force; }
-    else if (b.hasAttribute('data-change')) { closeSheets(); var cs = $('[data-connect-sec]'); if (!cs.hidden && (linked() || H.round > 0)) { delete cs.dataset.force; cs.hidden = true; } else { cs.dataset.force = '1'; cs.hidden = false; window.scrollTo(0, 0); $('[data-codein]').focus(); } }
+    else if (b.hasAttribute('data-change')) { closeSheets(); var cs = $('[data-connect-sec]'); if (!cs.hidden && (linked() || H.round > 0)) { delete cs.dataset.force; cs.hidden = true; } else { cs.dataset.force = '1'; cs.hidden = false; if ('open' in cs) cs.open = true; window.scrollTo(0, 0); $('[data-codein]').focus(); } }
     else if (b.hasAttribute('data-setup-edit')) openSetup(H.ended || H.round === 0);
     else if (b.hasAttribute('data-opensc')) { var w = window.open('/pqt/screen/', 'pqtscreen'); if (!w) location.href = '/pqt/screen/'; }
     else if (b.hasAttribute('data-savecards')) { H.wordsTxt = $('[data-wtxt]').value; H.boardsTxt = $('[data-btxt]').value; ['names', 'spell', 'written', 'rapid', 'talk', 'alpha', 'pw'].forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el) H[k + 'Txt'] = el.value; }); var wl2 = $('[data-qtxt="wheel"]'); if (wl2 && wl2.value !== (H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt)) { H.wheelTxt = wl2.value; H.wheelLeft = null; } loadQA(); reloadBanks(); b.textContent = 'Saved'; setTimeout(function () { b.textContent = 'Save cards'; }, 1500); }
@@ -1621,7 +1621,7 @@ function pqtMain() {
     else if (m === 'plan') { closeSheets(); renderPlan(); $('[data-plan]').hidden = false; }
     else if (m === 'end') { closeSheets(); openEnd(); }
     else if (m === 'pause') { closeSheets(); togglePause(); }
-    else if (m === 'screen') { closeSheets(); var cs = $('[data-connect-sec]'); cs.dataset.force = '1'; cs.hidden = false; $('[data-codein]').focus(); window.scrollTo(0, 0); }
+    else if (m === 'screen') { closeSheets(); var cs = $('[data-connect-sec]'); cs.dataset.force = '1'; cs.hidden = false; if ('open' in cs) cs.open = true; $('[data-codein]').focus(); window.scrollTo(0, 0); }
     else if (m === 'open') { closeSheets(); var w = window.open('/pqt/screen/', 'pqtscreen'); if (!w) location.href = '/pqt/screen/'; }
     else if (m === 'teams' || m === 'cards') { closeSheets(); H.tab = m; save(); renderTabs(); renderTab(); var pn = $('[data-pane="' + m + '"]'); if (pn) pn.scrollIntoView({ block: 'start' }); }
     else if (m === 'lock') { try { localStorage.removeItem('pqt_pass'); } catch (e) {} location.reload(); }

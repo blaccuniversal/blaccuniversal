@@ -23,23 +23,23 @@
   <div class="hc-now card" data-now><span class="hc-now__dot"></span><span class="hc-now__txt"><b data-now-view>Lobby</b><span data-now-round>No round yet</span></span><button class="pbtn pbtn--sm hc-nowscr" data-change type="button" hidden>Connect a screen</button><button class="pbtn pbtn--sm" data-pause type="button">Pause screen</button><div class="hc-mscores" data-mscores hidden></div></div>
 
   <aside class="hc-side">
-  <section class="card hc-sec" data-connect-sec>
-    <h2>Connect to a screen</h2>
+  <details class="card hc-sec hc-collapse" data-connect-sec id="pqt-screen" open>
+    <summary><h2>Connect to a screen</h2></summary>
     <div class="hc-row"><input class="hc-input hc-code hc-grow" data-codein inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="4" placeholder="CODE" aria-label="Screen code" style="flex:1 1 140px"><button class="pbtn pbtn--white pbtn--lg" data-connect type="button">Connect</button></div>
     <ol class="hc-steps">
       <li><span>01</span><p>On the projector or TV, open <b>blaccuniversal.com/pqt/screen</b></p></li>
       <li><span>02</span><p>Type the 4-letter code it shows above, then tap Connect</p></li>
     </ol>
     <div class="hc-here"><p><b>Hosting from this computer?</b><span>Open the screen in a new window and drag it to the TV.</span></p><button class="pbtn pbtn--sm" data-opensc type="button">Open screen here ↗</button></div>
-  </section>
+  </details>
 
-  <section class="card hc-sec">
-    <h2>On the screen now</h2>
+  <details class="card hc-sec hc-collapse" open>
+    <summary><h2>On the screen now</h2></summary>
     <div class="hc-views" style="grid-template-columns:repeat(3,1fr)"><button class="pbtn" data-view="lobby" type="button">Lobby</button><button class="pbtn" data-view="scores" type="button">Scores</button><button class="pbtn" data-view="ranking" type="button">Ranking</button></div>
     <div class="hc-views" data-game-row style="margin-top:6px;grid-template-columns:1fr"><button class="pbtn" data-view="game" data-view-game type="button">Game</button></div>
     <div class="hc-views" data-race-views hidden style="margin-top:6px;grid-template-columns:repeat(4,1fr)"><button class="pbtn" data-race="scene-rules" type="button">Rules</button><button class="pbtn" data-race="scene-battle" type="button">Battle</button><button class="pbtn" data-race="scene-bracket" type="button">Bracket</button><button class="pbtn" data-race="scene-standings" type="button">Standings</button></div>
     <div class="hc-views" data-nrace-views hidden style="margin-top:6px;grid-template-columns:repeat(4,1fr)"><button class="pbtn" data-nrace="scene-rules" type="button">Rules</button><button class="pbtn" data-nrace="scene-battle" type="button">Battle</button><button class="pbtn" data-nrace="scene-bracket" type="button">Bracket</button><button class="pbtn" data-nrace="scene-standings" type="button">Standings</button></div>
-  </section>
+  </details>
 
 
   <section class="card hc-sec hc-plansec">
@@ -183,6 +183,13 @@
     </div>
   </div>
   <div class="hc-toast" data-toast hidden></div>
+  <nav class="hc-bottomnav" aria-label="Host sections">
+    <button class="hc-bn" data-tab="quiz" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Game</span></button>
+    <button class="hc-bn" data-tab="teams" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5S15.5 16 15.5 20"/><circle cx="17" cy="8.6" r="2.6"/><path d="M15 13.8c3 .3 5.2 2.6 5.5 6.2"/></svg><span>Teams</span></button>
+    <button class="hc-bn" data-m="screen" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="1.6"/><path d="M9 21h6M12 17v4"/></svg><span>Screen</span></button>
+    <button class="hc-bn" data-tab="cards" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="13" height="16" rx="1.8" transform="rotate(-8 10.5 11)"/><path d="M7 8h7M7 11.5h7M7 15h4" transform="rotate(-8 10.5 11)"/></svg><span>Cards</span></button>
+    <button class="hc-bn" data-menu-open type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r=".6"/><circle cx="12" cy="12" r=".6"/><circle cx="19" cy="12" r=".6"/></svg><span>More</span></button>
+  </nav>
 </div>
 <script src="/assets/pqt/pqt-gate.js?v=2611151800"></script>
 <script src="/assets/pqt/mqtt.min.js?v=5104"></script>
@@ -191,7 +198,8 @@
 <script src="/assets/pqt/numberrace/nr-engine.js?v=1"></script>
 <script src="/assets/pqt/pqt-import.js?v=1"></script>
 <script src="/assets/pqt/pqt-vault.js?v=2"></script>
-<script src="/assets/pqt/pqt.js?v=2612031826"></script>
+<script src="/assets/pqt/pqt.js?v=2612040100"></script>
+<script src="/assets/pqt/pqt-bottomnav.js?v=1"></script>
 <script src="/assets/pqt/pqt-offline.js?v=261112171"></script>
 </body>
 </html>
