@@ -158,11 +158,12 @@ textarea.hc-input{min-height:160px;padding:12px 14px;font-size:14px;line-height:
 .sc-lobby__mark{font-family:var(--dot);font-weight:900;font-size:26vh;line-height:.85;letter-spacing:.04em;background:linear-gradient(180deg,#f3f3f3 20%,var(--o2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sc-lobby{display:flex;flex-direction:column;align-items:center;width:min(70vw,120vh);padding:5.2vh 6vw 4.6vh;border:1px solid var(--line2);border-radius:2px;background:rgba(255,255,255,.015)}
 .sc-lobby__meta{margin-top:3.4vh;display:flex;flex-direction:column;align-items:center;gap:1.6vh}
-.sc-lobby__meta .sc-lobby__name{margin:0}
 .sc-lobby__meta .sc-lobby__rounds{margin:0;padding:1.1vh 2.8vh;border:1px solid rgba(255,106,43,.35);border-radius:2px;font-size:2.1vh}
 .sc-lobby__teams{margin-top:5vh;padding-top:4.2vh;border-top:1px solid var(--line);width:100%;display:flex;flex-direction:column;align-items:center}
 .sc-lobby__teamslbl{margin:0 0 1.8vh;font-size:1.3vh;letter-spacing:.32em;text-transform:uppercase;color:var(--dim)}
-.sc-lobby__teams .sc-chips{margin:0}
+.sc-lobby__teamsrow{margin:0;max-width:100%;font-size:2.6vh;font-weight:600;letter-spacing:.02em;color:#e9e9e9}
+.sc-lobby__teamitem{display:inline-block;white-space:nowrap}
+.sc-lobby__dot{display:inline-block;margin:0 1.8vh;color:var(--dim);font-weight:400;font-style:normal}
 .sc-lobby__name{margin:2.4vh 0 0;font-size:2.4vh;letter-spacing:.3em;text-transform:uppercase;color:#bdbdbd}
 .sc-chips{display:flex;flex-wrap:wrap;gap:1.4vh;justify-content:center;margin:6vh 0 0;max-width:90%}
 .sc-chip{display:flex;align-items:center;gap:1.2vh;padding:1.4vh 2.4vh;border-radius:99px;border:1px solid var(--line2);background:var(--glass);font-size:2.6vh;font-weight:600}

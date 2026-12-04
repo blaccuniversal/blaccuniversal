@@ -225,6 +225,7 @@ function pqtMain() {
     function sig(o) { return JSON.stringify(o); }
     function apply(s) {
       S = s;
+      var tagEl = $('[data-tag]'); if (tagEl) tagEl.textContent = (s.title && s.title !== 'People, Quests & Triumphs') ? s.title : 'People, Quests & Triumphs';
       paintPause(); paintBox();
       var t = s.timer || {};
       timerTotal = t.total || 0; timerRun = !!t.running; timerLeft = t.remaining || 0;
@@ -288,10 +289,9 @@ function pqtMain() {
           '<ul class="sc-join__steps"><li><b>1.</b> Type the code you see here.</li><li><b>2.</b> Tap Connect. This screen follows the host.</li><li><b>3.</b> Double-click or tap the screen for full screen.</li></ul></div></div>';
       },
       lobby: function () {
-        var name = S.title && S.title !== 'People, Quests & Triumphs' ? '<p class="sc-lobby__name">' + esc(S.title) + '</p>' : '';
         var rounds = S.rounds ? '<p class="sc-lobby__rounds">' + pl(S.rounds, 'round') + ' tonight</p>' : '';
-        var meta = name || rounds ? '<div class="sc-lobby__meta">' + name + rounds + '</div>' : '';
-        var teams = S.teams.length ? '<div class="sc-lobby__teams"><p class="sc-lobby__teamslbl">Teams tonight</p><div class="sc-chips">' + S.teams.map(function (t) { return '<span class="sc-chip"><i style="background:' + t.color + '"></i>' + esc(t.name) + '</span>'; }).join('') + '</div></div>' : '';
+        var meta = rounds ? '<div class="sc-lobby__meta">' + rounds + '</div>' : '';
+        var teams = S.teams.length ? '<div class="sc-lobby__teams"><p class="sc-lobby__teamslbl">Teams playing</p><p class="sc-lobby__teamsrow">' + S.teams.map(function (t, i) { return '<span class="sc-lobby__teamitem">' + (i ? '<i class="sc-lobby__dot">·</i>' : '') + esc(t.name) + '</span>'; }).join('') + '</p></div>' : '';
         return '<div class="sc-lobby"><div class="sc-lobby__logo"><img class="pq-logo" src="/assets/pqt/pqt-logo.png" alt="PQT · People, Quests &amp; Triumphs · MMXXIV" width="1400" height="298"></div>' + meta + teams + '</div>';
       },
       scores: function () {
