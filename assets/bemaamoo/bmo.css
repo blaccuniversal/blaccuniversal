@@ -66,6 +66,7 @@ svg{display:block}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed=true]{background:#fff;color:#000}
 .pnames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.pnames .pname:only-child{grid-column:1/-1}
 @media (max-width:359px){.pnames{grid-template-columns:minmax(0,1fr)}}
 .pname{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border:1px solid var(--bd2);border-radius:2px;background:var(--bg2)}
 .pname:focus-within{border-color:#6b6b6b}
@@ -564,7 +565,6 @@ body[data-locked] .mini{display:none!important}
 [data-scr="setup"]{display:flex;flex-direction:column;min-height:100dvh}
 [data-scr="setup"][hidden]{display:none}
 [data-scr="setup"] .setup{flex:none;padding-bottom:28px}
-.pnames{margin-top:0}
 .ocard{border:1px solid var(--bd);border-radius:2px;padding:16px;background:var(--bg2)}
 .ocard .onote{margin-bottom:12px}
 .ocard .btn{min-height:48px}
