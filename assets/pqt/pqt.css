@@ -157,13 +157,18 @@ textarea.hc-input{min-height:160px;padding:12px 14px;font-size:14px;line-height:
 /* lobby */
 .sc-lobby__mark{font-family:var(--dot);font-weight:900;font-size:26vh;line-height:.85;letter-spacing:.04em;background:linear-gradient(180deg,#f3f3f3 20%,var(--o2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sc-lobby{display:flex;flex-direction:column;align-items:center;width:min(70vw,120vh);padding:5.2vh 6vw 4.6vh;border:1px solid var(--line2);border-radius:2px;background:rgba(255,255,255,.015)}
-.sc-lobby__meta{margin-top:3.4vh;display:flex;flex-direction:column;align-items:center;gap:1.6vh}
-.sc-lobby__meta .sc-lobby__rounds{box-sizing:border-box;width:min(44vw,78vh);margin:0;padding:1.1vh 2.8vh;border:1px solid rgba(255,106,43,.35);border-radius:2px;font-size:2.1vh;text-align:center}
 .sc-lobby__teams{margin-top:5vh;padding-top:4.2vh;border-top:1px solid var(--line);width:100%;display:flex;flex-direction:column;align-items:center}
 .sc-lobby__teamslbl{margin:0 0 1.8vh;font-size:1.3vh;letter-spacing:.32em;text-transform:uppercase;color:var(--dim)}
 .sc-lobby__teamsrow{margin:0;max-width:100%;font-size:2.6vh;font-weight:600;letter-spacing:.02em;color:#e9e9e9}
 .sc-lobby__teamitem{display:inline-block;white-space:nowrap}
 .sc-lobby__dot{display:inline-block;margin:0 1.8vh;color:var(--dim);font-weight:400;font-style:normal}
+.sc-rounds__label{margin:0 0 2.6vh;font-size:1.4vh;letter-spacing:.32em;text-transform:uppercase;color:var(--dim)}
+.sc-rounds__list{margin:0;padding:0;list-style:none;width:100%;display:flex;flex-direction:column}
+.sc-rounds__item{display:flex;align-items:center;gap:2.4vh;padding:2vh 0;border-top:1px solid var(--line)}
+.sc-rounds__item:first-child{border-top:0;padding-top:0}
+.sc-rounds__item:last-child{padding-bottom:0}
+.sc-rounds__no{flex:none;width:5vh;font-family:var(--dot);font-weight:900;font-size:2.2vh;letter-spacing:.06em;color:var(--o2)}
+.sc-rounds__name{font-size:2.6vh;font-weight:600;color:#e9e9e9}
 .sc-lobby__name{margin:2.4vh 0 0;font-size:2.4vh;letter-spacing:.3em;text-transform:uppercase;color:#bdbdbd}
 .sc-chips{display:flex;flex-wrap:wrap;gap:1.4vh;justify-content:center;margin:6vh 0 0;max-width:90%}
 .sc-chip{display:flex;align-items:center;gap:1.2vh;padding:1.4vh 2.4vh;border-radius:99px;border:1px solid var(--line2);background:var(--glass);font-size:2.6vh;font-weight:600}
@@ -371,7 +376,6 @@ body[data-locked] .hc,body[data-locked] .sc,body[data-locked] .sc-tap{display:no
 .hc-plan__r.is-cur{border-color:var(--o2)}
 .hc-plan__r.is-done{opacity:.45}
 .hc-flow .hc-row{gap:6px;flex-wrap:nowrap}
-.sc-lobby__rounds{margin:1.6vh 0 0;font-family:var(--dot);font-weight:900;font-size:3vh;letter-spacing:.2em;text-transform:uppercase;color:var(--o2)}
 .pq-board__top{grid-template-columns:1fr}
 .pq-tile--title{min-height:210px}
 /* PQT logo */
@@ -1009,8 +1013,6 @@ button.hc-status:hover{border-color:#2a2a2a;color:#cfcfcf}
   .sc-fmr__q{grid-column:1/-1;font-size:min(3.2vw,20px)}
   .sc-lobby{width:min(92vw,680px);padding:8vw 7vw 7vw}
   .sc-lobby .pq-logo{width:min(58vw,360px)}
-  .sc-lobby__meta .sc-lobby__rounds{width:min(58vw,360px)}
-  .sc-lobby__meta{margin-top:5vw}
   .sc-lobby__teams{margin-top:7vw;padding-top:6vw}
   .sc-lb__team{font-size:min(5vw,40px)}
   .sc-scores{grid-template-columns:1fr!important}

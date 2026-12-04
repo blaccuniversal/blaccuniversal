@@ -237,6 +237,7 @@ function pqtMain() {
       var v = S ? S.view : 'join';
       var data;
       if (v === 'lobby') data = { teams: S.teams.map(function (t) { return [t.name, t.color]; }), title: S.title, n: S.rounds };
+      else if (v === 'rounds') data = { plan: S.plan };
       else if (v === 'scores') data = { teams: S.teams };
       else if (v === 'ranking') data = { teams: S.teams };
       else if (v === 'words') data = { w: S.words, team: S.teams[S.words.team] || null };
@@ -289,10 +290,12 @@ function pqtMain() {
           '<ul class="sc-join__steps"><li><b>1.</b> Type the code you see here.</li><li><b>2.</b> Tap Connect. This screen follows the host.</li><li><b>3.</b> Double-click or tap the screen for full screen.</li></ul></div></div>';
       },
       lobby: function () {
-        var rounds = S.rounds ? '<p class="sc-lobby__rounds">Rounds selected to play — ' + S.rounds + '</p>' : '';
-        var meta = rounds ? '<div class="sc-lobby__meta">' + rounds + '</div>' : '';
         var teams = S.teams.length ? '<div class="sc-lobby__teams"><p class="sc-lobby__teamslbl">Teams playing</p><p class="sc-lobby__teamsrow">' + S.teams.map(function (t, i) { return '<span class="sc-lobby__teamitem">' + (i ? '<i class="sc-lobby__dot">·</i>' : '') + esc(t.name) + '</span>'; }).join('') + '</p></div>' : '';
-        return '<div class="sc-lobby"><div class="sc-lobby__logo"><img class="pq-logo" src="/assets/pqt/pqt-logo.png" alt="PQT · People, Quests &amp; Triumphs · MMXXIV" width="1400" height="298"></div>' + meta + teams + '</div>';
+        return '<div class="sc-lobby"><div class="sc-lobby__logo"><img class="pq-logo" src="/assets/pqt/pqt-logo.png" alt="PQT · People, Quests &amp; Triumphs · MMXXIV" width="1400" height="298"></div>' + teams + '</div>';
+      },
+      rounds: function () {
+        var items = (S.plan || []).map(function (g, i) { return '<li class="sc-rounds__item"><b class="sc-rounds__no">' + ('0' + (i + 1)).slice(-2) + '</b><span class="sc-rounds__name">' + esc(GNAME[g] || g) + '</span></li>'; }).join('');
+        return '<div class="sc-lobby sc-rounds"><p class="sc-rounds__label">Rounds tonight</p><ol class="sc-rounds__list">' + items + '</ol></div>';
       },
       scores: function () {
         return '<div class="sc-scores">' + S.teams.map(function (t) {
@@ -584,7 +587,7 @@ function pqtMain() {
     var w = H.words, b = BOARDS[H.feud.qi], f = H.feud, out = {}, bank = 0;
     if (b) Object.keys(f.out).forEach(function (i) { var a = b.a[i]; if (a) { out[i] = { a: a.a, p: a.p }; if (f.out[i] === 'p') bank += a.p; } });
     return {
-      view: H.view, title: H.title, code: H.code, phones: !!(phOn() && H.code), round: H.round, rounds: H.plan.length, roundType: H.roundType, paused: H.paused,
+      view: H.view, title: H.title, code: H.code, phones: !!(phOn() && H.code), round: H.round, rounds: H.plan.length, plan: H.plan.slice(), roundType: H.roundType, paused: H.paused,
       teams: H.teams.map(function (x, i) { var rp = roundPts(i); return { name: x.name, color: x.color, score: x.score, rounds: rp.rounds, pen: rp.pen, strikes: x.strikes || 0 }; }),
       timer: { total: t.total, remaining: left, running: t.running },
       words: { team: w.team, correct: w.correct, skipped: w.skipped, buzzed: w.buzzed, stream: w.stream.slice(-14), pts: w.correct - (w.buzzCost ? w.buzzed : 0), why: w.why || 'time' },
@@ -1287,7 +1290,7 @@ function pqtMain() {
   function feudRevealAll() { snap(); var b = BOARDS[H.feud.qi]; if (!b) return; b.a.forEach(function (_, i) { if (!H.feud.out[i]) H.feud.out[i] = 's'; }); fx('ding'); push(); renderTab(); }
   function feudGo(qi) { snap(); H.feud = { qi: (qi + BOARDS.length) % Math.max(1, BOARDS.length), out: {}, strikes: 0, awardedTo: null, awardedPts: 0 }; H.view = 'answers'; push(); renderAll(); }
   function setView(v) { H.view = v; push(); renderViews(); paintNow(); }
-  var VIEWNAME = { pw: 'Password', race: 'Word Race', nrace: 'Number Race', star: 'Superstar', fm: 'Quests Feud', qa: 'Question on screen', lobby: 'Lobby', scores: 'Scores', ranking: 'Ranking', winner: 'Winner', words: 'All Except These Ones · playing', answers: 'Quests Feud board', intro: 'Round intro', turn: 'Up next', turnend: 'Time’s up' };
+  var VIEWNAME = { pw: 'Password', race: 'Word Race', nrace: 'Number Race', star: 'Superstar', fm: 'Quests Feud', qa: 'Question on screen', lobby: 'Lobby', rounds: 'Rounds', scores: 'Scores', ranking: 'Ranking', winner: 'Winner', words: 'All Except These Ones · playing', answers: 'Quests Feud board', intro: 'Round intro', turn: 'Up next', turnend: 'Time’s up' };
   function paintNow() {
     var v = $('[data-now-view]'); if (!v) return;
     var ms = $('[data-mscores]');
