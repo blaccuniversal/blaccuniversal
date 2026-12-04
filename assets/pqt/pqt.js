@@ -115,7 +115,7 @@ function pqtMain() {
   }
 
   var QA_TYPES = { names: 1, spell: 1, written: 1, rapid: 1, talk: 1, alpha: 1 };
-  var QA_TIME = { names: 10000, written: 10000, rapid: 5000, spell: 30000, alpha: 20000 };
+  var QA_TIME = { names: 10000, written: 15000, rapid: 10000, spell: 30000, alpha: 20000 };
   var QA_BOARD = { spell: 1, rapid: 1 };
   var SEQ = { written: 1, alpha: 1 }, SEQ_N = 10;
   function sq0() { return H.qa.start || 0; }
@@ -322,8 +322,8 @@ function pqtMain() {
         var QR = {
           names: ['A vague description of a famous person or thing appears.', 'Respond with “Hi, my name is…” and the answer.', 'Give as many answers as you can within 10 seconds.'],
           spell: ['Pick a number. Delegate a player to spell.', 'You’ll hear the word, its meaning and an example.', 'You get only one shot at spelling.'],
-          written: ['Ten questions: science, art, business, tech, geography and more.', 'Each question gets 10 seconds. Write your answers down.', 'Answers are revealed at the end of the round.'],
-          rapid: ['Pick a number. The question behind it is read to you.', 'Answer within 5 seconds.', 'Try as many times as you can within your time.'],
+          written: ['Ten questions: science, art, business, tech, geography and more.', 'Each question gets 15 seconds, starting once it’s been read aloud. Write your answers down.', 'Answers are revealed at the end of the round.'],
+          rapid: ['Pick a number. The question behind it is read to you.', 'Answer within 10 seconds of the question being read.', 'Try as many times as you can within your time.'],
           talk: ['A topic goes up on the screen.', 'Share your thoughts. Hear each other out.', 'No points, just good conversation.'],
           alpha: ['Every team answers every puzzle: first letter, total, length and last letter, plus a clue. A = 1 … Z = 26.', 'Each puzzle gets 20 seconds. Write it down, or answer on your phone.', 'Answers are revealed at the end of the round.'],
           star: ['One rapper per team, one turn each.', 'Follow the ball. Land the rhyme on the fourth beat of every bar.', 'The judges score every turn.'],
@@ -1179,7 +1179,7 @@ function pqtMain() {
   function qaShow(i, autoStart) {
     snap(); var q = H.qa; q.idx = i; q.mode = 'q'; q.clue = 1; q.revealed = false; q.mark = ''; q.bx = null; clearTimeout(bxT);
     if (QA_BOARD[q.type]) { var u = H.qaUsed[q.type] = H.qaUsed[q.type] || [], ow = turnTeam(); if (u.indexOf(i) < 0) { u.push(i); H.picks = H.picks || {}; H.picks[ow] = (H.picks[ow] || 0) + 1; } q.bd = { owner: ow, cur: ow, tried: [ow], res: null, adv: false }; }
-    H.qaPos[q.type] = i; H.view = 'qa'; qaTimer(); push(); if (autoStart && QA_TIME[q.type] && q.type !== 'spell') timerStart(); renderAll();
+    H.qaPos[q.type] = i; H.view = 'qa'; qaTimer(); push(); if (autoStart && QA_TIME[q.type] && q.type !== 'spell' && q.type !== 'written' && q.type !== 'rapid') timerStart(); renderAll();
   }
   function qaNext(d) {
     var q = H.qa, n = (QA[q.type] || []).length; if (!n) return;
@@ -1453,7 +1453,7 @@ function pqtMain() {
         out += '<div class="hc-qtext"><p class="hc-qlabel">' + (SEQ[type] && q.phase === 'reveal' ? 'Answer reveal · ' : q.rc ? 'Recap · ' : '') + 'Question ' + (rel + 1) + ' of ' + tot + '</p>' + qHtml(it.q, '', it.a) + (it.img ? '<img class="hc-qimg" src="' + esc(it.img) + '" alt="">' : '') + '</div><div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">Answer</p><div class="wcard__word hc-qans">' + esc(it.a) + '</div></div>';
       }
       if (type === 'talk') out += '<div class="w-actions" style="grid-template-columns:1fr 1fr"><button class="pbtn pbtn--lg" data-qnext="-1">← Previous</button><button class="pbtn pbtn--lg pbtn--white" data-qnext="1">' + (last ? finLbl : 'Next topic →') + '</button></div>';
-      else if (SEQ[type] && q.phase === 'ask') out += '<div class="w-actions" style="grid-template-columns:1fr 2fr"><button class="pbtn pbtn--lg" data-qnext="-1">← Back</button><button class="pbtn pbtn--lg pbtn--white" data-qnext="1">' + (!last ? (type === 'alpha' ? 'Next puzzle →' : 'Next question →') : type === 'written' && !q.rc ? 'Recap this round →' : 'Start answer reveal →') + '</button></div><p class="hc-note">Each ' + (type === 'alpha' ? 'puzzle' : 'question') + ' gets ' + fmtT(QA_TIME[type]) + ' seconds. The answer stays hidden until the reveal.</p>' + (phOn() ? phHostAsk() : '');
+      else if (SEQ[type] && q.phase === 'ask') out += '<div class="w-actions" style="grid-template-columns:1fr 2fr"><button class="pbtn pbtn--lg" data-qnext="-1">← Back</button><button class="pbtn pbtn--lg pbtn--white" data-qnext="1">' + (!last ? (type === 'alpha' ? 'Next puzzle →' : 'Next question →') : type === 'written' && !q.rc ? 'Recap this round →' : 'Start answer reveal →') + '</button></div>' + (type === 'written' && QA_TIME[type] ? '<div class="hc-row" style="margin:10px 0"><button class="pbtn pbtn--o pbtn--block" data-qtime>' + (H.timer.running ? 'Pause timer' : 'Start ' + fmtT(QA_TIME[type]) + 's timer') + '</button></div>' : '') + '<p class="hc-note">Each ' + (type === 'alpha' ? 'puzzle' : 'question') + ' gets ' + fmtT(QA_TIME[type]) + ' seconds' + (type === 'written' ? ' — read it out, then start the timer' : '') + '. The answer stays hidden until the reveal.</p>' + (phOn() ? phHostAsk() : '');
       else if (SEQ[type]) out += '<div class="w-actions" style="grid-template-columns:1fr 2fr"><button class="pbtn pbtn--lg" data-qnext="-1">← Back</button><button class="pbtn pbtn--lg pbtn--white" data-qnext="1">' + (last ? finLbl : 'Next answer →') + '</button></div>' + phHostReveal(it) + '<p class="hc-sub" style="margin-top:16px">Score the round</p><p class="hc-note" style="margin:0 0 8px">' + (phTeams().length ? 'Phone teams are counted for you. For answer sheets, count each team’s correct answers and set them here.' : 'Count each team’s correct answers, set them here, then add them all at once.') + '</p><div class="hc-wd">' + H.teams.map(function (t, i) { var v = (H.qa.wd || {})[i] || 0; return '<div class="hc-wd__r"><i style="background:' + t.color + '"></i><span class="hc-wd__n">' + esc(t.name) + '<em>' + t.score + ' now</em></span><button class="pbtn" data-wd="' + i + ':-1" type="button" aria-label="Less">−</button><b class="hc-wd__v' + (v ? ' is-set' : '') + '">' + (v > 0 ? '+' : '') + v + '</b><button class="pbtn" data-wd="' + i + ':1" type="button" aria-label="More">+</button></div>'; }).join('') + '</div><button class="pbtn pbtn--white pbtn--lg pbtn--block" data-wd-go type="button"' + (H.teams.some(function (_, i) { return (H.qa.wd || {})[i]; }) ? '' : ' disabled') + '>Add points to all teams</button>';
       else {
         out += '<div class="hc-row" style="margin:10px 0"><button class="pbtn" data-qreveal>' + (q.revealed ? 'Hide answer' : 'Reveal answer') + '</button>' + (QA_TIME[type] ? '<button class="pbtn" data-qtime>' + (H.timer.running ? 'Pause timer' : 'Start ' + fmtT(QA_TIME[type]) + 's timer') + '</button>' : '') + '</div>';
