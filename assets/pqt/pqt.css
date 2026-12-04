@@ -1730,12 +1730,10 @@ body.pq-menu-open{overflow:hidden}
 .hc-collapse>summary::after{content:"+";flex:none;font-size:18px;line-height:1;color:var(--mute);margin-left:4px}
 .hc-collapse[open]>summary::after{content:"−"}
 .hc-collapse>summary:hover h2{color:var(--text)}
-.hc-collapse>*:not(summary){margin-left:16px;margin-right:16px}
-.hc-collapse>*:not(summary):last-child{margin-bottom:16px}
+.hc-collapse__body{padding:0 16px 16px}
 @media (min-width:600px){
   .hc-collapse>summary{padding:22px 24px}
-  .hc-collapse>*:not(summary){margin-left:24px;margin-right:24px}
-  .hc-collapse>*:not(summary):last-child{margin-bottom:22px}
+  .hc-collapse__body{padding:0 24px 22px}
 }
 
 .hc-bottomnav{display:none}

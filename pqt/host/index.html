@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&amp;family=Open+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/pqt/pqt.css?v=2612040115">
+<link rel="stylesheet" href="/assets/pqt/pqt.css?v=2612040130">
 </head>
 <body data-mode="host">
 <div class="hc" data-host>
@@ -25,20 +25,24 @@
   <aside class="hc-side">
   <details class="card hc-sec hc-collapse" data-connect-sec id="pqt-screen" open>
     <summary><h2>Connect to a screen</h2></summary>
+    <div class="hc-collapse__body">
     <div class="hc-row"><input class="hc-input hc-code hc-grow" data-codein inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="4" placeholder="CODE" aria-label="Screen code" style="flex:1 1 140px"><button class="pbtn pbtn--white pbtn--lg" data-connect type="button">Connect</button></div>
     <ol class="hc-steps">
       <li><span>01</span><p>On the projector or TV, open <b>blaccuniversal.com/pqt/screen</b></p></li>
       <li><span>02</span><p>Type the 4-letter code it shows above, then tap Connect</p></li>
     </ol>
     <div class="hc-here"><p><b>Hosting from this computer?</b><span>Open the screen in a new window and drag it to the TV.</span></p><button class="pbtn pbtn--sm" data-opensc type="button">Open screen here ↗</button></div>
+    </div>
   </details>
 
   <details class="card hc-sec hc-collapse">
     <summary><h2>On the screen now</h2></summary>
+    <div class="hc-collapse__body">
     <div class="hc-views" style="grid-template-columns:repeat(3,1fr)"><button class="pbtn" data-view="lobby" type="button">Lobby</button><button class="pbtn" data-view="scores" type="button">Scores</button><button class="pbtn" data-view="ranking" type="button">Ranking</button></div>
     <div class="hc-views" data-game-row style="margin-top:6px;grid-template-columns:1fr"><button class="pbtn" data-view="game" data-view-game type="button">Game</button></div>
     <div class="hc-views" data-race-views hidden style="margin-top:6px;grid-template-columns:repeat(4,1fr)"><button class="pbtn" data-race="scene-rules" type="button">Rules</button><button class="pbtn" data-race="scene-battle" type="button">Battle</button><button class="pbtn" data-race="scene-bracket" type="button">Bracket</button><button class="pbtn" data-race="scene-standings" type="button">Standings</button></div>
     <div class="hc-views" data-nrace-views hidden style="margin-top:6px;grid-template-columns:repeat(4,1fr)"><button class="pbtn" data-nrace="scene-rules" type="button">Rules</button><button class="pbtn" data-nrace="scene-battle" type="button">Battle</button><button class="pbtn" data-nrace="scene-bracket" type="button">Bracket</button><button class="pbtn" data-nrace="scene-standings" type="button">Standings</button></div>
+    </div>
   </details>
 
 
