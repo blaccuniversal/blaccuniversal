@@ -1670,8 +1670,8 @@ button,a,.pbtn,.hc-tab,select,input{touch-action:manipulation;-webkit-tap-highli
 .pq-back{display:inline-flex;align-items:center;gap:6px;color:var(--mute);text-decoration:none;font-size:13px;letter-spacing:.04em}
 .pq-back svg{flex:none}
 .pq-store{width:min(92vw,680px);margin:clamp(6px,2vh,24px) auto 0;display:flex;flex-direction:column;gap:clamp(28px,5vh,44px)}
-.pq-store__head{display:flex;flex-direction:column;gap:6px}
-.pq-store__head h1{margin:0;font-size:clamp(28px,5vw,40px);font-weight:600;letter-spacing:-.01em}
+.pq-store__head{display:flex;flex-direction:column;gap:8px}
+.pq-store__head h1{margin:-5px 0 0;font-size:clamp(28px,5vw,40px);font-weight:600;line-height:1.05;letter-spacing:-.01em}
 .pq-store__head p{margin:0;font-size:14px;color:var(--mute);line-height:1.6;max-width:46ch}
 .pq-shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .pq-shop-card{display:flex;flex-direction:column;gap:0;text-decoration:none;color:inherit;border:1px solid #1a1a1a;border-radius:2px;overflow:hidden;background:#050505;transition:border-color .2s}
