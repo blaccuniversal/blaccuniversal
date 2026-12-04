@@ -348,7 +348,7 @@ body[data-locked] .hc,body[data-locked] .sc,body[data-locked] .sc-tap{display:no
 .sc-splash__s{margin:2vh 0 0;font-size:3vh;letter-spacing:.3em;text-transform:uppercase;color:var(--o2)}
 /* host: game controls first, screen + timer after */
 .hc{display:flex;flex-direction:column}
-.hc>.hc-bar{order:0}.hc>.hc-now{order:1}.hc>[data-connect-sec]{order:2}.hc .hc-tabs{order:3}.hc [data-pane]{order:4}.hc .hc-sec:not([data-pane]):not([data-connect-sec]){order:5}
+.hc>.hc-bar{order:0}.hc>.hc-now{order:1}.hc [data-connect-sec]{order:2}.hc .hc-tabs{order:3}.hc [data-pane]{order:4}.hc .hc-sec:not([data-pane]):not([data-connect-sec]){order:5}
 .hc>.hc-sheet,.hc>.hc-toast{order:9}
 .hc-flow b{font-family:var(--dot);font-weight:900;font-size:18px}
 .sc-splash,.sc-pause{background:radial-gradient(ellipse 70% 60% at 50% 60%,rgba(226,70,28,.35),transparent 70%),#080808}
@@ -1746,4 +1746,5 @@ body.pq-menu-open{overflow:hidden}
   .hc-bn.is-on{color:#fff;background:rgba(255,255,255,.1)}
   /* the bottom nav already covers Game/Teams/Cards, so the in-page tab strip is redundant weight on mobile */
   .hc-tabs{display:none}
+  .hc-sec{margin-bottom:8px}
 }
