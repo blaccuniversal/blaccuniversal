@@ -563,7 +563,7 @@ body[data-locked] .mini{display:none!important}
 .gobar .btn{max-width:560px}
 [data-scr="setup"]{display:flex;flex-direction:column;min-height:100dvh}
 [data-scr="setup"][hidden]{display:none}
-[data-scr="setup"] .setup{flex:1}
+[data-scr="setup"] .setup{flex:none;padding-bottom:28px}
 .pnames{margin-top:0}
 .ocard{border:1px solid var(--bd);border-radius:2px;padding:16px;background:var(--bg2)}
 .ocard .onote{margin-bottom:12px}
