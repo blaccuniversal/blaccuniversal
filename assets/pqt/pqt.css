@@ -1746,3 +1746,9 @@ body.pq-menu-open{overflow:hidden}
   .hc-tabs{display:none}
   .hc-sec{margin-bottom:8px}
 }
+
+/* Menu (opened from the top bar's "Menu" or the bottom nav's "More" - same sheet):
+   a centered popup on every width, not a bottom sheet that only centers once the
+   viewport is wide enough. */
+[data-menu].hc-sheet{align-items:center;justify-content:center;padding:16px}
+[data-menu] .hc-sheet__panel{width:min(100%,460px);max-height:min(88vh,640px);border-radius:20px;margin:0}
