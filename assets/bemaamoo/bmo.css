@@ -733,6 +733,10 @@ body.is-mini .mini .btn{min-height:42px;flex:1 1 0;max-width:220px}
   .setup,.home{max-width:620px;margin-left:auto;margin-right:auto;width:100%}
   .btn:hover,.seg button:hover{filter:brightness(1.08)}
 }
+@media (min-width:860px){
+  [data-scr="setup"] .setup{max-width:900px;display:grid;grid-template-columns:1fr 1fr;column-gap:24px;row-gap:14px;align-items:start;align-content:start}
+  [data-scr="setup"] .setup>.fs--rules{grid-column:1/-1}
+}
 @media (hover:none){.btn:hover{background:#fff}.btn--ghost:hover{background:transparent;border-color:#5a5a5a}}
 .btn,.seg button,.entry__go{touch-action:manipulation}
 
