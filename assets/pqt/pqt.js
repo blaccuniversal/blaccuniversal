@@ -289,7 +289,7 @@ function pqtMain() {
           '<ul class="sc-join__steps"><li><b>1.</b> Type the code you see here.</li><li><b>2.</b> Tap Connect. This screen follows the host.</li><li><b>3.</b> Double-click or tap the screen for full screen.</li></ul></div></div>';
       },
       lobby: function () {
-        var rounds = S.rounds ? '<p class="sc-lobby__rounds">' + pl(S.rounds, 'round') + ' tonight</p>' : '';
+        var rounds = S.rounds ? '<p class="sc-lobby__rounds">Rounds selected to play — ' + S.rounds + '</p>' : '';
         var meta = rounds ? '<div class="sc-lobby__meta">' + rounds + '</div>' : '';
         var teams = S.teams.length ? '<div class="sc-lobby__teams"><p class="sc-lobby__teamslbl">Teams playing</p><p class="sc-lobby__teamsrow">' + S.teams.map(function (t, i) { return '<span class="sc-lobby__teamitem">' + (i ? '<i class="sc-lobby__dot">·</i>' : '') + esc(t.name) + '</span>'; }).join('') + '</p></div>' : '';
         return '<div class="sc-lobby"><div class="sc-lobby__logo"><img class="pq-logo" src="/assets/pqt/pqt-logo.png" alt="PQT · People, Quests &amp; Triumphs · MMXXIV" width="1400" height="298"></div>' + meta + teams + '</div>';
