@@ -1,7 +1,7 @@
-/* BLACC Universal · website offer: floating hourglass + countdown (ends 25 Nov 2026, 00:00 WAT) */
+/* BLACC Universal · website offer: floating hourglass + countdown (ends 25 Dec 2026, 00:00 WAT) */
 (function () {
   'use strict';
-  var END = Date.parse('2026-11-25T00:00:00+01:00');
+  var END = Date.parse('2026-12-25T00:00:00+01:00');
   if (!(END > Date.now())) return;
 
   var css = '' +
@@ -61,7 +61,7 @@
 
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'hg';
-  btn.setAttribute('aria-label', 'Website offer: over 70% off, ends 25 November');
+  btn.setAttribute('aria-label', 'Website offer: over 40% off, ends 25 December');
   btn.setAttribute('aria-haspopup', 'dialog');
   btn.innerHTML = GLASS;
 
@@ -70,13 +70,13 @@
   box.innerHTML = '<div class="ofr__card" role="dialog" aria-modal="true" aria-labelledby="ofr-t">' +
     '<button class="ofr__x" type="button" data-ofr-close aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>' +
     '<button class="ofr__snd" type="button" data-ofr-snd aria-pressed="true" aria-label="Clock sound"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>' +
-    '<p class="ofr__eye">' + GLASS + 'Offer ends 25 November</p>' +
+    '<p class="ofr__eye">' + GLASS + 'Offer ends 25 December</p>' +
     '<h2 class="ofr__t" id="ofr-t">Your website, built by BLACC.</h2>' +
     '<p class="ofr__p">We design and build your website, plus one year of hosting on your own domain.</p>' +
-    '<p class="ofr__price"><em class="ofr__off">Over 70% off</em><b>₦123,456</b><s>₦450,000</s><span>One-off price. You save ₦326,544.</span></p>' +
+    '<p class="ofr__price"><em class="ofr__off">Over 40% off</em><b>₦250,000</b><s>₦450,000</s><span>One-off price. You save ₦200,000.</span></p>' +
     '<div class="ofr__cd" aria-live="off"><div><b data-cd="d">00</b><small>Days</small></div><div><b data-cd="h">00</b><small>Hours</small></div><div><b data-cd="m">00</b><small>Mins</small></div><div><b data-cd="s">00</b><small>Secs</small></div></div>' +
     '<button class="ofr__go" type="button" data-ofr-claim>Claim this offer' + ARROW + '</button>' +
-    '<p class="ofr__fine">Ends 25 November 2026, 12:00 AM (Lagos time).</p></div>';
+    '<p class="ofr__fine">Ends 25 December 2026, 12:00 AM (Lagos time).</p></div>';
 
   document.body.appendChild(btn); document.body.classList.add('has-hg');
   document.body.appendChild(box);
@@ -155,8 +155,8 @@
       if (opener) {
         opener.click();
         var topic = document.getElementById('b-topic'), msg = document.getElementById('b-message');
-        if (topic) topic.value = 'Website offer: ₦123,456 (ends 25 Nov)';
-        if (msg && !msg.value) msg.value = 'Hi BLACC, I would like to claim the website offer (₦123,456, one year of hosting on my domain). My business is: ';
+        if (topic) topic.value = 'Website offer: ₦250,000 (ends 25 Dec)';
+        if (msg && !msg.value) msg.value = 'Hi BLACC, I would like to claim the website offer (₦250,000, one year of hosting on my domain). My business is: ';
       } else {
         location.href = '/#contact';
       }
