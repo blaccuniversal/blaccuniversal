@@ -328,7 +328,7 @@ body[data-locked] .hc,body[data-locked] .sc,body[data-locked] .sc-tap{display:no
 
 /* ============ Screen v2: intro, turn, winner, pause, splash ============ */
 .sc-turn,.sc-win{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
-.sc-intro{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%}
+.sc-intro{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;box-sizing:border-box;padding-left:6.31vh}
 .sc-intro__r{margin:0;font-family:var(--dot);font-weight:900;font-size:4.2vh;letter-spacing:.2em;text-transform:uppercase;color:var(--o2)}
 .sc-intro__t{margin:1.4vh 0 0;font-family:var(--dot);font-weight:900;font-size:15vh;line-height:.9;letter-spacing:.02em}
 .sc-intro__rules{list-style:none;margin:5vh 0 0;padding:0;display:flex;flex-direction:column;gap:1.6vh;text-align:left}
