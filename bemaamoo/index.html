@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/bemaamoo/bmo.css?v=74">
+<link rel="stylesheet" href="/assets/bemaamoo/bmo.css?v=75">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -230,30 +230,34 @@
         <h2 class="eyebrow">Category</h2>
         <button class="pick" data-act="cats" type="button"><span><small data-rcatgroup>Names</small><b data-rcatname>Names (All)</b></span><svg><use href="#i-down"/></svg></button>
       </section>
-      <section class="fs fs--2">
+      <section class="fs fs--2 fs--rules">
+        <h2 class="eyebrow fs__h">Round settings</h2>
         <div>
-          <h2 class="eyebrow">Round timer</h2>
+          <h2 class="eyebrow eyebrow--s">Round timer</h2>
           <div class="seg" role="group" aria-label="Round timer" data-ropt="timer"></div>
         </div>
         <div>
-          <h2 class="eyebrow">Words per round</h2>
+          <h2 class="eyebrow eyebrow--s">Words per round</h2>
           <div class="seg" role="group" aria-label="Words per round" data-ropt="limit"></div>
         </div>
-      </section>
-      <section class="fs">
-        <h2 class="eyebrow">Skip when idle</h2>
-        <div class="seg" role="group" aria-label="Skip when idle" data-ropt="turn"></div>
-        <p class="onote" style="margin-top:8px">If the player on turn does not type or touch their screen for this long, they are skipped and the turn shows as empty boxes. Any typing or tapping starts the clock over.</p>
-      </section>
-      <section class="fs">
-        <h2 class="eyebrow">Who starts each round</h2>
-        <div class="seg" role="group" aria-label="Who starts each round" data-ropt="order"></div>
-        <p class="onote" style="margin-top:8px">You start every round. Choose Shuffle to pick a random first player and mix the order each round.</p>
-      </section>
-      <section class="fs">
-        <h2 class="eyebrow">Letter rule</h2>
-        <div class="seg" role="group" aria-label="Letter rule" data-ropt="alpha"></div>
-        <p class="onote" style="margin-top:8px"><b>Sorted</b>: each word sorts after the one above, skipping allowed. <b>Ladder</b>: A, then B, then C, one word per letter. <b>Lap</b>: everyone plays the same letter, then the table moves on. In Ladder and Lap you can pass with “No word” (0 points) and anyone can claim that letter later for +3.</p>
+        <div class="fs__full">
+          <h2 class="eyebrow eyebrow--s">Skip when idle</h2>
+          <div class="seg" role="group" aria-label="Skip when idle" data-ropt="turn"></div>
+        </div>
+        <div class="fs__full">
+          <h2 class="eyebrow eyebrow--s">Who starts each round</h2>
+          <div class="seg" role="group" aria-label="Who starts each round" data-ropt="order"></div>
+        </div>
+        <div class="fs__full">
+          <h2 class="eyebrow eyebrow--s">Letter rule</h2>
+          <div class="seg" role="group" aria-label="Letter rule" data-ropt="alpha"></div>
+        </div>
+        <details class="rdetails fs__full">
+          <summary>What these settings mean</summary>
+          <p><b>Skip when idle:</b> if the player on turn does not type or touch their screen for this long, they are skipped and the turn shows as empty boxes. Any typing or tapping starts the clock over.</p>
+          <p><b>Who starts each round:</b> you start every round. Choose Shuffle to pick a random first player and mix the order each round.</p>
+          <p><b>Letter rule — Sorted</b>: each word sorts after the one above, skipping allowed. <b>Ladder</b>: A, then B, then C, one word per letter. <b>Lap</b>: everyone plays the same letter, then the table moves on. In Ladder and Lap you can pass with “No word” (0 points) and anyone can claim that letter later for +3.</p>
+        </details>
       </section>
     </div>
     <button class="btn btn--full" data-act="reclaim" data-reclaim type="button" hidden>Take back hosting</button>
