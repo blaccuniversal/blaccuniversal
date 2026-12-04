@@ -156,6 +156,13 @@ textarea.hc-input{min-height:160px;padding:12px 14px;font-size:14px;line-height:
 
 /* lobby */
 .sc-lobby__mark{font-family:var(--dot);font-weight:900;font-size:26vh;line-height:.85;letter-spacing:.04em;background:linear-gradient(180deg,#f3f3f3 20%,var(--o2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sc-lobby{display:flex;flex-direction:column;align-items:center;width:min(70vw,120vh);padding:5.2vh 6vw 4.6vh;border:1px solid var(--line2);border-radius:2px;background:rgba(255,255,255,.015)}
+.sc-lobby__meta{margin-top:3.4vh;display:flex;flex-direction:column;align-items:center;gap:1.6vh}
+.sc-lobby__meta .sc-lobby__name{margin:0}
+.sc-lobby__meta .sc-lobby__rounds{margin:0;padding:1.1vh 2.8vh;border:1px solid rgba(255,106,43,.35);border-radius:2px;font-size:2.1vh}
+.sc-lobby__teams{margin-top:5vh;padding-top:4.2vh;border-top:1px solid var(--line);width:100%;display:flex;flex-direction:column;align-items:center}
+.sc-lobby__teamslbl{margin:0 0 1.8vh;font-size:1.3vh;letter-spacing:.32em;text-transform:uppercase;color:var(--dim)}
+.sc-lobby__teams .sc-chips{margin:0}
 .sc-lobby__name{margin:2.4vh 0 0;font-size:2.4vh;letter-spacing:.3em;text-transform:uppercase;color:#bdbdbd}
 .sc-chips{display:flex;flex-wrap:wrap;gap:1.4vh;justify-content:center;margin:6vh 0 0;max-width:90%}
 .sc-chip{display:flex;align-items:center;gap:1.2vh;padding:1.4vh 2.4vh;border-radius:99px;border:1px solid var(--line2);background:var(--glass);font-size:2.6vh;font-weight:600}
@@ -999,7 +1006,10 @@ button.hc-status:hover{border-color:#2a2a2a;color:#cfcfcf}
   .sc-fmb__t em,.sc-fmr__r em{font-size:min(5.6vw,40px)}
   .sc-fmr__r{grid-template-columns:1fr auto;padding:2vw 4vw}
   .sc-fmr__q{grid-column:1/-1;font-size:min(3.2vw,20px)}
-  .sc-lobby__logo .pq-logo{width:84vw}
+  .sc-lobby{width:min(92vw,680px);padding:8vw 7vw 7vw}
+  .sc-lobby .pq-logo{width:min(58vw,360px)}
+  .sc-lobby__meta{margin-top:5vw}
+  .sc-lobby__teams{margin-top:7vw;padding-top:6vw}
   .sc-lb__team{font-size:min(5vw,40px)}
   .sc-scores{grid-template-columns:1fr!important}
 }
