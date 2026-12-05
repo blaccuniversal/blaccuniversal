@@ -24,7 +24,8 @@
     { g: 'Science', c: [['elements', 'Elements'], ['diseases', 'Diseases'], ['anatomy', 'Anatomy'], ['chemicals', 'Chemicals'], ['physics', 'Physics Terms'], ['maths', 'Maths Terms']] },
     { g: 'Brands & Media', c: [['brands', 'Brands'], ['cars', 'Car Brands'], ['movies', 'Movie Genres'], ['genres', 'Music Genres'], ['sports_teams', 'Sports Teams']] },
     { g: 'Franchises & Fandoms', c: [['fr_marvel', 'Marvel Comics'], ['fr_dc', 'DC Comics'], ['fr_starwars', 'Star Wars'], ['fr_startrek', 'Star Trek'], ['fr_harrypotter', 'Harry Potter'], ['fr_lotr', 'Lord of the Rings'], ['fr_got', 'Game of Thrones'], ['fr_pokemon', 'Pokémon'], ['fr_disney', 'Disney & Pixar'], ['fr_dragonball', 'Dragon Ball'], ['fr_naruto', 'Naruto'], ['fr_doctorwho', 'Doctor Who'], ['fr_transformers', 'Transformers'], ['fr_nintendo', 'Mario & Zelda (Nintendo)'], ['fr_avatar', 'Avatar: The Last Airbender']] },
-    { g: 'Objects', c: [['clothing', 'Clothing'], ['furniture', 'Furniture'], ['tools', 'Tools'], ['weapons', 'Weapons'], ['transport', 'Transport'], ['fabrics', 'Fabrics'], ['shapes', 'Shapes'], ['colours', 'Colours']] }
+    { g: 'Objects', c: [['clothing', 'Clothing'], ['furniture', 'Furniture'], ['tools', 'Tools'], ['weapons', 'Weapons'], ['transport', 'Transport'], ['fabrics', 'Fabrics'], ['shapes', 'Shapes'], ['colours', 'Colours']] },
+    { g: 'Real People & Films', c: [['footballers', 'Footballers'], ['musicartists', 'Musical Artists'], ['filmtitles', 'Movies (Titles)']] }
   ];
   var CAT_NAME = {};
   CATS.forEach(function (g) { g.c.forEach(function (c) { CAT_NAME[c[0]] = c[1]; }); });
@@ -309,11 +310,75 @@
   function listFile(k, forMav) { return k + (forMav && MAV_LIST[k] ? '.mav' : '') + '.txt'; }
   function hasMavList(k) { return !!MAV_LIST[k]; }
 
+  /* ---------- Jangilofa (Concentration): standalone elimination mode, pure state machine ----------
+     One "round" (J.round) is a whole game, start to one survivor. Within it, categories change every
+     time a player is eliminated: the next eligible player in the ORIGINAL join order (never reset by
+     eliminations) gets 15s to pick a fresh category, then players answer in that same original order
+     (skipping eliminated players) until someone fails — wrong/duplicate/invalid/timeout — and is
+     eliminated (they stay on as a spectator). J.seq bumps on every turn change so a host can tell a
+     late or duplicate client message apart from the current one and process it only once. */
+  var JANG_PICK_SECS = 15, JANG_ANSWER_SECS = 15;
+  function jangName(J, dev) { var p = J.players.filter(function (x) { return x.dev === dev; })[0]; return p ? p.name : '?'; }
+  function jangNextIdx(J, from) {
+    var n = J.order.length;
+    for (var k = 1; k <= n; k++) { var i = (from + k) % n; if (!J.out[J.order[i]]) return i; }
+    return from;
+  }
+  function jangActive(J) { return J.order.filter(function (d) { return !J.out[d]; }); }
+  var jang = {
+    SECS_PICK: JANG_PICK_SECS, SECS_ANSWER: JANG_ANSWER_SECS,
+    create: function (players) {
+      var order = players.map(function (p) { return p.dev; });
+      return {
+        v: 1, order: order, players: players.map(function (p) { return { dev: p.dev, name: p.name, av: p.av || '' }; }),
+        out: {}, turnIdx: 0, phase: 'pick', cat: null, used: [], log: [], elimOrder: [],
+        seq: 0, deadlineAt: Date.now() + JANG_PICK_SECS * 1000, winnerDev: null, round: 1
+      };
+    },
+    active: jangActive,
+    pick: function (J, dev, cat) {
+      if (J.phase !== 'pick' || J.order[J.turnIdx] !== dev || J.out[dev]) return false;
+      J.cat = cat; J.used = []; J.phase = 'answer'; J.seq++; J.deadlineAt = Date.now() + JANG_ANSWER_SECS * 1000;
+      return true;
+    },
+    answer: function (J, dev, word, validSet) {
+      if (J.phase !== 'answer' || J.order[J.turnIdx] !== dev || J.out[dev]) return { ok: false, why: 'turn' };
+      var w = norm(word);
+      if (!w) return this.fail(J, dev, 'empty');
+      if (J.used.indexOf(w) > -1) return this.fail(J, dev, 'repeat');
+      if (validSet && !validSet.has(w)) return this.fail(J, dev, 'invalid');
+      J.used.push(w);
+      J.log.push({ dev: dev, name: jangName(J, dev), w: w, ok: true }); if (J.log.length > 40) J.log.shift();
+      J.turnIdx = jangNextIdx(J, J.turnIdx); J.seq++; J.deadlineAt = Date.now() + JANG_ANSWER_SECS * 1000;
+      return { ok: true, w: w };
+    },
+    fail: function (J, dev, why) {
+      J.out[dev] = true;
+      J.elimOrder.push({ dev: dev, name: jangName(J, dev), why: why });
+      J.log.push({ dev: dev, name: jangName(J, dev), w: null, ok: false, why: why }); if (J.log.length > 40) J.log.shift();
+      var active = jangActive(J); J.seq++;
+      if (active.length <= 1) { J.phase = 'over'; J.winnerDev = active.length ? active[0] : null; return { ok: false, eliminated: true, over: true }; }
+      J.turnIdx = jangNextIdx(J, J.turnIdx); J.phase = 'pick'; J.cat = null; J.used = []; J.deadlineAt = Date.now() + JANG_PICK_SECS * 1000;
+      return { ok: false, eliminated: true, over: false };
+    },
+    timeout: function (J, cats) {
+      if (J.phase === 'pick') { var cat = cats[Math.floor(Math.random() * cats.length)]; this.pick(J, J.order[J.turnIdx], cat); return { type: 'autopick', cat: cat }; }
+      if (J.phase === 'answer') return { type: 'fail', res: this.fail(J, J.order[J.turnIdx], 'timeout') };
+      return null;
+    },
+    restart: function (J, reshuffle) {
+      var order = J.order.slice();
+      if (reshuffle) { for (var i = order.length - 1; i > 0; i--) { var r = Math.floor(Math.random() * (i + 1)), t = order[i]; order[i] = order[r]; order[r] = t; } }
+      J.order = order; J.out = {}; J.turnIdx = 0; J.phase = 'pick'; J.cat = null; J.used = []; J.log = []; J.elimOrder = [];
+      J.winnerDev = null; J.round = (J.round || 1) + 1; J.seq = (J.seq || 0) + 1; J.deadlineAt = Date.now() + JANG_PICK_SECS * 1000;
+    }
+  };
+
   var api = {
     CATS: CATS, tri: tri, norm: norm, concordPts: concordPts, accordPts: accordPts,
     create: create, newRound: newRound, round: round, check: check, alphaHint: alphaHint, add: add, skip: skip, claim: claim, undo: undo, endRound: endRound, timeUp: timeUp, balanced: balanced,
     tally: tally, ranking: ranking, concords: concords, live: live, findMavericks: findMavericks,
-    catName: catName, listFile: listFile, hasMavList: hasMavList,
+    catName: catName, listFile: listFile, hasMavList: hasMavList, jang: jang,
     RULES: { CLAIM_BONUS: CLAIM_BONUS, MAX_LEN: MAX_LEN, MIN_LEN: MIN_LEN, MAV_MIN: MAV_MIN, MAV_FIRST_COL: MAV_FIRST_COL, CON_MIN_LEN: CON_MIN_LEN, CON_STREAK: CON_STREAK, ACC_MIN_LEN: ACC_MIN_LEN, KEYSTONE: KEYSTONE }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BMO = api;

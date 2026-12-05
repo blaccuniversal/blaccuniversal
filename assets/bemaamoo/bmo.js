@@ -57,7 +57,7 @@
   /* keep the screen awake during a room or game, so a locked phone doesn't freeze play for everyone */
   var wl = null;
   function wake() {
-    var want = (cur === 'game' || (cur === 'room' && NET)) && !document.hidden;
+    var want = (cur === 'game' || cur === 'jang' || (cur === 'room' && NET)) && !document.hidden;
     if (!want) { if (wl) { try { wl.release(); } catch (e) {} wl = null; } return; }
     if (wl || !navigator.wakeLock) return;
     navigator.wakeLock.request('screen').then(function (l) { wl = l; l.addEventListener('release', function () { if (wl === l) wl = null; }); if (!(cur === 'game' || cur === 'room')) wake(); }, function () {});
@@ -66,13 +66,15 @@
   function show(name) {
     cur = name; setTimeout(wake, 0);
     $$('[data-scr]').forEach(function (s) { s.hidden = s.getAttribute('data-scr') !== name; });
-    document.body.classList.toggle('in-game', name === 'game');
+    document.body.classList.toggle('in-game', name === 'game' || name === 'jang');
     window.scrollTo(0, 0);
     if (name === 'home') { paintHome(); if (window.BmoDaily) BmoDaily.paintHomeBtn(); }
     if (name === 'setup') paintSetup();
     if (name === 'game') { fitVh(); paintGame(); }
+    if (name === 'jang') fitVh();
     if (name === 'online') paintOnline();
     if (name === 'room') paintRoom();
+    if (name === 'jang') paintJang();
     if (name === 'daily' && window.BmoDaily) BmoDaily.paint();
   }
   function openSheet(n) { $('[data-sheet="' + n + '"]').hidden = false; }
@@ -151,7 +153,7 @@
   var catGroup = '';
   function paintCats(q) {
     q = (q || '').trim().toLowerCase();
-    var sel = catMode === 'setup' ? S.cat : (G && B.round(G).cat);
+    var sel = catMode === 'setup' ? S.cat : catMode === 'jang' ? (J && J.cat) : (G && B.round(G).cat);
     if (!catGroup) B.CATS.forEach(function (g) { g.c.forEach(function (c) { if (c[0] === sel) catGroup = g.g; }); });
     if (!catGroup) catGroup = B.CATS[0].g;
     var tabs = $('[data-ctabs]');
@@ -160,7 +162,7 @@
     var h = '';
     B.CATS.forEach(function (g) {
       if (!q && g.g !== catGroup) return;
-      var items = g.c.filter(function (c) { return !q || c[1].toLowerCase().indexOf(q) >= 0 || g.g.toLowerCase().indexOf(q) >= 0; });
+      var items = g.c.filter(function (c) { return (!q || c[1].toLowerCase().indexOf(q) >= 0 || g.g.toLowerCase().indexOf(q) >= 0) && !(catMode === 'jang' && c[0] === 'road_rage'); });
       if (!items.length) return;
       h += (q ? '<h3>' + esc(g.g) + '</h3>' : '') + '<div class="cats__g">' + items.map(function (c) { return '<button type="button" data-cat="' + c[0] + '" aria-pressed="' + (c[0] === sel) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>';
     });
@@ -181,6 +183,8 @@
 
   /* ---------- game ---------- */
   var G = null, running = false, tick = null, lastAdded = -1, feedOn = false;
+  /* ---------- jangilofa (concentration) state: parallel to G, only used when NET.lobby.kind === 'jangilofa' ---------- */
+  var J = null;
   function save() { if (NET) { if (isHost()) { storeRoom(); pubSoon(); } return; } store(KEY_GAME, G); }
   function R() { return B.round(G); }
   function color(i) { return COLORS[i % COLORS.length]; }
@@ -884,7 +888,7 @@
     var k = G.turn + ':' + r.entries.length + ':' + (r.skips || 0);
     if (final && NET.tfk !== k) { NET.tfk = k; buzz(mine ? [60, 40, 60] : [40]); }
   }
-  setInterval(function () { turnWatch(); paintTurnWarn(); if (NET && !isHost() && cur === 'game' && G && running && G.settings.timer && !document.hidden) paintClock(); }, 400);
+  setInterval(function () { turnWatch(); paintTurnWarn(); if (NET && !isHost() && cur === 'game' && G && running && G.settings.timer && !document.hidden) paintClock(); jangTick(); if (cur === 'jang') paintJangClock(); }, 400);
   /* a player whose phone has gone quiet is skipped, so the others are never stuck waiting for their turn (after a 15 second grace) */
   function autoSkip() {
     if (!isHost() || !G || G.over) return;
@@ -943,10 +947,10 @@
   window.addEventListener('online', function () { if (NET) relink(); });
   window.addEventListener('focus', function () { if (NET && !netOn()) relink(); });
   function netClose() { if (!NET) return; clearJoin(); clearInterval(NET.beatT); (NET.cls || []).forEach(function (c) { try { c.end(true); } catch (e) {} }); NET = null; document.title = baseTitle; }
-  function netPaint() { if (cur === 'room') paintRoom(); else if (cur === 'game' && G) { paintDock(); paintStrip(); } paintWait(); paintPeople(); }
+  function netPaint() { if (cur === 'room') paintRoom(); else if (cur === 'game' && G) { paintDock(); paintStrip(); } else if (cur === 'jang' && J) paintJang(); paintWait(); paintPeople(); }
   function storeRoom() {
     if (!NET) return;
-    var o = isHost() ? { role: 'host', code: NET.code, name: NET.name, hs: NET.hs, ep: NET.ep || 0, seq: NET.seq, lobby: NET.lobby, G: G } : { role: 'guest', code: NET.code, name: NET.name };
+    var o = isHost() ? { role: 'host', code: NET.code, name: NET.name, hs: NET.hs, ep: NET.ep || 0, seq: NET.seq, lobby: NET.lobby, G: G, J: J } : { role: 'guest', code: NET.code, name: NET.name };
     store(KEY_ROOM, o);
     if (savedIdx(NET.code) > -1) putSaved(o);
   }
@@ -1017,7 +1021,7 @@
     syncTurn(); NET.lastPub = Date.now();
     NET.lobby.players.forEach(function (p) { on[p.dev] = isOn(p.dev); });
     NET.seq = (NET.seq || 0) + 1;
-    netSend(NTOPIC + NET.code + '/state', { v: 1, code: NET.code, hs: NET.hs, ep: NET.ep || 0, seq: NET.seq, lobby: NET.lobby, G: G, rej: NET.rej || null, vq: NET.vq || null, vs: (NET.vstrk && G && !G.over && NET.vstrk.k === vkey()) ? { dev: NET.vstrk.dev, n: NET.vstrk.n } : null, on: on, td: turnLeftMs(), cl: (NET.chat || []).slice(-15) }, true);
+    netSend(NTOPIC + NET.code + '/state', { v: 1, code: NET.code, hs: NET.hs, ep: NET.ep || 0, seq: NET.seq, lobby: NET.lobby, G: G, J: J, rej: NET.rej || null, vq: NET.vq || null, vs: (NET.vstrk && G && !G.over && NET.vstrk.k === vkey()) ? { dev: NET.vstrk.dev, n: NET.vstrk.n } : null, on: on, td: turnLeftMs(), cl: (NET.chat || []).slice(-15) }, true);
   }
   function syncLobby() { if (!isHost()) return; NET.lobby.cat = S.cat; NET.lobby.timer = S.timer; NET.lobby.limit = S.limit; NET.lobby.tl = S.tl; NET.lobby.sh = S.sh; NET.lobby.al = S.al; NET.lobby.ks = S.ks; storeRoom(); pubSoon(); }
   function hostMsg(m) {
@@ -1046,10 +1050,11 @@
     }
     if (m.t === 'bye') {
       NET.seen[m.dev] = 0;
-      if (!G) L.players = L.players.filter(function (x) { return x.dev !== m.dev; });
+      if (!G && !J) L.players = L.players.filter(function (x) { return x.dev !== m.dev; });
       if (p) toast(p.name + ' left');
       storeRoom(); netPaint(); pubSoon(); return;
     }
+    if (L.kind === 'jangilofa') { jangMsg(m); return; }
     if (!G) return;
     if (m.t === 'vreq' || m.t === 'vouch' || m.t === 'vno' || m.t === 'vcancel') { vouchMsg(m); return; }
     if (m.t === 'claim') {
@@ -1149,6 +1154,115 @@
     el_vqRefresh();
   }
   function el_vqRefresh() { var el = $('[data-vq]'); if (el) el._k = ''; paintVq(); }
+
+  /* ---------- Jangilofa: host side ---------- */
+  function jangAllCats() { var a = []; B.CATS.forEach(function (g) { g.c.forEach(function (c) { if (c[0] !== 'road_rage') a.push(c[0]); }); }); return a; }
+  function jangMsg(m) {
+    if (!J) return;
+    if (m.t === 'jrestart') {
+      if (m.dev !== (NET.lobby.hd || NET.lobby.players[0].dev)) return;
+      B.jang.restart(J, !!m.rs); storeRoom(); pubNow(); return;
+    }
+    if (m.t === 'jpick') {
+      if (J.phase !== 'pick' || J.order[J.turnIdx] !== m.dev || m.seq !== J.seq) { pubSoon(); return; }
+      var ok = jangAllCats().indexOf(m.cat) > -1; if (!ok) { pubSoon(); return; }
+      B.jang.pick(J, m.dev, m.cat); getList(m.cat); storeRoom(); pubNow(); return;
+    }
+    if (m.t === 'jans') {
+      if (J.phase !== 'answer' || J.order[J.turnIdx] !== m.dev || m.seq !== J.seq) { pubSoon(); return; }
+      var seqAtSend = m.seq;
+      getList(J.cat).then(function (Lst) { jangApplyAnswer(m.dev, m.w, seqAtSend, Lst.full); }, function () { jangApplyAnswer(m.dev, m.w, seqAtSend, null); });
+      return;
+    }
+  }
+  function jangApplyAnswer(dev, w, seqAtSend, validSet) {
+    if (!J || J.phase !== 'answer' || J.order[J.turnIdx] !== dev || J.seq !== seqAtSend) return;   // stale: turn already moved on
+    B.jang.answer(J, dev, w, validSet); storeRoom(); pubNow();
+  }
+  function jangTick() {
+    if (!isHost() || !J || J.phase === 'over') return;
+    if (Date.now() >= J.deadlineAt) { B.jang.timeout(J, jangAllCats()); storeRoom(); pubNow(); }
+  }
+  function jangPickSend(cat) {
+    if (!J) return;
+    if (isHost()) jangMsg({ t: 'jpick', dev: DEV, cat: cat, seq: J.seq });
+    else sendIn({ t: 'jpick', cat: cat, seq: J.seq });
+  }
+  function jangAnswerSend(raw) {
+    if (!J) return;
+    var w = raw, seq = J.seq;
+    if (isHost()) jangMsg({ t: 'jans', dev: DEV, w: w, seq: seq });
+    else sendIn({ t: 'jans', w: w, seq: seq });
+  }
+  function jangRestartSend(reshuffle) {
+    if (!J) return;
+    if (isHost()) jangMsg({ t: 'jrestart', dev: DEV, rs: !!reshuffle });
+    else sendIn({ t: 'jrestart', rs: !!reshuffle });
+  }
+  /* ---------- Jangilofa: guest side ---------- */
+  function guestJang(st) {
+    if (NET.jq && st.lobby.players.some(function (p) { return p.dev === DEV; })) clearJoin();
+    if (!st.J) { J = null; if (cur !== 'room') show('room'); else paintRoom(); return; }
+    J = st.J;
+    if (cur !== 'jang') show('jang'); else paintJang();
+  }
+  /* ---------- Jangilofa: screen ---------- */
+  function jangMine() { return !!(J && J.order[J.turnIdx] === DEV && !J.out[DEV]); }
+  function paintJangClock() {
+    var el = $('[data-jtwarn]'); if (!el || !J) return;
+    var left = J.phase === 'over' ? null : Math.max(0, J.deadlineAt - Date.now());
+    if (left == null) { el.hidden = true; return; }
+    var sec = Math.ceil(left / 1000), final = left <= 5000;
+    el.hidden = false; el.classList.toggle('is-final', final);
+    tx(el, J.phase === 'pick'
+      ? (jangMine() ? sec + 's to pick a category' : jangName(J.order[J.turnIdx]) + ' is picking a category · ' + sec + 's')
+      : (jangMine() ? sec + 's to answer' : jangName(J.order[J.turnIdx]) + ' is answering · ' + sec + 's'));
+  }
+  function jangName(dev) { var p = J.players.filter(function (x) { return x.dev === dev; })[0]; return p ? p.name : '?'; }
+  function paintJang() {
+    if (!J) return;
+    $$('[data-netbtn]').forEach(function (b) { b.hidden = false; });
+    tx($('[data-jround]'), 'Round ' + (J.round || 1));
+    tx($('[data-jcat]'), J.phase === 'over' ? 'Game over' : (J.cat ? B.catName(J.cat) : 'Choosing a category…'));
+    var mine = jangMine();
+    setp($('[data-jpickwrap]'), 'hidden', !(mine && J.phase === 'pick'));
+    setp($('[data-jform]'), 'hidden', !(mine && J.phase === 'answer'));
+    if (!(mine && J.phase === 'pick')) tx($('[data-jturn]'), J.phase === 'pick' ? jangName(J.order[J.turnIdx]) + ' is picking a category' : (mine ? '' : jangName(J.order[J.turnIdx]) + ' is answering · ' + B.catName(J.cat || '')));
+    else tx($('[data-jturn]'), 'Your pick — choose a category');
+    tx($('[data-jused]'), J.used && J.used.length ? J.used.join(' · ') : (J.phase === 'answer' ? 'No answers yet' : ''));
+    var strip = $('[data-jstrip]');
+    if (strip) {
+      strip.innerHTML = J.order.map(function (dev, i) {
+        var out = !!J.out[dev], on = i === J.turnIdx && J.phase !== 'over';
+        return '<div class="pchip' + (on ? ' is-on' : '') + (out ? ' is-out' : '') + '">' + dotHtml(J.players[i] && J.players[i].av, i) + '<span>' + esc(jangName(dev)) + (dev === DEV ? ' (you)' : '') + '</span>' + (out ? '<b>OUT</b>' : '') + '</div>';
+      }).join('');
+    }
+    var last = J.log && J.log[J.log.length - 1];
+    var toastEl = $('[data-jtoast]');
+    if (toastEl) {
+      if (last && !last.ok) { toastEl.hidden = false; tx(toastEl, esc(jangName(last.dev)) + ' is eliminated (' + (last.why === 'timeout' ? 'ran out of time' : last.why === 'repeat' ? 'repeated an answer' : last.why === 'invalid' ? 'not a valid answer' : 'no answer') + ')'); }
+      else toastEl.hidden = true;
+    }
+    var over = $('[data-ov="jover"]');
+    if (over) {
+      over.hidden = J.phase !== 'over';
+      if (J.phase === 'over') {
+        tx($('[data-jwinner]'), J.winnerDev ? '🏆 ' + jangName(J.winnerDev) + ' wins!' : 'Game over');
+        var elims = J.elimOrder.slice().reverse();
+        $('[data-jelims]').innerHTML = elims.map(function (e, i) { return '<li>' + (i + 1) + '. ' + esc(e.name) + '</li>'; }).join('') || '<li>No eliminations</li>';
+        var host = isHost();
+        setp($('[data-jrestart]'), 'hidden', !host);
+        setp($('[data-jwaithost]'), 'hidden', host);
+      }
+    }
+    var inp = $('[data-jin]'); if (mine && J.phase === 'answer' && document.activeElement !== inp && cur === 'jang') { try { inp && inp.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function jangSubmit() {
+    var inp = $('[data-jin]'); if (!inp) return;
+    var w = inp.value; if (!String(w || '').trim()) return;
+    jangAnswerSend(w); inp.value = '';
+  }
+
   function hostAdd(m, Lst) {
     var r = R(), cp = G.players[G.turn];
     if (!cp || cp.dev !== m.dev || r.done || m.n !== r.entries.length) { pubSoon(); return; }
@@ -1177,6 +1291,7 @@
     if (st.hs === NET.hs && st.seq <= NET.lastSeq) return;
     NET.ep = sep; chatMerge(st.cl); NET.turnEnds = st.td != null ? Date.now() + st.td : 0;
     NET.hs = st.hs; NET.lastSeq = st.seq; NET.gotAt = Date.now(); NET.lobby = st.lobby; NET.on = st.on || {}; NET.vq = st.vq || null; NET.vs = st.vs || null; paintVq(); setTimeout(autoReclaim, 0);
+    if (NET.lobby.kind === 'jangilofa') { guestJang(st); return; }
     if (NET.jq && st.lobby.players.some(function (p) { return p.dev === DEV; })) clearJoin();
     clearTimeout(NET.noRoomT);
     if (!st.G) {
@@ -1287,11 +1402,11 @@
     $('[data-oerr]').hidden = true;
   }
   function oName() { var v = cleanName($('[data-oname]').value); store('bmo_name', v); return v; }
-  function createRoom() {
+  function createRoom(kind) {
     var name = oName();
     netClose();
-    NET = { role: 'host', code: newCode(), name: name, hs: newHs(), ep: 0, fresh: true, seq: 0, seen: {}, lobby: { hd: DEV, cr: DEV, players: [{ dev: DEV, name: name, av: acctOn() ? window.BMA.myAv() : '' }], cat: S.cat, timer: S.timer, limit: S.limit, tl: S.tl, sh: S.sh, al: S.al, ks: S.ks } };
-    G = null; storeRoom(); show('room');
+    NET = { role: 'host', code: newCode(), name: name, hs: newHs(), ep: 0, fresh: true, seq: 0, seen: {}, lobby: { hd: DEV, cr: DEV, kind: kind || 'word', players: [{ dev: DEV, name: name, av: acctOn() ? window.BMA.myAv() : '' }], cat: S.cat, timer: S.timer, limit: S.limit, tl: S.tl, sh: S.sh, al: S.al, ks: S.ks } };
+    G = null; J = null; storeRoom(); show('room');
     loadMqtt().then(netLink, function () { toast('Couldn’t go online. Check your connection.'); });
   }
   function joinRoom(code, name) {
@@ -1312,12 +1427,15 @@
     if (NET.lobby && !NET.lobby.hd) NET.lobby.hd = DEV;
     if (NET.lobby && !NET.lobby.cr && NET.lobby.hd === DEV) NET.lobby.cr = DEV;
     if (NET.lobby && NET.lobby.tl != null) NET.lobby.tl = NET.lobby.tl ? 1 : 0;
-    G = rm.G || null;
-    if (G) {
+    G = rm.G || null; J = rm.J || null;
+    if (NET.lobby && NET.lobby.kind === 'jangilofa') {
+      G = null;
+      if (J && J.phase !== 'over') show('jang'); else { J = null; show('room'); }
+    } else if (G) {
       if (G.over) { G = null; }
       else { var r = R(); r.run = false; running = false; getList(r.cat); show('game'); if (r.done) roundOver(); else readyScreen(); }
     }
-    if (!G) show('room');
+    if (!G && !J) show('room');
     loadMqtt().then(netLink, function () { toast('Couldn’t go online. Check your connection.'); });
   }
   function startOnline() {
@@ -1328,6 +1446,11 @@
     G.settings.turn = NET.lobby.tl ? TURN_SECS : 0;
     NET.rej = null;
     getList(S.cat); save(); show('game'); readyScreen();
+  }
+  function startJang() {
+    if (!isHost() || NET.lobby.players.length < 2) return;
+    J = B.jang.create(NET.lobby.players.map(function (p) { return { dev: p.dev, name: p.name, av: p.av }; }));
+    storeRoom(); pubNow(); show('jang');
   }
   function roomLink() { return location.origin + '/bemaamoo/?room=' + NET.code; }
   function shareRoom(how) {
@@ -1344,15 +1467,23 @@
     $('[data-rnet]').classList.toggle('is-on', netOn());
     if (!L) { paintPeople(); $('[data-rhost]').hidden = true; $('[data-rguest]').hidden = false; $('[data-rwait]').textContent = 'Connecting to room ' + NET.code + '…'; $('[data-ostart]').hidden = true; return; }
     $('[data-rhost]').hidden = !host; $('[data-rguest]').hidden = host;
+    var jang = L.kind === 'jangilofa';
+    setp($('[data-rhost-word]'), 'hidden', jang); setp($('[data-rhost-jang]'), 'hidden', !jang);
     if (host) {
-      $('[data-rcatname]').textContent = B.catName(S.cat); $('[data-rcatgroup]').textContent = groupOf(S.cat);
-      seg('[data-ropt="timer"]', TIMERS, S.timer, 'timer'); seg('[data-ropt="limit"]', LIMITS, S.limit, 'limit'); seg('[data-ropt="turn"]', TURNS, S.tl, 'tl'); seg('[data-ropt="order"]', ORDERS, S.sh ? 1 : 0, 'sh'); seg('[data-ropt="alpha"]', ALPHA, +S.al || 0, 'al'); seg('[data-ropt="keystone"]', KEYSTONES, S.ks, 'ks');
+      if (!jang) {
+        $('[data-rcatname]').textContent = B.catName(S.cat); $('[data-rcatgroup]').textContent = groupOf(S.cat);
+        seg('[data-ropt="timer"]', TIMERS, S.timer, 'timer'); seg('[data-ropt="limit"]', LIMITS, S.limit, 'limit'); seg('[data-ropt="turn"]', TURNS, S.tl, 'tl'); seg('[data-ropt="order"]', ORDERS, S.sh ? 1 : 0, 'sh'); seg('[data-ropt="alpha"]', ALPHA, +S.al || 0, 'al'); seg('[data-ropt="keystone"]', KEYSTONES, S.ks, 'ks');
+      }
       var st = $('[data-ostart]'); st.hidden = false; st.disabled = L.players.length < 2;
       st.textContent = L.players.length < 2 ? 'Waiting for players to join' : 'Start game · ' + pl(L.players.length, 'player');
     } else {
       $('[data-ostart]').hidden = true;
-      var tl = function (a, v) { for (var i = 0; i < a.length; i++) if (a[i][0] === v) return a[i][1]; return v; };
-      $('[data-rwait]').textContent = NET.live ? 'A game is in progress. ' + hostName() + ' can add you, and you jump in on the next turn. You can chat while you wait.' : (hostStale() ? hostName() + ' looks to be away. You are in the queue and will join as soon as they are back. ' : 'Waiting for ' + hostName() + ' to start. ') + B.catName(L.cat) + ' · timer ' + tl(TIMERS, L.timer) + ' · words per round ' + tl(LIMITS, L.limit) + '.';
+      if (jang) {
+        $('[data-rwait]').textContent = 'Waiting for ' + hostName() + ' to start Jangilofa — elimination word game, last player standing wins.';
+      } else {
+        var tl = function (a, v) { for (var i = 0; i < a.length; i++) if (a[i][0] === v) return a[i][1]; return v; };
+        $('[data-rwait]').textContent = NET.live ? 'A game is in progress. ' + hostName() + ' can add you, and you jump in on the next turn. You can chat while you wait.' : (hostStale() ? hostName() + ' looks to be away. You are in the queue and will join as soon as they are back. ' : 'Waiting for ' + hostName() + ' to start. ') + B.catName(L.cat) + ' · timer ' + tl(TIMERS, L.timer) + ' · words per round ' + tl(LIMITS, L.limit) + '.';
+      }
     }
     paintWait(); paintPeople(); paintChat(); paintRoomBtns();
   }
@@ -1461,6 +1592,7 @@
       var k = t.getAttribute('data-cat');
       closeSheets();
       if (catMode === 'setup') { S.cat = k; saveSetup(); if (cur === 'room') { syncLobby(); paintRoom(); } else paintSetup(); getList(k); }
+      else if (catMode === 'jang') jangPickSend(k);
       else nextRound(k);
       return;
     }
@@ -1499,14 +1631,17 @@
       case 'wadd': addMid(t.getAttribute('data-dev')); break;
       case 'wno': declineWait(t.getAttribute('data-dev')); break;
       case 'online': closeSheets(); show('online'); paintSaved(); break;
-      case 'ocreate': if (gateAcct()) break; createRoom(); break;
+      case 'ocreate': if (gateAcct()) break; createRoom('word'); break;
+      case 'newjang': closeSheets(); if (gateAcct()) break; createRoom('jangilofa'); break;
       case 'ojoin': if (gateAcct()) break; joinRoom($('[data-ocode]').value, oName()); break;
       case 'room': resumeRoom(); break;
       case 'oshare': shareRoom(); break;
       case 'ocopy': shareRoom('copy'); break;
       case 'owa': shareRoom('wa'); break;
-      case 'ostart': startOnline(); break;
-      case 'oleave': if (NET) { if (!isHost()) sendIn({ t: 'bye' }); store(KEY_ROOM, null); netClose(); } G = null; show('home'); break;
+      case 'ostart': if (NET && NET.lobby && NET.lobby.kind === 'jangilofa') startJang(); else startOnline(); break;
+      case 'jcats': if (jangMine() && J.phase === 'pick') openCats('jang'); break;
+      case 'jrestart': jangRestartSend(false); break;
+      case 'oleave': if (NET) { if (!isHost()) sendIn({ t: 'bye' }); store(KEY_ROOM, null); netClose(); } G = null; J = null; show('home'); break;
       case 'scoremin': minimise(true); break;
       case 'scoreopen': minimise(false); break;
       case 'clock':
@@ -1550,6 +1685,7 @@
   (function () { var ce = $('[data-ctabs]'); if (ce) ce.addEventListener('scroll', ctEdges, { passive: true }); window.addEventListener('resize', ctEdges); })();
   document.addEventListener('submit', function (ev) { var f = ev.target; if (f && f.hasAttribute && f.hasAttribute('data-chatform')) { ev.preventDefault(); var i = f.querySelector('[data-chatin]'); chatSend(i.value); i.value = ''; } });
   document.addEventListener('submit', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-claim-f')) { ev.preventDefault(); claimGo(); } });
+  document.addEventListener('submit', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-jform')) { ev.preventDefault(); jangSubmit(); } });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') { if (!$$('[data-sheet]').every(function (s) { return s.hidden; })) { closeSheets(); ev.preventDefault(); } }
   });

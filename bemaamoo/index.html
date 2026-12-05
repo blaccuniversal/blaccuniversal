@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/bemaamoo/bmo.css?v=79">
+<link rel="stylesheet" href="/assets/bemaamoo/bmo.css?v=80">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -231,44 +231,52 @@
       <button class="prow" data-act="chat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="prow__t"><b>Chat</b><small>Message everyone in the room</small></span><i class="bdg bdg--in" data-bdgc hidden></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
     </section>
     <div data-rhost hidden>
-      <section class="fs">
-        <h2 class="eyebrow">Category</h2>
-        <button class="pick" data-act="cats" type="button"><span><small data-rcatgroup>Names</small><b data-rcatname>Names (All)</b></span><svg><use href="#i-down"/></svg></button>
-      </section>
-      <section class="fs fs--2 fs--rules">
-        <h2 class="eyebrow fs__h">Round settings</h2>
-        <div>
-          <h2 class="eyebrow eyebrow--s">Round timer</h2>
-          <div class="seg" role="group" aria-label="Round timer" data-ropt="timer"></div>
-        </div>
-        <div>
-          <h2 class="eyebrow eyebrow--s">Words per round</h2>
-          <div class="seg" role="group" aria-label="Words per round" data-ropt="limit"></div>
-        </div>
-        <div class="fs__full">
-          <h2 class="eyebrow eyebrow--s">Turn timer</h2>
-          <div class="seg" role="group" aria-label="Turn timer" data-ropt="turn"></div>
-        </div>
-        <div class="fs__full">
-          <h2 class="eyebrow eyebrow--s">Who starts each round</h2>
-          <div class="seg" role="group" aria-label="Who starts each round" data-ropt="order"></div>
-        </div>
-        <div class="fs__full">
-          <h2 class="eyebrow eyebrow--s">Letter rule</h2>
-          <div class="seg" role="group" aria-label="Letter rule" data-ropt="alpha"></div>
-        </div>
-        <div class="fs__full">
-          <h2 class="eyebrow eyebrow--s">Scoring</h2>
-          <div class="seg" role="group" aria-label="Scoring" data-ropt="keystone"></div>
-        </div>
-        <details class="rdetails fs__full">
-          <summary>What these settings mean</summary>
-          <p><b>Turn timer:</b> each turn gets 15 seconds, then a final 10-second countdown. If no answer comes in by zero, the turn is skipped and shows as empty boxes — typing doesn’t pause the clock.</p>
-          <p><b>Who starts each round:</b> you start every round. Choose Shuffle to pick a random first player and mix the order each round.</p>
-          <p><b>Letter rule — Sorted</b>: each word sorts after the one above, skipping allowed. <b>Ladder</b>: A, then B, then C, one word per letter. <b>Lap</b>: everyone plays the same letter, then the table moves on. In Ladder and Lap you can pass with “No word” (0 points) and anyone can claim that letter later for +3.</p>
-          <p><b>Keystone Challenge:</b> same gameplay, but only Keystone bonus points (a word that sets off a Maverick and a Concord together) count toward the score.</p>
-        </details>
-      </section>
+      <div data-rhost-word hidden>
+        <section class="fs">
+          <h2 class="eyebrow">Category</h2>
+          <button class="pick" data-act="cats" type="button"><span><small data-rcatgroup>Names</small><b data-rcatname>Names (All)</b></span><svg><use href="#i-down"/></svg></button>
+        </section>
+        <section class="fs fs--2 fs--rules">
+          <h2 class="eyebrow fs__h">Round settings</h2>
+          <div>
+            <h2 class="eyebrow eyebrow--s">Round timer</h2>
+            <div class="seg" role="group" aria-label="Round timer" data-ropt="timer"></div>
+          </div>
+          <div>
+            <h2 class="eyebrow eyebrow--s">Words per round</h2>
+            <div class="seg" role="group" aria-label="Words per round" data-ropt="limit"></div>
+          </div>
+          <div class="fs__full">
+            <h2 class="eyebrow eyebrow--s">Turn timer</h2>
+            <div class="seg" role="group" aria-label="Turn timer" data-ropt="turn"></div>
+          </div>
+          <div class="fs__full">
+            <h2 class="eyebrow eyebrow--s">Who starts each round</h2>
+            <div class="seg" role="group" aria-label="Who starts each round" data-ropt="order"></div>
+          </div>
+          <div class="fs__full">
+            <h2 class="eyebrow eyebrow--s">Letter rule</h2>
+            <div class="seg" role="group" aria-label="Letter rule" data-ropt="alpha"></div>
+          </div>
+          <div class="fs__full">
+            <h2 class="eyebrow eyebrow--s">Scoring</h2>
+            <div class="seg" role="group" aria-label="Scoring" data-ropt="keystone"></div>
+          </div>
+          <details class="rdetails fs__full">
+            <summary>What these settings mean</summary>
+            <p><b>Turn timer:</b> each turn gets 15 seconds, then a final 10-second countdown. If no answer comes in by zero, the turn is skipped and shows as empty boxes — typing doesn’t pause the clock.</p>
+            <p><b>Who starts each round:</b> you start every round. Choose Shuffle to pick a random first player and mix the order each round.</p>
+            <p><b>Letter rule — Sorted</b>: each word sorts after the one above, skipping allowed. <b>Ladder</b>: A, then B, then C, one word per letter. <b>Lap</b>: everyone plays the same letter, then the table moves on. In Ladder and Lap you can pass with “No word” (0 points) and anyone can claim that letter later for +3.</p>
+            <p><b>Keystone Challenge:</b> same gameplay, but only Keystone bonus points (a word that sets off a Maverick and a Concord together) count toward the score.</p>
+          </details>
+        </section>
+      </div>
+      <div data-rhost-jang hidden>
+        <section class="fs">
+          <h2 class="eyebrow">Jangilofa</h2>
+          <p class="onote">Each round, one player picks a category — any of Bemaamoo's word lists. Players answer in turn; a wrong, repeated, invalid or late answer eliminates you (you stay on to spectate). Last player standing wins, then a new category is picked and play goes again until one player remains.</p>
+        </section>
+      </div>
     </div>
     <button class="btn btn--full" data-act="reclaim" data-reclaim type="button" hidden>Take back hosting</button>
     <div data-rguest hidden><p class="rwait" data-rwait>Connecting…</p></div>
@@ -337,6 +345,47 @@
   <div class="flash" data-flash aria-hidden="true"></div>
 </section>
 
+<!-- JANGILOFA (Concentration): standalone elimination mode -->
+<section class="scr scr--game jang" data-scr="jang" hidden>
+  <header class="gtop">
+    <button class="ic" data-act="menu" aria-label="Game menu"><svg><use href="#i-back"/></svg></button>
+    <button class="gtop__mid" type="button" disabled aria-label="Jangilofa">
+      <span class="gtop__cat">Jangilofa · <span data-jcat>Choosing a category…</span></span>
+      <span class="gtop__sub" data-jround>Round 1</span>
+    </button>
+    <div class="gtop__r">
+      <button class="ic ic--b" data-act="people" data-netbtn aria-label="People in the room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/></svg><i class="bdg" data-bdgp hidden></i></button>
+      <button class="ic ic--b" data-act="chat" data-netbtn aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><i class="bdg" data-bdgc hidden></i></button>
+    </div>
+  </header>
+  <div class="gbody jang__body">
+    <div class="pstrip" data-jstrip></div>
+    <div class="jang__mid">
+      <div class="twarn" data-jtwarn role="status" aria-live="polite"></div>
+      <p class="jang__turn" data-jturn></p>
+      <p class="jang__used" data-jused></p>
+      <div class="jang__pickwrap" data-jpickwrap hidden>
+        <button class="btn btn--big btn--full is-pri" data-act="jcats" type="button">Choose a category</button>
+      </div>
+      <form class="entry jang__form" data-jform hidden autocomplete="off">
+        <input class="entry__in" data-jin type="text" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type your answer" aria-label="Your answer">
+        <button class="btn entry__go" type="submit">Go</button>
+      </form>
+      <p class="jang__toast" data-jtoast hidden></p>
+    </div>
+  </div>
+</section>
+
+<div class="ov" data-ov="jover" hidden>
+  <div class="ov__card">
+    <h2 data-jwinner>🏆 Winner!</h2>
+    <ol class="jang__elims" data-jelims></ol>
+    <button class="btn btn--big btn--full is-pri" data-act="jrestart" data-jrestart hidden type="button">Play again</button>
+    <p class="onote" data-jwaithost hidden>Waiting for the host to start a new round.</p>
+    <button class="lnk" data-act="menu" type="button">Room menu</button>
+  </div>
+</div>
+
 <!-- SHEETS -->
 <div class="sheet" data-sheet="claim" hidden>
   <div class="sheet__card" role="dialog" aria-modal="true" aria-label="Claim a letter">
@@ -364,6 +413,7 @@
       <button class="prow" data-act="solo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.6-3.6 3.5-5.6 7-5.6s6.4 2 7 5.6"/></svg><span class="prow__t"><b>Solo</b><small>Play alone, beat your own score</small></span></button>
       <button class="prow" data-act="pass" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><span class="prow__t"><b>Pass the phone</b><small>Two or more players on one device</small></span></button>
       <button class="prow" data-act="online" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="prow__t"><b>Play online</b><small>Friends anywhere, turn by turn</small></span></button>
+      <button class="prow" data-act="newjang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span class="prow__t"><b>Jangilofa</b><small>Elimination word game · last one standing wins</small></span></button>
     </div>
   </div>
 </div>
@@ -552,11 +602,11 @@
 <script src="/assets/bemaamoo/bmo-gate.js?v=4"></script>
 <script src="/assets/bemaamoo/bmo-config.js?v=1"></script>
 <script src="/assets/bemaamoo/bmo-acct.js?v=2"></script>
-<script src="/assets/bemaamoo/bmo-engine.js?v=17"></script>
+<script src="/assets/bemaamoo/bmo-engine.js?v=18"></script>
 <script src="/assets/bemaamoo/bmo-dict.js?v=4"></script>
 <script src="/assets/bemaamoo/bmo-daily-words.js?v=3"></script>
 <script src="/assets/bemaamoo/bmo-daily.js?v=42"></script>
-<script src="/assets/bemaamoo/bmo.js?v=56"></script>
+<script src="/assets/bemaamoo/bmo.js?v=57"></script>
 <script data-goatcounter="https://blaccuniversal.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
