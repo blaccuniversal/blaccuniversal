@@ -404,6 +404,9 @@ input,textarea{font-size:max(16px,1em)}
 .sheet--chat{inset:auto;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);bottom:auto;padding:12px 16px}
 .sheet__card--chat{height:min(540px,100%);padding:16px 16px 14px}
 .sheet__card *{min-width:0}
+/* "How to play" has a lot of content (rules + video + examples); cap it to a real popup size
+   with visible backdrop around it, rather than letting it grow to fill the whole screen */
+.sheet__card--help{max-height:min(640px,82vh);max-height:min(640px,82dvh)}
 .wi,.rp,.prow{box-sizing:border-box}
 .wi b,.rp b,.prow__t b{overflow-wrap:anywhere}
 .wi>span{flex-wrap:wrap;justify-content:flex-end}
