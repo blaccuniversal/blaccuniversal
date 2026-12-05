@@ -1414,7 +1414,17 @@
       ov_.hidden = !over;
       if (over) {
         tx($('[data-cwinner]'), C.conWinner ? '🏆 ' + C.conWinner + ' wins!' : 'Game over');
-        var cfin = $('[data-cfin]'); if (cfin) cfin.innerHTML = sumRows(B.ranking(C), false, C);
+        var cfin = $('[data-cfin]');
+        if (cfin) {
+          var call = B.ranking(C), cfh = sumRows(call, false, C);
+          if (C.rounds.length > 1) {
+            cfh += '<p class="sum__d">Points by round</p><div class="sum sum--rounds">' + C.rounds.map(function (rd) {
+              var rk = B.ranking(C, rd).filter(function (x) { return rd.entries.some(function (e) { return e.p === x.id; }); });
+              return '<div class="sum__rr"><span>Round ' + rd.n + ' · ' + esc(B.catName(rd.cat)) + '</span></div>' + rk.map(function (x) { return '<div class="sum__rr"><i style="background:' + color(x.id) + ';width:8px;height:8px;border-radius:50%"></i><span>' + esc(x.name) + '</span><b>' + x.total + '</b></div>'; }).join('');
+            }).join('') + '</div>';
+          }
+          cfin.innerHTML = cfh;
+        }
         var elist = (C.conElims || []).slice().reverse();
         $('[data-celims]').innerHTML = elist.map(function (e, i) { return '<li>' + (i + 1) + '. ' + esc(e.name) + (e.w ? ' — “' + esc(e.w) + '”' : '') + ' <small>(' + esc(conWhyText(e.why)) + ')</small></li>'; }).join('') || '<li>No eliminations</li>';
         var host = isHost();
