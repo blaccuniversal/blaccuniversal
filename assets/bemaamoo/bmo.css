@@ -984,6 +984,9 @@ body.in-game .scr--game{position:fixed;left:0;right:0;top:var(--appTop,0px);heig
 .con .gtop__cat{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .con__pickwrap{margin:4px 0}
 .con__pickwrap[hidden]{display:none}
+/* the site-wide .btn--full cap (max-width:340px, centered) is meant for setup/menu buttons;
+   the category pick is part of the edge-to-edge game dock, so it spans it fully like the board above it */
+.con__pickwrap .btn--full{max-width:none;width:100%;margin-left:0;margin-right:0}
 [data-scr="con"] .pchip.is-out{opacity:.4}
 [data-scr="con"] .pchip.is-out span{text-decoration:line-through}
 [data-scr="con"] .pchip small{font-size:10px;font-weight:800;letter-spacing:.04em;color:#ff8d8d;margin-left:2px}

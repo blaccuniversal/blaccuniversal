@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var B = window.BMO;
-  var WORDS_V = 6;
+  var WORDS_V = 7;
   var KEY_GAME = 'bmo_game_v1', KEY_SETUP = 'bmo_setup_v1';
   var COLORS = ['#ffffff', '#3ddc97', '#c792ff', '#ff7ab6', '#5ee0e0', '#ffb347', '#a3e635', '#8fa2ff', '#ff6b6b', '#ffd23f', '#4dabf7', '#e599f7', '#63e6be', '#ff922b', '#b2f2bb', '#d0bfff'];
   var TIMERS = [[0, 'Off'], [60, '1m'], [120, '2m'], [180, '3m'], [300, '5m'], [600, '10m']];
@@ -184,7 +184,7 @@
   var G = null, running = false, tick = null, lastAdded = -1, feedOn = false;
   /* ---------- Concentration: a real engine game, parallel to G, only used when NET.lobby.kind === 'concentration' ---------- */
   var C = null;
-  var CON_SECS = 15;
+  var CON_SECS = 25;   // same strict per-turn timer as the main game: 15s, then a final 10s countdown, then auto-eliminated
   function save() { if (NET) { if (isHost()) { storeRoom(); pubSoon(); } return; } store(KEY_GAME, G); }
   function R() { return B.round(G); }
   function color(i) { return COLORS[i % COLORS.length]; }
@@ -1250,15 +1250,25 @@
   }
   /* ---------- Concentration: screen ---------- */
   var conSeenElims = 0, conSeenRound = 0;
+  /* strict per-turn timer, same mechanism as the main game's paintTurnWarn(): 15s, then a visually
+     distinct final 10s countdown with a haptic buzz, then auto-eliminate / auto-pick. Fixed from the
+     start of the phase — typing never resets it. */
   function paintConClock() {
     var el = $('[data-ctwarn]'); if (!el || !C) return;
     var left = C.conPhase === 'over' ? null : Math.max(0, C.conDeadline - Date.now());
     if (left == null) { el.hidden = true; return; }
-    var sec = Math.ceil(left / 1000), final = left <= 5000, mine = conMine();
+    var cp = C.players[C.turn]; if (!cp) { el.hidden = true; return; }
+    var sec = Math.max(0, Math.ceil(left / 1000)), mine = conMine(), final = left <= 10000;
     el.hidden = false; el.classList.toggle('is-me', mine); el.classList.toggle('is-final', final);
     tx(el, C.conPhase === 'pick'
-      ? (mine ? sec + 's to pick a category' : cname(C.turn) + ' is picking a category · ' + sec + 's')
-      : (mine ? sec + 's to answer' : cname(C.turn) + ' is answering · ' + sec + 's'));
+      ? (mine
+        ? (final ? 'Final ' + sec + 's — pick now or a category is chosen for you' : sec + 's to pick a category')
+        : (final ? cp.name + ' has ' + sec + 's left to pick' : cp.name + ' is picking a category · ' + sec + 's'))
+      : (mine
+        ? (final ? 'Final ' + sec + 's — type or tap now or you are eliminated' : sec + 's to answer')
+        : (final ? cp.name + ' has ' + sec + 's left' : cp.name + ' is answering · ' + sec + 's')));
+    var k = C.turn + ':' + C.conPhase + ':' + (C.conSeq || 0);
+    if (final && NET.cfk !== k) { NET.cfk = k; buzz(mine ? [60, 40, 60] : [40]); }
   }
   function sizeConBoard() {
     var b = $('[data-cboard]'); if (!b || !C) return;
