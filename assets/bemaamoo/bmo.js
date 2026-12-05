@@ -57,7 +57,7 @@
   /* keep the screen awake during a room or game, so a locked phone doesn't freeze play for everyone */
   var wl = null;
   function wake() {
-    var want = (cur === 'game' || cur === 'jang' || (cur === 'room' && NET)) && !document.hidden;
+    var want = (cur === 'game' || cur === 'con' || (cur === 'room' && NET)) && !document.hidden;
     if (!want) { if (wl) { try { wl.release(); } catch (e) {} wl = null; } return; }
     if (wl || !navigator.wakeLock) return;
     navigator.wakeLock.request('screen').then(function (l) { wl = l; l.addEventListener('release', function () { if (wl === l) wl = null; }); if (!(cur === 'game' || cur === 'room')) wake(); }, function () {});
@@ -66,15 +66,14 @@
   function show(name) {
     cur = name; setTimeout(wake, 0);
     $$('[data-scr]').forEach(function (s) { s.hidden = s.getAttribute('data-scr') !== name; });
-    document.body.classList.toggle('in-game', name === 'game' || name === 'jang');
+    document.body.classList.toggle('in-game', name === 'game' || name === 'con');
     window.scrollTo(0, 0);
     if (name === 'home') { paintHome(); if (window.BmoDaily) BmoDaily.paintHomeBtn(); }
     if (name === 'setup') paintSetup();
     if (name === 'game') { fitVh(); paintGame(); }
-    if (name === 'jang') fitVh();
+    if (name === 'con') { fitVh(); paintCon(); }
     if (name === 'online') paintOnline();
     if (name === 'room') paintRoom();
-    if (name === 'jang') paintJang();
     if (name === 'daily' && window.BmoDaily) BmoDaily.paint();
   }
   function openSheet(n) { $('[data-sheet="' + n + '"]').hidden = false; }
@@ -153,7 +152,7 @@
   var catGroup = '';
   function paintCats(q) {
     q = (q || '').trim().toLowerCase();
-    var sel = catMode === 'setup' ? S.cat : catMode === 'jang' ? (J && J.cat) : (G && B.round(G).cat);
+    var sel = catMode === 'setup' ? S.cat : catMode === 'con' ? (C && B.round(C).cat) : (G && B.round(G).cat);
     if (!catGroup) B.CATS.forEach(function (g) { g.c.forEach(function (c) { if (c[0] === sel) catGroup = g.g; }); });
     if (!catGroup) catGroup = B.CATS[0].g;
     var tabs = $('[data-ctabs]');
@@ -162,7 +161,7 @@
     var h = '';
     B.CATS.forEach(function (g) {
       if (!q && g.g !== catGroup) return;
-      var items = g.c.filter(function (c) { return (!q || c[1].toLowerCase().indexOf(q) >= 0 || g.g.toLowerCase().indexOf(q) >= 0) && !(catMode === 'jang' && c[0] === 'road_rage'); });
+      var items = g.c.filter(function (c) { return (!q || c[1].toLowerCase().indexOf(q) >= 0 || g.g.toLowerCase().indexOf(q) >= 0) && !(catMode === 'con' && c[0] === 'road_rage'); });
       if (!items.length) return;
       h += (q ? '<h3>' + esc(g.g) + '</h3>' : '') + '<div class="cats__g">' + items.map(function (c) { return '<button type="button" data-cat="' + c[0] + '" aria-pressed="' + (c[0] === sel) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>';
     });
@@ -183,8 +182,9 @@
 
   /* ---------- game ---------- */
   var G = null, running = false, tick = null, lastAdded = -1, feedOn = false;
-  /* ---------- jangilofa (concentration) state: parallel to G, only used when NET.lobby.kind === 'jangilofa' ---------- */
-  var J = null;
+  /* ---------- Concentration: a real engine game, parallel to G, only used when NET.lobby.kind === 'concentration' ---------- */
+  var C = null;
+  var CON_SECS = 15;
   function save() { if (NET) { if (isHost()) { storeRoom(); pubSoon(); } return; } store(KEY_GAME, G); }
   function R() { return B.round(G); }
   function color(i) { return COLORS[i % COLORS.length]; }
@@ -888,7 +888,7 @@
     var k = G.turn + ':' + r.entries.length + ':' + (r.skips || 0);
     if (final && NET.tfk !== k) { NET.tfk = k; buzz(mine ? [60, 40, 60] : [40]); }
   }
-  setInterval(function () { turnWatch(); paintTurnWarn(); if (NET && !isHost() && cur === 'game' && G && running && G.settings.timer && !document.hidden) paintClock(); jangTick(); if (cur === 'jang') paintJangClock(); }, 400);
+  setInterval(function () { turnWatch(); paintTurnWarn(); if (NET && !isHost() && cur === 'game' && G && running && G.settings.timer && !document.hidden) paintClock(); conTick(); if (cur === 'con') paintConClock(); }, 400);
   /* a player whose phone has gone quiet is skipped, so the others are never stuck waiting for their turn (after a 15 second grace) */
   function autoSkip() {
     if (!isHost() || !G || G.over) return;
@@ -947,10 +947,10 @@
   window.addEventListener('online', function () { if (NET) relink(); });
   window.addEventListener('focus', function () { if (NET && !netOn()) relink(); });
   function netClose() { if (!NET) return; clearJoin(); clearInterval(NET.beatT); (NET.cls || []).forEach(function (c) { try { c.end(true); } catch (e) {} }); NET = null; document.title = baseTitle; }
-  function netPaint() { if (cur === 'room') paintRoom(); else if (cur === 'game' && G) { paintDock(); paintStrip(); } else if (cur === 'jang' && J) paintJang(); paintWait(); paintPeople(); }
+  function netPaint() { if (cur === 'room') paintRoom(); else if (cur === 'game' && G) { paintDock(); paintStrip(); } else if (cur === 'con' && C) paintCon(); paintWait(); paintPeople(); }
   function storeRoom() {
     if (!NET) return;
-    var o = isHost() ? { role: 'host', code: NET.code, name: NET.name, hs: NET.hs, ep: NET.ep || 0, seq: NET.seq, lobby: NET.lobby, G: G, J: J } : { role: 'guest', code: NET.code, name: NET.name };
+    var o = isHost() ? { role: 'host', code: NET.code, name: NET.name, hs: NET.hs, ep: NET.ep || 0, seq: NET.seq, lobby: NET.lobby, G: G, C: C } : { role: 'guest', code: NET.code, name: NET.name };
     store(KEY_ROOM, o);
     if (savedIdx(NET.code) > -1) putSaved(o);
   }
@@ -1021,7 +1021,7 @@
     syncTurn(); NET.lastPub = Date.now();
     NET.lobby.players.forEach(function (p) { on[p.dev] = isOn(p.dev); });
     NET.seq = (NET.seq || 0) + 1;
-    netSend(NTOPIC + NET.code + '/state', { v: 1, code: NET.code, hs: NET.hs, ep: NET.ep || 0, seq: NET.seq, lobby: NET.lobby, G: G, J: J, rej: NET.rej || null, vq: NET.vq || null, vs: (NET.vstrk && G && !G.over && NET.vstrk.k === vkey()) ? { dev: NET.vstrk.dev, n: NET.vstrk.n } : null, on: on, td: turnLeftMs(), cl: (NET.chat || []).slice(-15) }, true);
+    netSend(NTOPIC + NET.code + '/state', { v: 1, code: NET.code, hs: NET.hs, ep: NET.ep || 0, seq: NET.seq, lobby: NET.lobby, G: G, C: C, rej: NET.rej || null, vq: NET.vq || null, vs: (NET.vstrk && G && !G.over && NET.vstrk.k === vkey()) ? { dev: NET.vstrk.dev, n: NET.vstrk.n } : null, on: on, td: turnLeftMs(), cl: (NET.chat || []).slice(-15) }, true);
   }
   function syncLobby() { if (!isHost()) return; NET.lobby.cat = S.cat; NET.lobby.timer = S.timer; NET.lobby.limit = S.limit; NET.lobby.tl = S.tl; NET.lobby.sh = S.sh; NET.lobby.al = S.al; NET.lobby.ks = S.ks; storeRoom(); pubSoon(); }
   function hostMsg(m) {
@@ -1050,11 +1050,11 @@
     }
     if (m.t === 'bye') {
       NET.seen[m.dev] = 0;
-      if (!G && !J) L.players = L.players.filter(function (x) { return x.dev !== m.dev; });
+      if (!G && !C) L.players = L.players.filter(function (x) { return x.dev !== m.dev; });
       if (p) toast(p.name + ' left');
       storeRoom(); netPaint(); pubSoon(); return;
     }
-    if (L.kind === 'jangilofa') { jangMsg(m); return; }
+    if (L.kind === 'concentration') { conMsg(m); return; }
     if (!G) return;
     if (m.t === 'vreq' || m.t === 'vouch' || m.t === 'vno' || m.t === 'vcancel') { vouchMsg(m); return; }
     if (m.t === 'claim') {
@@ -1155,112 +1155,197 @@
   }
   function el_vqRefresh() { var el = $('[data-vq]'); if (el) el._k = ''; paintVq(); }
 
-  /* ---------- Jangilofa: host side ---------- */
-  function jangAllCats() { var a = []; B.CATS.forEach(function (g) { g.c.forEach(function (c) { if (c[0] !== 'road_rage') a.push(c[0]); }); }); return a; }
-  function jangMsg(m) {
-    if (!J) return;
-    if (m.t === 'jrestart') {
+  /* ---------- Concentration: a real Bemaamoo game (B.create/check/add/tally) with a thin elimination
+     layer on top. Scoring, Maverick/Concord/Regen/Keystone bonuses and the board are the main game's,
+     unmodified — only the turn/category flow and the out-on-a-bad-answer rule are specific to this
+     mode. Elimination reuses the engine's existing p.out flag; B.skip(C,true) (the same quiet-skip
+     already used when a disconnected player is kicked mid-game) advances to the next eligible player
+     in the fixed, original join order, since Concentration never sets a shuffled R.order. ---------- */
+  function conAllCats() { var a = []; B.CATS.forEach(function (g) { g.c.forEach(function (c) { if (c[0] !== 'road_rage') a.push(c[0]); }); }); return a; }
+  function conEligibleCat(cat) { return conAllCats().indexOf(cat) > -1; }
+  function CR() { return B.round(C); }
+  function cname(i) { return C.players[i] ? C.players[i].name : '?'; }
+  function conMine() { return !!(C && C.players[C.turn] && C.players[C.turn].dev === DEV && !C.players[C.turn].out); }
+  function conWhyText(why) { return why === 'timeout' ? 'ran out of time' : why === 'repeat' ? 'repeated an answer' : 'not a valid answer'; }
+  /* ---------- Concentration: host side ---------- */
+  function conEliminate(why) {
+    var p = C.players[C.turn];
+    p.out = true;
+    (C.conElims = C.conElims || []).push({ name: p.name, dev: p.dev, why: why });
+    var active = C.players.filter(function (x) { return !x.out; });
+    if (active.length <= 1) { C.conPhase = 'over'; C.conWinner = active.length ? active[0].name : null; return; }
+    B.skip(C, true);
+    C.conPhase = 'pick'; C.conDeadline = Date.now() + CON_SECS * 1000;
+  }
+  function conDoPick(dev, cat) {
+    if (C.conPhase !== 'pick' || C.players[C.turn].dev !== dev || C.players[C.turn].out) return false;
+    var pickerIdx = C.turn;
+    B.newRound(C, cat);
+    C.turn = pickerIdx;   // the picker answers first, not whoever newRound()'s normal round-starter rule would pick
+    C.conPhase = 'answer'; C.conPicked = true; C.conDeadline = Date.now() + CON_SECS * 1000;
+    getList(cat);
+    return true;
+  }
+  function conMsg(m) {
+    if (!C) return;
+    if (m.t === 'crestart') {
       if (m.dev !== (NET.lobby.hd || NET.lobby.players[0].dev)) return;
-      B.jang.restart(J, !!m.rs); storeRoom(); pubNow(); return;
+      conDoRestart(); storeRoom(); pubNow(); return;
     }
-    if (m.t === 'jpick') {
-      if (J.phase !== 'pick' || J.order[J.turnIdx] !== m.dev || m.seq !== J.seq) { pubSoon(); return; }
-      var ok = jangAllCats().indexOf(m.cat) > -1; if (!ok) { pubSoon(); return; }
-      B.jang.pick(J, m.dev, m.cat); getList(m.cat); storeRoom(); pubNow(); return;
+    if (m.t === 'cpick') {
+      if (C.conPhase !== 'pick' || C.players[C.turn].dev !== m.dev || m.seq !== (C.conSeq || 0) || !conEligibleCat(m.cat)) { pubSoon(); return; }
+      C.conSeq = (C.conSeq || 0) + 1;
+      if (conDoPick(m.dev, m.cat)) { storeRoom(); pubNow(); } else pubSoon();
+      return;
     }
-    if (m.t === 'jans') {
-      if (J.phase !== 'answer' || J.order[J.turnIdx] !== m.dev || m.seq !== J.seq) { pubSoon(); return; }
-      var seqAtSend = m.seq;
-      getList(J.cat).then(function (Lst) { jangApplyAnswer(m.dev, m.w, seqAtSend, Lst.full); }, function () { jangApplyAnswer(m.dev, m.w, seqAtSend, null); });
+    if (m.t === 'cans') {
+      if (C.conPhase !== 'answer' || C.players[C.turn].dev !== m.dev || m.seq !== (C.conSeq || 0)) { pubSoon(); return; }
+      var seqAtSend = m.seq, cat = CR().cat;
+      getList(cat).then(function (Lst) { conApplyAnswer(m.dev, m.w, seqAtSend, Lst.full, Lst.mav); }, function () { conApplyAnswer(m.dev, m.w, seqAtSend, null, null); });
       return;
     }
   }
-  function jangApplyAnswer(dev, w, seqAtSend, validSet) {
-    if (!J || J.phase !== 'answer' || J.order[J.turnIdx] !== dev || J.seq !== seqAtSend) return;   // stale: turn already moved on
-    B.jang.answer(J, dev, w, validSet); storeRoom(); pubNow();
+  function conApplyAnswer(dev, w, seqAtSend, dict, mav) {
+    if (!C || C.conPhase !== 'answer' || C.players[C.turn].dev !== dev || (C.conSeq || 0) !== seqAtSend) return;   // stale: turn already moved on
+    C.conSeq = (C.conSeq || 0) + 1;
+    var chk = B.check(C, w, dict);
+    if (!chk.ok) conEliminate(chk.why === 'unknown' ? 'invalid' : chk.why === 'repeat' ? 'repeat' : 'invalid');
+    else { B.add(C, chk.w, { mav: mav }); C.conDeadline = Date.now() + CON_SECS * 1000; }
+    storeRoom(); pubNow();
   }
-  function jangTick() {
-    if (!isHost() || !J || J.phase === 'over') return;
-    if (Date.now() >= J.deadlineAt) { B.jang.timeout(J, jangAllCats()); storeRoom(); pubNow(); }
+  function conDoRestart() {
+    var players = C.players.map(function (p) { return { name: p.name }; }), devs = C.players.map(function (p) { return { dev: p.dev, av: p.av }; });
+    var roundNo = (C.conRoundNo || 1) + 1;
+    C = B.create({ players: players, timer: 0, limit: 0, alpha: 0, category: 'names_all' });
+    C.players.forEach(function (p, i) { p.dev = devs[i].dev; if (devs[i].av) p.av = devs[i].av; });
+    C.conPhase = 'pick'; C.conDeadline = Date.now() + CON_SECS * 1000; C.conWinner = null; C.conElims = []; C.conRoundNo = roundNo; C.conPicked = false; C.conSeq = 0;
   }
-  function jangPickSend(cat) {
-    if (!J) return;
-    if (isHost()) jangMsg({ t: 'jpick', dev: DEV, cat: cat, seq: J.seq });
-    else sendIn({ t: 'jpick', cat: cat, seq: J.seq });
+  function conTick() {
+    if (!isHost() || !C || C.conPhase === 'over' || Date.now() < C.conDeadline) return;
+    if (C.conPhase === 'pick') { var cats = conAllCats(); conDoPick(C.players[C.turn].dev, cats[Math.floor(Math.random() * cats.length)]); }
+    else if (C.conPhase === 'answer') conEliminate('timeout');
+    storeRoom(); pubNow();
   }
-  function jangAnswerSend(raw) {
-    if (!J) return;
-    var w = raw, seq = J.seq;
-    if (isHost()) jangMsg({ t: 'jans', dev: DEV, w: w, seq: seq });
-    else sendIn({ t: 'jans', w: w, seq: seq });
+  function conPickSend(cat) {
+    if (!C) return;
+    if (isHost()) conMsg({ t: 'cpick', dev: DEV, cat: cat, seq: C.conSeq || 0 });
+    else sendIn({ t: 'cpick', cat: cat, seq: C.conSeq || 0 });
   }
-  function jangRestartSend(reshuffle) {
-    if (!J) return;
-    if (isHost()) jangMsg({ t: 'jrestart', dev: DEV, rs: !!reshuffle });
-    else sendIn({ t: 'jrestart', rs: !!reshuffle });
+  function conAnswerSend(raw) {
+    if (!C) return;
+    if (isHost()) conMsg({ t: 'cans', dev: DEV, w: raw, seq: C.conSeq || 0 });
+    else sendIn({ t: 'cans', w: raw, seq: C.conSeq || 0 });
   }
-  /* ---------- Jangilofa: guest side ---------- */
-  function guestJang(st) {
+  function conRestartSend() {
+    if (!C) return;
+    if (isHost()) conMsg({ t: 'crestart', dev: DEV });
+    else sendIn({ t: 'crestart' });
+  }
+  /* ---------- Concentration: guest side ---------- */
+  function guestCon(st) {
     if (NET.jq && st.lobby.players.some(function (p) { return p.dev === DEV; })) clearJoin();
-    if (!st.J) { J = null; if (cur !== 'room') show('room'); else paintRoom(); return; }
-    J = st.J;
-    if (cur !== 'jang') show('jang'); else paintJang();
+    if (!st.C) { C = null; if (cur !== 'room') show('room'); else paintRoom(); return; }
+    C = st.C;
+    if (cur !== 'con') show('con'); else paintCon();
   }
-  /* ---------- Jangilofa: screen ---------- */
-  function jangMine() { return !!(J && J.order[J.turnIdx] === DEV && !J.out[DEV]); }
-  function paintJangClock() {
-    var el = $('[data-jtwarn]'); if (!el || !J) return;
-    var left = J.phase === 'over' ? null : Math.max(0, J.deadlineAt - Date.now());
+  /* ---------- Concentration: screen ---------- */
+  var conSeenElims = 0, conSeenRound = 0;
+  function paintConClock() {
+    var el = $('[data-ctwarn]'); if (!el || !C) return;
+    var left = C.conPhase === 'over' ? null : Math.max(0, C.conDeadline - Date.now());
     if (left == null) { el.hidden = true; return; }
-    var sec = Math.ceil(left / 1000), final = left <= 5000;
-    el.hidden = false; el.classList.toggle('is-final', final);
-    tx(el, J.phase === 'pick'
-      ? (jangMine() ? sec + 's to pick a category' : jangName(J.order[J.turnIdx]) + ' is picking a category · ' + sec + 's')
-      : (jangMine() ? sec + 's to answer' : jangName(J.order[J.turnIdx]) + ' is answering · ' + sec + 's'));
+    var sec = Math.ceil(left / 1000), final = left <= 5000, mine = conMine();
+    el.hidden = false; el.classList.toggle('is-me', mine); el.classList.toggle('is-final', final);
+    tx(el, C.conPhase === 'pick'
+      ? (mine ? sec + 's to pick a category' : cname(C.turn) + ' is picking a category · ' + sec + 's')
+      : (mine ? sec + 's to answer' : cname(C.turn) + ' is answering · ' + sec + 's'));
   }
-  function jangName(dev) { var p = J.players.filter(function (x) { return x.dev === dev; })[0]; return p ? p.name : '?'; }
-  function paintJang() {
-    if (!J) return;
+  function sizeConBoard() {
+    var b = $('[data-cboard]'); if (!b || !C) return;
+    var r = CR(), longest = 6, maxTags = 0;
+    r.entries.forEach(function (e) {
+      if (e.w.length > longest) longest = e.w.length;
+      var t = (e.mavs.length ? 1 : 0) + (e.con ? 1 : 0) + (e.acc ? 1 : 0) + (e.key ? 1 : 0);
+      if (t > maxTags) maxTags = t;
+    });
+    var ptsW = 46 + maxTags * 24, cs = getComputedStyle(b);
+    var avail = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 30 - ptsW - 6;
+    var gap = window.innerWidth < 420 ? 3 : 4;
+    var cw = Math.floor((avail - gap * longest) / longest);
+    cw = Math.max(14, Math.min(window.innerWidth >= 1000 ? 46 : 42, cw));
+    b.style.setProperty('--c', cw + 'px'); b.style.setProperty('--gap', gap + 'px');
+  }
+  function paintConBoard() {
+    var b = $('[data-cboard]'); if (!b || !C) return;
+    var r = CR();
+    sizeConBoard();
+    var bk = [r.cat, r.entries.map(function (e) { return e.w + (e.mavs.length ? 'm' : '') + (e.con ? 'c' : '') + (e.acc ? 'r' : '') + (e.key ? 'k' : ''); }).join(','), C.players.map(function (p) { return p.name + (p.out ? 'o' : ''); }).join(',')].join('|');
+    if (b._k === bk) return; b._k = bk;
+    if (!r.entries.length) {
+      b.innerHTML = '<div class="board__empty"><b>' + (C.conPicked ? esc(B.catName(r.cat)) : 'Concentration') + '</b><span>' + (C.conPhase === 'pick' ? (conMine() ? 'Pick a category to start.' : esc(cname(C.turn)) + ' is picking a category.') : 'First answer coming up.') + '<br>A wrong, repeated or late answer eliminates you.</span></div>';
+      return;
+    }
+    var mav = {}; r.entries.forEach(function (e) { e.mavs.forEach(function (m) { for (var k = m.from; k <= m.to; k++) mav[k + ':' + m.col] = 1; }); });
+    var cons = B.concords(r), conAt = {};
+    cons.forEach(function (cc) { for (var k = cc.from; k <= cc.to; k++) conAt[k] = (k === cc.from ? ' is-con-s' : '') + (k === cc.to ? ' is-con-e' : ''); });
+    var h = '<div class="rows">', seq = 0;
+    r.entries.forEach(function (e, i) {
+      seq++;
+      var cls = 'row' + (conAt[i] != null ? ' is-con' + conAt[i] : '') + (i === r.entries.length - 1 ? ' is-last' : '') + (e.acc ? ' is-acc' : '');
+      h += '<div class="' + cls + '"><span class="row__n"><i style="background:' + color(e.p) + '"></i>' + seq + '</span>';
+      for (var c = 0; c < e.w.length; c++) { var k = i + ':' + (c + 1); h += '<span class="cell' + (mav[k] ? ' is-mav' : '') + (i === r.entries.length - 1 ? ' is-new' : '') + '" style="--i:' + c + '">' + e.w[c] + '</span>'; }
+      var tags = '';
+      if (e.mavs.length) tags += '<span class="tag tag--mav" title="Maverick">M</span>';
+      if (e.con) tags += '<span class="tag tag--con" title="Concord">C</span>';
+      if (e.acc) tags += '<span class="tag tag--acc" title="Regen">R</span>';
+      if (e.key) tags += '<span class="tag tag--key" title="Keystone">K</span>';
+      h += '<span class="row__pts">+' + e.total + tags + '</span></div>';
+    });
+    h += '</div>'; b.innerHTML = h;
+    requestAnimationFrame(function () { b.scrollTop = b.scrollHeight; });
+  }
+  function paintConStrip() {
+    var el = $('[data-cstrip]'); if (!el || !C) return;
+    var t = B.tally(C), h = '';
+    t.forEach(function (s, i) {
+      var p = C.players[i], on = i === C.turn && C.conPhase !== 'over' && !p.out;
+      h += '<div class="pchip' + (on ? ' is-on' : '') + (p.out ? ' is-out' : '') + (NET && p.dev && !isOn(p.dev) ? ' is-off' : '') + '">' + dotHtml(p.av, i) + '<span>' + esc(s.name) + (p.dev === DEV ? ' (you)' : '') + '</span><b>' + s.total + '</b>' + (p.out ? '<small>OUT</small>' : '') + '</div>';
+    });
+    if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  }
+  function paintCon() {
+    if (!C) return;
     $$('[data-netbtn]').forEach(function (b) { b.hidden = false; });
-    tx($('[data-jround]'), 'Round ' + (J.round || 1));
-    tx($('[data-jcat]'), J.phase === 'over' ? 'Game over' : (J.cat ? B.catName(J.cat) : 'Choosing a category…'));
-    var mine = jangMine();
-    setp($('[data-jpickwrap]'), 'hidden', !(mine && J.phase === 'pick'));
-    setp($('[data-jform]'), 'hidden', !(mine && J.phase === 'answer'));
-    if (!(mine && J.phase === 'pick')) tx($('[data-jturn]'), J.phase === 'pick' ? jangName(J.order[J.turnIdx]) + ' is picking a category' : (mine ? '' : jangName(J.order[J.turnIdx]) + ' is answering · ' + B.catName(J.cat || '')));
-    else tx($('[data-jturn]'), 'Your pick — choose a category');
-    tx($('[data-jused]'), J.used && J.used.length ? J.used.join(' · ') : (J.phase === 'answer' ? 'No answers yet' : ''));
-    var strip = $('[data-jstrip]');
-    if (strip) {
-      strip.innerHTML = J.order.map(function (dev, i) {
-        var out = !!J.out[dev], on = i === J.turnIdx && J.phase !== 'over';
-        return '<div class="pchip' + (on ? ' is-on' : '') + (out ? ' is-out' : '') + '">' + dotHtml(J.players[i] && J.players[i].av, i) + '<span>' + esc(jangName(dev)) + (dev === DEV ? ' (you)' : '') + '</span>' + (out ? '<b>OUT</b>' : '') + '</div>';
-      }).join('');
+    if ((C.conRoundNo || 1) !== conSeenRound) { conSeenRound = C.conRoundNo || 1; conSeenElims = 0; }
+    var elims = C.conElims || [];
+    if (elims.length > conSeenElims) {
+      for (var i = conSeenElims; i < elims.length; i++) toast(elims[i].name + ' is eliminated (' + conWhyText(elims[i].why) + ')', '#ff6b6b');
+      conSeenElims = elims.length;
     }
-    var last = J.log && J.log[J.log.length - 1];
-    var toastEl = $('[data-jtoast]');
-    if (toastEl) {
-      if (last && !last.ok) { toastEl.hidden = false; tx(toastEl, esc(jangName(last.dev)) + ' is eliminated (' + (last.why === 'timeout' ? 'ran out of time' : last.why === 'repeat' ? 'repeated an answer' : last.why === 'invalid' ? 'not a valid answer' : 'no answer') + ')'); }
-      else toastEl.hidden = true;
-    }
-    var over = $('[data-ov="jover"]');
-    if (over) {
-      over.hidden = J.phase !== 'over';
-      if (J.phase === 'over') {
-        tx($('[data-jwinner]'), J.winnerDev ? '🏆 ' + jangName(J.winnerDev) + ' wins!' : 'Game over');
-        var elims = J.elimOrder.slice().reverse();
-        $('[data-jelims]').innerHTML = elims.map(function (e, i) { return '<li>' + (i + 1) + '. ' + esc(e.name) + '</li>'; }).join('') || '<li>No eliminations</li>';
+    var over = C.conPhase === 'over', mine = conMine();
+    tx($('[data-ccat]'), over ? 'Concentration' : (C.conPicked ? B.catName(CR().cat) : 'Choosing a category…'));
+    tx($('[data-csub]'), 'Round ' + (C.conRoundNo || 1) + (C.conPicked ? ' · ' + pl(CR().entries.length, 'word') : ''));
+    setp($('[data-cpickwrap]'), 'hidden', !(mine && C.conPhase === 'pick'));
+    setp($('[data-cform]'), 'hidden', !(mine && C.conPhase === 'answer'));
+    tx($('[data-cmsg]'), over ? '' : (C.conPhase === 'pick' ? (mine ? 'Your pick — choose a category' : cname(C.turn) + ' is picking a category') : (mine ? 'Your turn — type an answer' : cname(C.turn) + ' is answering')));
+    paintConStrip(); paintConBoard();
+    var ov_ = $('[data-ov="cover"]');
+    if (ov_) {
+      ov_.hidden = !over;
+      if (over) {
+        tx($('[data-cwinner]'), C.conWinner ? '🏆 ' + C.conWinner + ' wins!' : 'Game over');
+        var elist = (C.conElims || []).slice().reverse();
+        $('[data-celims]').innerHTML = elist.map(function (e, i) { return '<li>' + (i + 1) + '. ' + esc(e.name) + '</li>'; }).join('') || '<li>No eliminations</li>';
         var host = isHost();
-        setp($('[data-jrestart]'), 'hidden', !host);
-        setp($('[data-jwaithost]'), 'hidden', host);
+        setp($('[data-crestart]'), 'hidden', !host); setp($('[data-cwaithost]'), 'hidden', host);
       }
     }
-    var inp = $('[data-jin]'); if (mine && J.phase === 'answer' && document.activeElement !== inp && cur === 'jang') { try { inp && inp.focus({ preventScroll: true }); } catch (e) {} }
+    var inp = $('[data-cin]'); if (mine && C.conPhase === 'answer' && document.activeElement !== inp && cur === 'con') { try { inp && inp.focus({ preventScroll: true }); } catch (e) {} }
   }
-  function jangSubmit() {
-    var inp = $('[data-jin]'); if (!inp) return;
+  function conSubmit() {
+    var inp = $('[data-cin]'); if (!inp) return;
     var w = inp.value; if (!String(w || '').trim()) return;
-    jangAnswerSend(w); inp.value = '';
+    conAnswerSend(w); inp.value = '';
   }
 
   function hostAdd(m, Lst) {
@@ -1291,7 +1376,7 @@
     if (st.hs === NET.hs && st.seq <= NET.lastSeq) return;
     NET.ep = sep; chatMerge(st.cl); NET.turnEnds = st.td != null ? Date.now() + st.td : 0;
     NET.hs = st.hs; NET.lastSeq = st.seq; NET.gotAt = Date.now(); NET.lobby = st.lobby; NET.on = st.on || {}; NET.vq = st.vq || null; NET.vs = st.vs || null; paintVq(); setTimeout(autoReclaim, 0);
-    if (NET.lobby.kind === 'jangilofa') { guestJang(st); return; }
+    if (NET.lobby.kind === 'concentration') { guestCon(st); return; }
     if (NET.jq && st.lobby.players.some(function (p) { return p.dev === DEV; })) clearJoin();
     clearTimeout(NET.noRoomT);
     if (!st.G) {
@@ -1406,7 +1491,7 @@
     var name = oName();
     netClose();
     NET = { role: 'host', code: newCode(), name: name, hs: newHs(), ep: 0, fresh: true, seq: 0, seen: {}, lobby: { hd: DEV, cr: DEV, kind: kind || 'word', players: [{ dev: DEV, name: name, av: acctOn() ? window.BMA.myAv() : '' }], cat: S.cat, timer: S.timer, limit: S.limit, tl: S.tl, sh: S.sh, al: S.al, ks: S.ks } };
-    G = null; J = null; storeRoom(); show('room');
+    G = null; C = null; storeRoom(); show('room');
     loadMqtt().then(netLink, function () { toast('Couldn’t go online. Check your connection.'); });
   }
   function joinRoom(code, name) {
@@ -1427,15 +1512,15 @@
     if (NET.lobby && !NET.lobby.hd) NET.lobby.hd = DEV;
     if (NET.lobby && !NET.lobby.cr && NET.lobby.hd === DEV) NET.lobby.cr = DEV;
     if (NET.lobby && NET.lobby.tl != null) NET.lobby.tl = NET.lobby.tl ? 1 : 0;
-    G = rm.G || null; J = rm.J || null;
-    if (NET.lobby && NET.lobby.kind === 'jangilofa') {
+    G = rm.G || null; C = rm.C || null;
+    if (NET.lobby && NET.lobby.kind === 'concentration') {
       G = null;
-      if (J && J.phase !== 'over') show('jang'); else { J = null; show('room'); }
+      if (C && C.conPhase !== 'over') show('con'); else { C = null; show('room'); }
     } else if (G) {
       if (G.over) { G = null; }
       else { var r = R(); r.run = false; running = false; getList(r.cat); show('game'); if (r.done) roundOver(); else readyScreen(); }
     }
-    if (!G && !J) show('room');
+    if (!G && !C) show('room');
     loadMqtt().then(netLink, function () { toast('Couldn’t go online. Check your connection.'); });
   }
   function startOnline() {
@@ -1447,10 +1532,13 @@
     NET.rej = null;
     getList(S.cat); save(); show('game'); readyScreen();
   }
-  function startJang() {
+  function startCon() {
     if (!isHost() || NET.lobby.players.length < 2) return;
-    J = B.jang.create(NET.lobby.players.map(function (p) { return { dev: p.dev, name: p.name, av: p.av }; }));
-    storeRoom(); pubNow(); show('jang');
+    var players = NET.lobby.players.map(function (p) { return { name: p.name }; });
+    C = B.create({ players: players, timer: 0, limit: 0, alpha: 0, category: 'names_all' });
+    C.players.forEach(function (p, i) { p.dev = NET.lobby.players[i].dev; if (NET.lobby.players[i].av) p.av = NET.lobby.players[i].av; });
+    C.conPhase = 'pick'; C.conDeadline = Date.now() + CON_SECS * 1000; C.conWinner = null; C.conElims = []; C.conRoundNo = 1; C.conPicked = false; C.conSeq = 0;
+    storeRoom(); pubNow(); show('con');
   }
   function roomLink() { return location.origin + '/bemaamoo/?room=' + NET.code; }
   function shareRoom(how) {
@@ -1467,10 +1555,10 @@
     $('[data-rnet]').classList.toggle('is-on', netOn());
     if (!L) { paintPeople(); $('[data-rhost]').hidden = true; $('[data-rguest]').hidden = false; $('[data-rwait]').textContent = 'Connecting to room ' + NET.code + '…'; $('[data-ostart]').hidden = true; return; }
     $('[data-rhost]').hidden = !host; $('[data-rguest]').hidden = host;
-    var jang = L.kind === 'jangilofa';
-    setp($('[data-rhost-word]'), 'hidden', jang); setp($('[data-rhost-jang]'), 'hidden', !jang);
+    var con = L.kind === 'concentration';
+    setp($('[data-rhost-word]'), 'hidden', con); setp($('[data-rhost-con]'), 'hidden', !con);
     if (host) {
-      if (!jang) {
+      if (!con) {
         $('[data-rcatname]').textContent = B.catName(S.cat); $('[data-rcatgroup]').textContent = groupOf(S.cat);
         seg('[data-ropt="timer"]', TIMERS, S.timer, 'timer'); seg('[data-ropt="limit"]', LIMITS, S.limit, 'limit'); seg('[data-ropt="turn"]', TURNS, S.tl, 'tl'); seg('[data-ropt="order"]', ORDERS, S.sh ? 1 : 0, 'sh'); seg('[data-ropt="alpha"]', ALPHA, +S.al || 0, 'al'); seg('[data-ropt="keystone"]', KEYSTONES, S.ks, 'ks');
       }
@@ -1478,8 +1566,8 @@
       st.textContent = L.players.length < 2 ? 'Waiting for players to join' : 'Start game · ' + pl(L.players.length, 'player');
     } else {
       $('[data-ostart]').hidden = true;
-      if (jang) {
-        $('[data-rwait]').textContent = 'Waiting for ' + hostName() + ' to start Jangilofa — elimination word game, last player standing wins.';
+      if (con) {
+        $('[data-rwait]').textContent = 'Waiting for ' + hostName() + ' to start Concentration — elimination word game with full scoring, last player standing wins.';
       } else {
         var tl = function (a, v) { for (var i = 0; i < a.length; i++) if (a[i][0] === v) return a[i][1]; return v; };
         $('[data-rwait]').textContent = NET.live ? 'A game is in progress. ' + hostName() + ' can add you, and you jump in on the next turn. You can chat while you wait.' : (hostStale() ? hostName() + ' looks to be away. You are in the queue and will join as soon as they are back. ' : 'Waiting for ' + hostName() + ' to start. ') + B.catName(L.cat) + ' · timer ' + tl(TIMERS, L.timer) + ' · words per round ' + tl(LIMITS, L.limit) + '.';
@@ -1592,7 +1680,7 @@
       var k = t.getAttribute('data-cat');
       closeSheets();
       if (catMode === 'setup') { S.cat = k; saveSetup(); if (cur === 'room') { syncLobby(); paintRoom(); } else paintSetup(); getList(k); }
-      else if (catMode === 'jang') jangPickSend(k);
+      else if (catMode === 'con') conPickSend(k);
       else nextRound(k);
       return;
     }
@@ -1632,16 +1720,16 @@
       case 'wno': declineWait(t.getAttribute('data-dev')); break;
       case 'online': closeSheets(); show('online'); paintSaved(); break;
       case 'ocreate': if (gateAcct()) break; createRoom('word'); break;
-      case 'newjang': closeSheets(); if (gateAcct()) break; createRoom('jangilofa'); break;
+      case 'newcon': closeSheets(); if (gateAcct()) break; createRoom('concentration'); break;
       case 'ojoin': if (gateAcct()) break; joinRoom($('[data-ocode]').value, oName()); break;
       case 'room': resumeRoom(); break;
       case 'oshare': shareRoom(); break;
       case 'ocopy': shareRoom('copy'); break;
       case 'owa': shareRoom('wa'); break;
-      case 'ostart': if (NET && NET.lobby && NET.lobby.kind === 'jangilofa') startJang(); else startOnline(); break;
-      case 'jcats': if (jangMine() && J.phase === 'pick') openCats('jang'); break;
-      case 'jrestart': jangRestartSend(false); break;
-      case 'oleave': if (NET) { if (!isHost()) sendIn({ t: 'bye' }); store(KEY_ROOM, null); netClose(); } G = null; J = null; show('home'); break;
+      case 'ostart': if (NET && NET.lobby && NET.lobby.kind === 'concentration') startCon(); else startOnline(); break;
+      case 'ccats': if (conMine() && C.conPhase === 'pick') openCats('con'); break;
+      case 'crestart': conRestartSend(); break;
+      case 'oleave': if (NET) { if (!isHost()) sendIn({ t: 'bye' }); store(KEY_ROOM, null); netClose(); } G = null; C = null; show('home'); break;
       case 'scoremin': minimise(true); break;
       case 'scoreopen': minimise(false); break;
       case 'clock':
@@ -1685,7 +1773,7 @@
   (function () { var ce = $('[data-ctabs]'); if (ce) ce.addEventListener('scroll', ctEdges, { passive: true }); window.addEventListener('resize', ctEdges); })();
   document.addEventListener('submit', function (ev) { var f = ev.target; if (f && f.hasAttribute && f.hasAttribute('data-chatform')) { ev.preventDefault(); var i = f.querySelector('[data-chatin]'); chatSend(i.value); i.value = ''; } });
   document.addEventListener('submit', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-claim-f')) { ev.preventDefault(); claimGo(); } });
-  document.addEventListener('submit', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-jform')) { ev.preventDefault(); jangSubmit(); } });
+  document.addEventListener('submit', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-cform')) { ev.preventDefault(); conSubmit(); } });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') { if (!$$('[data-sheet]').every(function (s) { return s.hidden; })) { closeSheets(); ev.preventDefault(); } }
   });
