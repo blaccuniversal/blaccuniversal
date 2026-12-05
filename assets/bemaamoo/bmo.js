@@ -681,7 +681,8 @@
     if (gw) $('[data-sumwait]').textContent = 'Waiting for ' + hostName() + ' to start the next round.';
     ov('summary', true);
   }
-  function sumRows(list, compact) {
+  function sumRows(list, compact, game) {
+    game = game || G;
     var head = compact ? '' : '<div class="sum__h"><span></span><span>Player</span><span title="Word points">W</span><span class="c-mav" title="Maverick">M</span><span class="c-con" title="Concord">C</span><span class="c-acc" title="Regen">R</span><span class="c-key" title="Keystone">K</span><span>Total</span></div>';
     var dg = function (f) { return Math.max.apply(null, list.map(function (s) { return String(f(s)).length; })); };
     var cw = function (d, big) { return Math.max(big ? 40 : 24, Math.ceil(d * (big ? 10.5 : 8.6) + 6)); };
@@ -689,7 +690,7 @@
       : '24px minmax(0,1fr) ' + [function (s) { return s.base; }, function (s) { return s.mav; }, function (s) { return s.con; }, function (s) { return s.acc; }, function (s) { return s.key; }].map(function (f) { return cw(dg(f)) + 'px'; }).join(' ') + ' ' + cw(dg(function (s) { return s.total; }), 1) + 'px';
     var rows = list.map(function (s) {
       var st = compact ? '' : '<span class="sum__parts"><span data-l="W">' + s.base + '</span><span class="c-mav" data-l="M">' + s.mav + '</span><span class="c-con" data-l="C">' + s.con + '</span><span class="c-acc" data-l="R">' + s.acc + '</span><span class="c-key" data-l="K">' + s.key + '</span></span>';
-      return '<div class="sum__r' + (compact ? ' sum__r--c' : '') + (G.players[s.id] && G.players[s.id].out ? ' is-out' : '') + '"><span class="sum__p">' + s.place + '</span><span class="sum__n"><b><i style="background:' + color(s.id) + '"></i><u style="color:' + color(s.id) + '">' + esc(s.name) + '</u></b></span>' + st + '<span class="sum__t">' + s.total + '</span></div>';
+      return '<div class="sum__r' + (compact ? ' sum__r--c' : '') + (game.players[s.id] && game.players[s.id].out ? ' is-out' : '') + '"><span class="sum__p">' + s.place + '</span><span class="sum__n"><b><i style="background:' + color(s.id) + '"></i><u style="color:' + color(s.id) + '">' + esc(s.name) + '</u></b></span>' + st + '<span class="sum__t">' + s.total + '</span></div>';
     }).join('');
     var legend = compact ? '' : '<p class="sum__lg">W words · M Maverick · C Concord · R Regen · K Keystone</p>';
     return '<div class="sum' + (list.length > 6 ? ' sum--scroll' : '') + '" style="--cols:' + cols + '">' + head + rows + '</div>' + legend;
@@ -1413,6 +1414,7 @@
       ov_.hidden = !over;
       if (over) {
         tx($('[data-cwinner]'), C.conWinner ? '🏆 ' + C.conWinner + ' wins!' : 'Game over');
+        var cfin = $('[data-cfin]'); if (cfin) cfin.innerHTML = sumRows(B.ranking(C), false, C);
         var elist = (C.conElims || []).slice().reverse();
         $('[data-celims]').innerHTML = elist.map(function (e, i) { return '<li>' + (i + 1) + '. ' + esc(e.name) + (e.w ? ' — “' + esc(e.w) + '”' : '') + ' <small>(' + esc(conWhyText(e.why)) + ')</small></li>'; }).join('') || '<li>No eliminations</li>';
         var host = isHost();
