@@ -180,7 +180,7 @@
 <section class="scr" data-scr="online" hidden>
   <header class="top">
     <button class="back" data-act="home"><svg><use href="#i-back"/></svg><span>Home</span></button>
-    <b class="top__t">Play online</b>
+    <b class="top__t" data-otop>Play online</b>
     <span class="top__sp"></span>
   </header>
   <main class="wrap setup">
@@ -190,7 +190,7 @@
     </section>
     <section class="fs ocard">
       <h2 class="eyebrow">Start a room</h2>
-      <p class="onote">You pick the category and settings, share the code, and start when everyone’s in. Keep Bemaamoo open on your phone while you play.</p>
+      <p class="onote" data-ocreatenote>You pick the category and settings, share the code, and start when everyone’s in. Keep Bemaamoo open on your phone while you play.</p>
       <button class="btn btn--full" data-act="ocreate">Create a room</button>
     </section>
     <section class="fs ocard">
@@ -502,6 +502,13 @@
 <div class="sheet" data-sheet="people" hidden>
   <div class="sheet__card" role="dialog" aria-modal="true" aria-label="People in the room">
     <div class="sheet__head"><b data-ptitle>People</b><button class="ic" data-act="close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+    <section class="fs">
+      <h2 class="eyebrow">Your name</h2>
+      <form class="ojoin" data-renameform novalidate>
+        <input class="ocode" style="text-transform:none;letter-spacing:normal;font-size:15px;font-weight:600;text-align:left" data-renamein maxlength="18" placeholder="Your name" autocomplete="off" autocapitalize="words" aria-label="Your name">
+        <button class="btn" type="submit">Save</button>
+      </form>
+    </section>
     <section class="fs" data-wlsec hidden>
       <h2 class="eyebrow">Waiting to join</h2>
       <ul class="wl" data-wl></ul>
@@ -608,7 +615,7 @@
 <script src="/assets/bemaamoo/bmo-dict.js?v=4"></script>
 <script src="/assets/bemaamoo/bmo-daily-words.js?v=3"></script>
 <script src="/assets/bemaamoo/bmo-daily.js?v=42"></script>
-<script src="/assets/bemaamoo/bmo.js?v=59"></script>
+<script src="/assets/bemaamoo/bmo.js?v=60"></script>
 <script data-goatcounter="https://blaccuniversal.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

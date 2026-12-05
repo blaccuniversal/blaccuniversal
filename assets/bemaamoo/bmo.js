@@ -185,6 +185,7 @@
   /* ---------- Concentration: a real engine game, parallel to G, only used when NET.lobby.kind === 'concentration' ---------- */
   var C = null;
   var CON_SECS = 25;   // same strict per-turn timer as the main game: 15s, then a final 10s countdown, then auto-eliminated
+  var onlineKind = 'word';   // which kind of room "Create a room" on the online screen makes next: 'word' or 'concentration'
   function save() { if (NET) { if (isHost()) { storeRoom(); pubSoon(); } return; } store(KEY_GAME, G); }
   function R() { return B.round(G); }
   function color(i) { return COLORS[i % COLORS.length]; }
@@ -1029,6 +1030,7 @@
     var wasOn = isOn(m.dev); NET.seen[m.dev] = Date.now();
     var L = NET.lobby, p = L.players.filter(function (x) { return x.dev === m.dev; })[0];
     if (!p && (L.kk || []).indexOf(m.dev) > -1) { pubSoon(); return; }
+    if (m.t === 'rename') { applyRename(m.dev, m.name); return; }
     if (m.t === 'join' || m.t === 'here') {
       if (!p && m.t === 'join' && G) {
         if ((L.dec || []).indexOf(m.dev) > -1) { pubSoon(); return; }
@@ -1495,6 +1497,11 @@
     var q = new URLSearchParams(location.search).get('room');
     if (q && !$('[data-ocode]').value) $('[data-ocode]').value = q.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
     $('[data-oerr]').hidden = true;
+    var con = onlineKind === 'concentration';
+    tx($('[data-otop]'), con ? 'Concentration' : 'Play online');
+    tx($('[data-ocreatenote]'), con
+      ? 'Share the code and start when everyone’s in. Players pick a category in turn and answer on the real Bemaamoo board — a wrong, repeated or late answer eliminates you. Keep Bemaamoo open on your phone while you play.'
+      : 'You pick the category and settings, share the code, and start when everyone’s in. Keep Bemaamoo open on your phone while you play.');
   }
   function oName() { var v = cleanName($('[data-oname]').value); store('bmo_name', v); return v; }
   function createRoom(kind) {
@@ -1604,6 +1611,26 @@
     $$('[data-bdgp]').forEach(function (b) { setp(b, 'hidden', !np); tx(b, String(np > 9 ? '9+' : np)); });
   }
   function canReclaim() { var L = NET && NET.lobby; return !!(L && L.cr === DEV && !isHost() && L.players.some(function (p) { return p.dev === DEV; }) && netOn()); }
+  /* renaming yourself mid-room: works in the lobby, in a running word game, and in Concentration alike —
+     the lobby roster (L.players), and the live G/C player object if a game is in progress, are kept in sync. */
+  function applyRename(dev, name) {
+    if (!NET || !NET.lobby) return;
+    var L = NET.lobby, p = L.players.filter(function (x) { return x.dev === dev; })[0]; if (!p) return;
+    var nm = cleanName(name); if (!nm || nm === p.name) return;
+    p.name = nm;
+    if (G) { var gp = G.players.filter(function (x) { return x.dev === dev; })[0]; if (gp) gp.name = nm; }
+    if (C) { var cp2 = C.players.filter(function (x) { return x.dev === dev; })[0]; if (cp2) cp2.name = nm; }
+    storeRoom();
+    if (G) paintGame(); else if (C) paintCon(); else paintRoom();
+    paintPeople(); paintChat();
+    pubNow();
+  }
+  function renameSend(newName) {
+    var nm = cleanName(newName); store('bmo_name', nm);
+    if (NET) NET.name = nm;
+    if (!NET || !NET.lobby) return;
+    if (isHost()) applyRename(DEV, nm); else sendIn({ t: 'rename', name: nm });
+  }
   function paintPeople() {
     if (!NET) return;
     var L = NET.lobby, w = (L && L.wait) || [];
@@ -1614,6 +1641,7 @@
     $$('[data-wcount]').forEach(function (e) { tx(e, w.length ? w.length + ' waiting to join' : 'Tap to see who is here'); });
     $$('[data-ppl-n]').forEach(function (e) { tx(e, String(list.length)); });
     var sh = $('[data-sheet="people"]'); if (!sh || sh.hidden || !L) return;
+    var ri = $('[data-renamein]'); if (ri && document.activeElement !== ri) ri.value = NET.name || '';
     var hd = L.hd || L.players[0].dev;
     tx($('[data-ptitle]'), 'Room ' + NET.code + ' · ' + list.length + (list.length === 1 ? ' person' : ' people'));
     var lp = $('[data-lplayers]'), lh = list.map(function (p, i) {
@@ -1728,9 +1756,9 @@
       case 'rrm': dropSaved(t.getAttribute('data-code')); paintSaved(); break;
       case 'wadd': addMid(t.getAttribute('data-dev')); break;
       case 'wno': declineWait(t.getAttribute('data-dev')); break;
-      case 'online': closeSheets(); show('online'); paintSaved(); break;
-      case 'ocreate': if (gateAcct()) break; createRoom('word'); break;
-      case 'newcon': closeSheets(); if (gateAcct()) break; createRoom('concentration'); break;
+      case 'online': closeSheets(); onlineKind = 'word'; show('online'); paintSaved(); break;
+      case 'ocreate': if (gateAcct()) break; createRoom(onlineKind); break;
+      case 'newcon': closeSheets(); if (gateAcct()) break; onlineKind = 'concentration'; show('online'); paintSaved(); break;
       case 'ojoin': if (gateAcct()) break; joinRoom($('[data-ocode]').value, oName()); break;
       case 'room': resumeRoom(); break;
       case 'oshare': shareRoom(); break;
@@ -1784,6 +1812,7 @@
   document.addEventListener('submit', function (ev) { var f = ev.target; if (f && f.hasAttribute && f.hasAttribute('data-chatform')) { ev.preventDefault(); var i = f.querySelector('[data-chatin]'); chatSend(i.value); i.value = ''; } });
   document.addEventListener('submit', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-claim-f')) { ev.preventDefault(); claimGo(); } });
   document.addEventListener('submit', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-cform')) { ev.preventDefault(); conSubmit(); } });
+  document.addEventListener('submit', function (ev) { var f = ev.target; if (f && f.hasAttribute && f.hasAttribute('data-renameform')) { ev.preventDefault(); var i = f.querySelector('[data-renamein]'); if (i && i.value.trim()) { renameSend(i.value); toast('Name updated'); } try { i.blur(); } catch (e) {} } });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') { if (!$$('[data-sheet]').every(function (s) { return s.hidden; })) { closeSheets(); ev.preventDefault(); } }
   });
