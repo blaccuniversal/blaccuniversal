@@ -66,7 +66,8 @@
         limit: opts.limit || 0,         // words per round, 0 = off
         alpha: +opts.alpha || 0,        // letter rule: 0 off, 1 sorted (each word after the one above), 2 ladder (next letter each word), 3 lap (everyone on a letter, then the next)
         fixed: !!opts.fixed,            // online rooms: every round starts with the room's creator
-        shuffle: !!opts.shuffle         // online rooms: random first player and a fresh order each round
+        shuffle: !!opts.shuffle,        // online rooms: random first player and a fresh order each round
+        keystone: !!opts.keystone       // Keystone Challenge: only Keystone bonus points count toward the score
       }
     };
     newRound(G, opts.category || 'names_all');
@@ -272,6 +273,9 @@
         s.mavs += e.mavs.length; if (e.con) s.cons++; if (e.key) s.keys++;
       });
     });
+    // Keystone Challenge: no new scoring formula — the leaderboard just reflects each player's existing
+    // Keystone bonus total instead of their combined score. Word/Maverick/Concord/Regen stay visible for context.
+    if (G.settings && G.settings.keystone) t.forEach(function (s) { s.total = s.key; });
     return t;
   }
 

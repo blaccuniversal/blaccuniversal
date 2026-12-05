@@ -360,8 +360,9 @@ body[data-locked] .scr,body[data-locked] .sheet,body[data-locked] .ov{display:no
 .sheet__card--chat .chat{flex:1;min-height:0;border:0;background:none}
 .sheet__card--chat .chat__log{flex:1;height:auto;padding:4px 0 10px}
 .sheet__card--chat .chat__f{padding:8px 0 0}
-.twarn{margin:0 0 8px;padding:9px 12px;border:1px solid #6b5a1e;background:rgba(255,210,63,.08);color:var(--mav);font-size:13.5px;font-weight:600;text-align:center;border-radius:2px}
-.twarn.is-me{border-color:#8a2e2e;background:rgba(255,80,80,.12);color:#ff8d8d;animation:twp 1s ease-in-out infinite}
+.twarn{margin:0 0 8px;padding:9px 12px;border:1px solid #6b5a1e;background:rgba(255,210,63,.08);color:var(--mav);font-size:13.5px;font-weight:600;text-align:center;border-radius:2px;transition:background .25s,border-color .25s,color .25s}
+.twarn.is-final{border-color:#8a2e2e;background:rgba(255,80,80,.12);color:#ff8d8d}
+.twarn.is-final.is-me{animation:twp 1s ease-in-out infinite}
 @keyframes twp{50%{opacity:.62}}
 .row--skip .cell{background:transparent;border:1px dashed #333}
 .row--skip .row__n{opacity:.6}
@@ -459,6 +460,7 @@ input,textarea{font-size:max(16px,1em)}
 
 .row.is-acc .cell:not(.is-mav){border-color:rgba(199,146,255,.8);background:rgba(199,146,255,.14);color:var(--acc)}
 .vq__x{display:block;font-size:12.5px;line-height:1.35;color:#ff8d8d;flex:1 1 100%}
+.vq__vb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.1);font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--tx2);vertical-align:middle}
 
 /* accounts */
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--bd2);border-radius:999px;font-size:13px;font-weight:600;color:#fff;max-width:150px}

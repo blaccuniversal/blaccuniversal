@@ -8,9 +8,11 @@
   var TIMERS = [[0, 'Off'], [60, '1m'], [120, '2m'], [180, '3m'], [300, '5m'], [600, '10m']];
   var LIMITS = [[0, 'Off'], [10, '10'], [20, '20'], [30, '30'], [50, '50']];
   var MAXP = 50;
-  var TURNS = [[0, 'Off'], [15, '15 sec'], [30, '30 sec'], [60, '1 min']];
+  var TURNS = [[0, 'Off'], [1, '15s + 10s']];
+  var TURN_SECS = 25;   // strict per-turn timer: 15s, then a visually distinct 10s final countdown, then auto-skip
   var ORDERS = [[0, 'Me first'], [1, 'Shuffle']];
   var ALPHA = [[0, 'Off'], [1, 'Sorted'], [2, 'Ladder'], [3, 'Lap']];
+  var KEYSTONES = [[0, 'Standard'], [1, 'Keystone']];
   var KEY_ROOMS = 'bmo_rooms_v1';
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -117,7 +119,7 @@
 
   /* ---------- setup ---------- */
   var S = load(KEY_SETUP) || {};
-  S = { mode: S.mode === 'solo' ? 'solo' : 'pass', pc: Math.max(2, Math.min(8, S.pc || (S.count > 1 ? S.count : 2))), count: S.count || 1, names: S.names || [], cat: S.cat || 'names_all', timer: S.timer != null ? S.timer : 0, limit: S.limit != null ? S.limit : 0, tl: S.tl != null && S.tl !== 20 ? S.tl : 15, sh: S.sh ? 1 : 0, al: +S.al || 0 };
+  S = { mode: S.mode === 'solo' ? 'solo' : 'pass', pc: Math.max(2, Math.min(8, S.pc || (S.count > 1 ? S.count : 2))), count: S.count || 1, names: S.names || [], cat: S.cat || 'names_all', timer: S.timer != null ? S.timer : 0, limit: S.limit != null ? S.limit : 0, tl: S.tl ? 1 : 0, sh: S.sh ? 1 : 0, al: +S.al || 0, ks: S.ks ? 1 : 0 };
   function saveSetup() { store(KEY_SETUP, S); }
   var ALNOTE = ['Any word, any letter.', 'Sorted: each word sorts after the word above it. Letters can be skipped.', 'Ladder: A, then B, then C. One word per letter, no skipping. No word? Pass with "No word" (0 points); anyone can claim it later for a bonus.', 'Lap: everyone plays the same letter, then the table moves on. No word? Pass with "No word" (0 points); anyone can claim it later for a bonus.'];
   function paintSetup() {
@@ -137,7 +139,7 @@
     $('[data-catname]').textContent = B.catName(S.cat);
     $('[data-catgroup]').textContent = groupOf(S.cat);
     seg('[data-opt="timer"]', TIMERS, S.timer, 'timer');
-    seg('[data-opt="limit"]', LIMITS, S.limit, 'limit'); seg('[data-opt="alpha"]', ALPHA, S.al, 'al');
+    seg('[data-opt="limit"]', LIMITS, S.limit, 'limit'); seg('[data-opt="alpha"]', ALPHA, S.al, 'al'); seg('[data-opt="keystone"]', KEYSTONES, S.ks, 'ks');
     $('[data-alnote]').textContent = ALNOTE[+S.al || 0] || '';
   }
   function seg(sel, opts, val, key) {
@@ -191,7 +193,7 @@
       var n = (S.names[i] || '').trim();
       players.push({ name: n || (S.count === 1 ? 'You' : 'Player ' + (i + 1)) });
     }
-    G = B.create({ players: players, category: S.cat, timer: S.timer, limit: S.limit, alpha: +S.al || 0 });
+    G = B.create({ players: players, category: S.cat, timer: S.timer, limit: S.limit, alpha: +S.al || 0, keystone: !!S.ks });
     save();
     getList(S.cat);
     show('game');
@@ -293,7 +295,7 @@
     $$('[data-netbtn]').forEach(function (b) { b.hidden = !NET; });
     if (!G) return;
     var r = R();
-    $('[data-gcat]').textContent = B.catName(r.cat);
+    $('[data-gcat]').textContent = (G.settings.keystone ? 'Keystone Challenge · ' : '') + B.catName(r.cat);
     var sub = 'Round ' + r.n + ' · ' + pl(r.entries.length, 'word');
     if (G.settings.limit) sub = 'Round ' + r.n + ' · ' + r.entries.length + ' of ' + G.settings.limit + ' words';
     if (G.settings.alpha) sub += ' · ' + alphaTag();
@@ -697,11 +699,11 @@
     var tr = $('[data-nr-turn]'); if (tr) tr.hidden = !NET;
     var nl = $('[data-nr-note]'); if (nl) nl.textContent = (ALNOTE[NR.alpha || 0] || '').split('. ')[0].replace(/\.$/, '') + '.';
   }
-  function initNR() { var st = G.settings; NR = { timer: st.timer || 0, limit: st.limit || 0, alpha: st.alpha | 0, turn: st.turn || 0 }; var tg = $('[data-nr-panel]'); if (tg) tg.hidden = true; var bt = $('[data-act="nrtoggle"]'); if (bt) bt.setAttribute('aria-expanded', 'false'); paintNR(); }
+  function initNR() { var st = G.settings; NR = { timer: st.timer || 0, limit: st.limit || 0, alpha: st.alpha | 0, turn: st.turn ? 1 : 0 }; var tg = $('[data-nr-panel]'); if (tg) tg.hidden = true; var bt = $('[data-act="nrtoggle"]'); if (bt) bt.setAttribute('aria-expanded', 'false'); paintNR(); }
   function applyNR() {
     if (!G || NR.timer == null) return;
     var st = G.settings; st.timer = NR.timer; st.limit = NR.limit; st.alpha = NR.alpha;
-    if (NET && isHost()) { st.turn = NR.turn; S.timer = NR.timer; S.limit = NR.limit; S.al = NR.alpha; S.tl = NR.turn; syncLobby(); }
+    if (NET && isHost()) { st.turn = NR.turn ? TURN_SECS : 0; S.timer = NR.timer; S.limit = NR.limit; S.al = NR.alpha; S.tl = NR.turn; syncLobby(); }
   }
   function nextRound(cat) {
     applyNR();
@@ -867,28 +869,22 @@
     var cp = G.players[G.turn]; if (!cp) return;
     B.skip(G); save(); msg(''); paintGame(); toast(cp.dev === DEV ? 'Time’s up. Your turn was skipped.' : cp.name + ' ran out of time and was skipped'); notifyTurn();
   }
+  /* strict per-turn timer: 15s, then a visually distinct final 10s countdown, then auto-skip.
+     Fixed from the start of the turn — unlike the old idle clock, typing or tapping never resets it. */
   function paintTurnWarn() {
     var el = $('[data-twarn]'); if (!el) return;
     var left = NET && cur === 'game' && G ? turnLeftMs() : null;
-    if (left == null || left > 10000) { if (!el.hidden) el.hidden = true; return; }
+    if (left == null) { if (!el.hidden) el.hidden = true; return; }
     var cp = G.players[G.turn]; if (!cp) { el.hidden = true; return; }
-    var sec = Math.max(1, Math.ceil(left / 1000)), mine = cp.dev === DEV, r = R();
-    el.hidden = false; el.classList.toggle('is-me', mine);
-    tx(el, mine ? 'Type or tap within ' + sec + 's or your turn is skipped' : cp.name + ' will be skipped in ' + sec + 's');
+    var sec = Math.max(0, Math.ceil(left / 1000)), mine = cp.dev === DEV, r = R(), final = left <= 10000;
+    el.hidden = false; el.classList.toggle('is-me', mine); el.classList.toggle('is-final', final);
+    tx(el, mine
+      ? (final ? 'Final ' + sec + 's — type or tap now or your turn is skipped' : sec + 's to answer')
+      : (final ? cp.name + ' has ' + sec + 's left' : cp.name + ' is answering · ' + sec + 's left'));
     var k = G.turn + ':' + r.entries.length + ':' + (r.skips || 0);
-    if (mine && NET.twk !== k) { NET.twk = k; buzz([60, 40, 60]); }
+    if (final && NET.tfk !== k) { NET.tfk = k; buzz(mine ? [60, 40, 60] : [40]); }
   }
   setInterval(function () { turnWatch(); paintTurnWarn(); if (NET && !isHost() && cur === 'game' && G && running && G.settings.timer && !document.hidden) paintClock(); }, 400);
-  /* the turn clock is an idle clock: any typing or touching by the player on turn starts it over */
-  var lastAct = 0;
-  function noteActivity() {
-    if (!NET || !G || G.over || cur !== 'game' || !running) return;
-    var tl = (G.settings.turn || 0) * 1000; if (!tl || !myTurn()) return;
-    var now = Date.now(); if (now - lastAct < 700) return; lastAct = now;
-    if (isHost()) { NET.turnAt = now; return; }
-    NET.turnEnds = now + tl; sendIn({ t: 'act' });
-  }
-  ['keydown', 'input', 'pointerdown', 'touchstart', 'touchmove', 'focusin', 'scroll'].forEach(function (ev) { document.addEventListener(ev, noteActivity, { passive: true, capture: true }); });
   /* a player whose phone has gone quiet is skipped, so the others are never stuck waiting for their turn (after a 15 second grace) */
   function autoSkip() {
     if (!isHost() || !G || G.over) return;
@@ -1023,7 +1019,7 @@
     NET.seq = (NET.seq || 0) + 1;
     netSend(NTOPIC + NET.code + '/state', { v: 1, code: NET.code, hs: NET.hs, ep: NET.ep || 0, seq: NET.seq, lobby: NET.lobby, G: G, rej: NET.rej || null, vq: NET.vq || null, vs: (NET.vstrk && G && !G.over && NET.vstrk.k === vkey()) ? { dev: NET.vstrk.dev, n: NET.vstrk.n } : null, on: on, td: turnLeftMs(), cl: (NET.chat || []).slice(-15) }, true);
   }
-  function syncLobby() { if (!isHost()) return; NET.lobby.cat = S.cat; NET.lobby.timer = S.timer; NET.lobby.limit = S.limit; NET.lobby.tl = S.tl; NET.lobby.sh = S.sh; NET.lobby.al = S.al; storeRoom(); pubSoon(); }
+  function syncLobby() { if (!isHost()) return; NET.lobby.cat = S.cat; NET.lobby.timer = S.timer; NET.lobby.limit = S.limit; NET.lobby.tl = S.tl; NET.lobby.sh = S.sh; NET.lobby.al = S.al; NET.lobby.ks = S.ks; storeRoom(); pubSoon(); }
   function hostMsg(m) {
     if (!m || !m.dev || m.dev === DEV) return;
     var wasOn = isOn(m.dev); NET.seen[m.dev] = Date.now();
@@ -1055,7 +1051,6 @@
       storeRoom(); netPaint(); pubSoon(); return;
     }
     if (!G) return;
-    if (m.t === 'act') { var ca = G.players[G.turn]; if (ca && ca.dev === m.dev && !R().done) NET.turnAt = Date.now(); return; }
     if (m.t === 'vreq' || m.t === 'vouch' || m.t === 'vno' || m.t === 'vcancel') { vouchMsg(m); return; }
     if (m.t === 'claim') {
       var pr = G.players.filter(function (x) { return x.dev === m.dev && !x.out; })[0], ri = pr ? G.players.indexOf(pr) : -1;
@@ -1086,6 +1081,11 @@
     if (m.dev === vq.dev || m.k !== vq.k) return;
     if (!G.players.some(function (p) { return p.dev === m.dev && !p.out; })) return;
     if (m.t !== 'vouch' && m.t !== 'vno') return;
+    if (m.t === 'vouch' && (vq.spent || []).indexOf(m.dev) < 0) {
+      if (vouchLeft(m.dev) <= 0) { pubSoon(); return; }   // exhausted this round: the button is disabled client-side, this is the server-side backstop
+      (vq.spent = vq.spent || []).push(m.dev);
+      r.vouch = r.vouch || {}; r.vouch[m.dev] = (r.vouch[m.dev] || 0) + 1;
+    }
     vq.yes = vq.yes || []; vq.no = vq.no || [];
     vq.yes = vq.yes.filter(function (d) { return d !== m.dev; }); vq.no = vq.no.filter(function (d) { return d !== m.dev; });
     (m.t === 'vouch' ? vq.yes : vq.no).push(m.dev);
@@ -1094,6 +1094,10 @@
     if (t.no > t.voters - t.need) { var vk = vkey(); NET.vstrk = { k: vk, dev: vq.dev, n: vstrikes(vq.dev) + 1 }; NET.rej = { dev: vq.dev, w: vq.w, why: 'vno', n: NET.vstrk.n, k: Date.now() }; NET.vq = null; if (vq.dev === DEV) vouchDenied(vq.w); }
     paintVq(); pubNow();
   }
+  /* three vouches per player per round: every "Vouch for it" (yes) costs one; "Not right" (no) is free and unlimited.
+     Unused vouches do not carry over — a fresh round object has no .vouch map yet, so everyone starts each round at 3/3. */
+  var VOUCH_MAX = 3;
+  function vouchLeft(dev) { var r = R(); return Math.max(0, VOUCH_MAX - ((r.vouch || {})[dev] || 0)); }
   /* a word outside the list counts only when at least 60% of the other players in the room vouch for it */
   function vqTally(vq) {
     var voters = G.players.filter(function (p) { return p.dev && p.dev !== vq.dev && !p.out && isOn(p.dev); }).map(function (p) { return p.dev; });
@@ -1130,11 +1134,12 @@
     if (!vq || cur !== 'game' || !G || G.over) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; el._k = ''; } return; }
     var mine = vq.dev === DEV, voted = (vq.no || []).indexOf(DEV) > -1 || (vq.yes || []).indexOf(DEV) > -1, said = (vq.yes || []).indexOf(DEV) > -1 ? 'yes' : 'no';
     var cnt = (vq.yes || []).length + ' of ' + (vq.need || 1) + ' needed';
-    var k = vq.k + ':' + (mine ? 'm' : voted ? 'v' + said : 'o') + ':' + (vq.yes || []).length + ':' + (vq.need || 1); if (el._k === k && !el.hidden) return; el._k = k;
+    var left = vouchLeft(DEV);
+    var k = vq.k + ':' + (mine ? 'm' : voted ? 'v' + said : 'o') + ':' + (vq.yes || []).length + ':' + (vq.need || 1) + ':' + left; if (el._k === k && !el.hidden) return; el._k = k;
     el.hidden = false;
     if (mine) el.innerHTML = '<span>Waiting for the room to vouch for <b>' + esc(vq.w) + '</b> · ' + cnt + ' (60% must agree)</span><button type="button" data-act="vcancel">Cancel</button>';
     else if (voted) el.innerHTML = '<span>You said ' + said + ' to <b>' + esc(vq.w) + '</b> · ' + cnt + '. Waiting for the others.</span>';
-    else el.innerHTML = '<span><b>' + esc(vq.name) + '</b> played <b>' + esc(vq.w) + '</b>, which isn’t in our list. Is it a real word? ' + cnt + '. 60% must agree.</span><span class="vq__b"><button type="button" class="is-pri" data-act="vouch">Vouch for it</button><button type="button" data-act="vno">Not right</button></span>';
+    else el.innerHTML = '<span><b>' + esc(vq.name) + '</b> played <b>' + esc(vq.w) + '</b>, which isn’t in our list. Is it a real word? ' + cnt + '. 60% must agree. <small class="vq__vb">AVAILABLE VOUCHES: ' + left + '/' + VOUCH_MAX + '</small></span><span class="vq__b"><button type="button" class="is-pri" data-act="vouch"' + (left <= 0 ? ' disabled' : '') + '>' + (left <= 0 ? 'No vouches left' : 'Vouch for it') + '</button><button type="button" data-act="vno">Not right</button></span>';
   }
   function vouchSend(t) {
     var vq = NET && NET.vq; if (!vq) return;
@@ -1285,7 +1290,7 @@
   function createRoom() {
     var name = oName();
     netClose();
-    NET = { role: 'host', code: newCode(), name: name, hs: newHs(), ep: 0, fresh: true, seq: 0, seen: {}, lobby: { hd: DEV, cr: DEV, players: [{ dev: DEV, name: name, av: acctOn() ? window.BMA.myAv() : '' }], cat: S.cat, timer: S.timer, limit: S.limit, tl: S.tl, sh: S.sh, al: S.al } };
+    NET = { role: 'host', code: newCode(), name: name, hs: newHs(), ep: 0, fresh: true, seq: 0, seen: {}, lobby: { hd: DEV, cr: DEV, players: [{ dev: DEV, name: name, av: acctOn() ? window.BMA.myAv() : '' }], cat: S.cat, timer: S.timer, limit: S.limit, tl: S.tl, sh: S.sh, al: S.al, ks: S.ks } };
     G = null; storeRoom(); show('room');
     loadMqtt().then(netLink, function () { toast('Couldn’t go online. Check your connection.'); });
   }
@@ -1306,7 +1311,7 @@
     NET = { role: 'host', code: rm.code, name: rm.name, hs: newHs(), ep: rm.ep || 0, seq: 0, seen: {}, lobby: rm.lobby };
     if (NET.lobby && !NET.lobby.hd) NET.lobby.hd = DEV;
     if (NET.lobby && !NET.lobby.cr && NET.lobby.hd === DEV) NET.lobby.cr = DEV;
-    if (NET.lobby && NET.lobby.tl === 20) NET.lobby.tl = 15;
+    if (NET.lobby && NET.lobby.tl != null) NET.lobby.tl = NET.lobby.tl ? 1 : 0;
     G = rm.G || null;
     if (G) {
       if (G.over) { G = null; }
@@ -1318,9 +1323,9 @@
   function startOnline() {
     if (!isHost() || NET.lobby.players.length < 2) return;
     syncLobby();
-    G = B.create({ players: NET.lobby.players.map(function (p) { return { name: p.name }; }), category: S.cat, timer: S.timer, limit: S.limit, fixed: true, shuffle: !!NET.lobby.sh, alpha: +NET.lobby.al || 0 });
+    G = B.create({ players: NET.lobby.players.map(function (p) { return { name: p.name }; }), category: S.cat, timer: S.timer, limit: S.limit, fixed: true, shuffle: !!NET.lobby.sh, alpha: +NET.lobby.al || 0, keystone: !!NET.lobby.ks });
     G.players.forEach(function (p, i) { p.dev = NET.lobby.players[i].dev; if (NET.lobby.players[i].av) p.av = NET.lobby.players[i].av; });
-    G.settings.turn = NET.lobby.tl != null && NET.lobby.tl !== 20 ? NET.lobby.tl : 15;
+    G.settings.turn = NET.lobby.tl ? TURN_SECS : 0;
     NET.rej = null;
     getList(S.cat); save(); show('game'); readyScreen();
   }
@@ -1341,7 +1346,7 @@
     $('[data-rhost]').hidden = !host; $('[data-rguest]').hidden = host;
     if (host) {
       $('[data-rcatname]').textContent = B.catName(S.cat); $('[data-rcatgroup]').textContent = groupOf(S.cat);
-      seg('[data-ropt="timer"]', TIMERS, S.timer, 'timer'); seg('[data-ropt="limit"]', LIMITS, S.limit, 'limit'); seg('[data-ropt="turn"]', TURNS, S.tl, 'tl'); seg('[data-ropt="order"]', ORDERS, S.sh ? 1 : 0, 'sh'); seg('[data-ropt="alpha"]', ALPHA, +S.al || 0, 'al');
+      seg('[data-ropt="timer"]', TIMERS, S.timer, 'timer'); seg('[data-ropt="limit"]', LIMITS, S.limit, 'limit'); seg('[data-ropt="turn"]', TURNS, S.tl, 'tl'); seg('[data-ropt="order"]', ORDERS, S.sh ? 1 : 0, 'sh'); seg('[data-ropt="alpha"]', ALPHA, +S.al || 0, 'al'); seg('[data-ropt="keystone"]', KEYSTONES, S.ks, 'ks');
       var st = $('[data-ostart]'); st.hidden = false; st.disabled = L.players.length < 2;
       st.textContent = L.players.length < 2 ? 'Waiting for players to join' : 'Start game · ' + pl(L.players.length, 'player');
     } else {

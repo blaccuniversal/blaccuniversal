@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/bemaamoo/bmo.css?v=78">
+<link rel="stylesheet" href="/assets/bemaamoo/bmo.css?v=79">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -166,6 +166,11 @@
       <div class="seg" role="group" aria-label="Letter rule" data-opt="alpha"></div>
       <p class="onote" data-alnote style="margin:10px 0 0"></p>
       </div>
+      <div class="fs__full">
+        <h2 class="eyebrow eyebrow--s">Scoring</h2>
+        <div class="seg" role="group" aria-label="Scoring" data-opt="keystone"></div>
+        <p class="onote" style="margin:10px 0 0">Keystone Challenge: same gameplay, but only Keystone bonus points (a word that sets off a Maverick and a Concord together) count toward the score.</p>
+      </div>
     </section>
   </main>
   <div class="gobar"><button class="btn btn--big btn--full" data-act="start">Start game</button></div>
@@ -241,8 +246,8 @@
           <div class="seg" role="group" aria-label="Words per round" data-ropt="limit"></div>
         </div>
         <div class="fs__full">
-          <h2 class="eyebrow eyebrow--s">Skip when idle</h2>
-          <div class="seg" role="group" aria-label="Skip when idle" data-ropt="turn"></div>
+          <h2 class="eyebrow eyebrow--s">Turn timer</h2>
+          <div class="seg" role="group" aria-label="Turn timer" data-ropt="turn"></div>
         </div>
         <div class="fs__full">
           <h2 class="eyebrow eyebrow--s">Who starts each round</h2>
@@ -252,11 +257,16 @@
           <h2 class="eyebrow eyebrow--s">Letter rule</h2>
           <div class="seg" role="group" aria-label="Letter rule" data-ropt="alpha"></div>
         </div>
+        <div class="fs__full">
+          <h2 class="eyebrow eyebrow--s">Scoring</h2>
+          <div class="seg" role="group" aria-label="Scoring" data-ropt="keystone"></div>
+        </div>
         <details class="rdetails fs__full">
           <summary>What these settings mean</summary>
-          <p><b>Skip when idle:</b> if the player on turn does not type or touch their screen for this long, they are skipped and the turn shows as empty boxes. Any typing or tapping starts the clock over.</p>
+          <p><b>Turn timer:</b> each turn gets 15 seconds, then a final 10-second countdown. If no answer comes in by zero, the turn is skipped and shows as empty boxes — typing doesn’t pause the clock.</p>
           <p><b>Who starts each round:</b> you start every round. Choose Shuffle to pick a random first player and mix the order each round.</p>
           <p><b>Letter rule — Sorted</b>: each word sorts after the one above, skipping allowed. <b>Ladder</b>: A, then B, then C, one word per letter. <b>Lap</b>: everyone plays the same letter, then the table moves on. In Ladder and Lap you can pass with “No word” (0 points) and anyone can claim that letter later for +3.</p>
+          <p><b>Keystone Challenge:</b> same gameplay, but only Keystone bonus points (a word that sets off a Maverick and a Concord together) count toward the score.</p>
         </details>
       </section>
     </div>
@@ -497,7 +507,7 @@
         <div class="nr__r"><span>Words per round</span><div class="seg seg--s" data-nr-seg="limit"></div></div>
         <div class="nr__r"><span>Letter rule</span><div class="seg seg--s" data-nr-seg="alpha"></div></div>
         <p class="nr__n" data-nr-note></p>
-        <div class="nr__r" data-nr-turn hidden><span>Skip when idle</span><div class="seg seg--s" data-nr-seg="turn"></div></div>
+        <div class="nr__r" data-nr-turn hidden><span>Turn timer</span><div class="seg seg--s" data-nr-seg="turn"></div></div>
       </div>
       <button class="lnk" data-act="quit">Finish game</button>
     </div>
@@ -542,11 +552,11 @@
 <script src="/assets/bemaamoo/bmo-gate.js?v=4"></script>
 <script src="/assets/bemaamoo/bmo-config.js?v=1"></script>
 <script src="/assets/bemaamoo/bmo-acct.js?v=2"></script>
-<script src="/assets/bemaamoo/bmo-engine.js?v=16"></script>
+<script src="/assets/bemaamoo/bmo-engine.js?v=17"></script>
 <script src="/assets/bemaamoo/bmo-dict.js?v=4"></script>
 <script src="/assets/bemaamoo/bmo-daily-words.js?v=3"></script>
 <script src="/assets/bemaamoo/bmo-daily.js?v=42"></script>
-<script src="/assets/bemaamoo/bmo.js?v=55"></script>
+<script src="/assets/bemaamoo/bmo.js?v=56"></script>
 <script data-goatcounter="https://blaccuniversal.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
