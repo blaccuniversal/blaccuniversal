@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var B = window.BMO;
-  var WORDS_V = 7;
+  var WORDS_V = 8;
   var KEY_GAME = 'bmo_game_v1', KEY_SETUP = 'bmo_setup_v1';
   var COLORS = ['#ffffff', '#3ddc97', '#c792ff', '#ff7ab6', '#5ee0e0', '#ffb347', '#a3e635', '#8fa2ff', '#ff6b6b', '#ffd23f', '#4dabf7', '#e599f7', '#63e6be', '#ff922b', '#b2f2bb', '#d0bfff'];
   var TIMERS = [[0, 'Off'], [60, '1m'], [120, '2m'], [180, '3m'], [300, '5m'], [600, '10m']];
@@ -77,7 +77,7 @@
     if (name === 'daily' && window.BmoDaily) BmoDaily.paint();
   }
   function openSheet(n) { $('[data-sheet="' + n + '"]').hidden = false; }
-  function closeSheets() { $$('[data-sheet]').forEach(function (s) { s.hidden = true; }); }
+  function closeSheets() { $$('[data-sheet]').forEach(function (s) { s.hidden = true; }); renaming = false; }
   var minSb = false, sbKind = null;
   function ov(n, on) {
     var el = $('[data-ov="' + n + '"]');
@@ -994,7 +994,7 @@
     setTimeout(function () { netClose(); }, 350);
     G = null; closeSheets(); $$('[data-ov]').forEach(function (o) { o.hidden = true; }); show('home'); toast('Room ' + code + ' deleted');
   }
-  var armed = '', armT = null;
+  var armed = '', armT = null, renaming = false;
   function kick(dev, btn) {
     if (!isHost() || !NET.lobby || dev === DEV) return;
     if (armed !== 'k' + dev) { armed = 'k' + dev; clearTimeout(armT); armT = setTimeout(function () { armed = ''; paintPeople(); }, 3500); paintPeople(); return; }
@@ -1168,16 +1168,51 @@
   function CR() { return B.round(C); }
   function cname(i) { return C.players[i] ? C.players[i].name : '?'; }
   function conMine() { return !!(C && C.players[C.turn] && C.players[C.turn].dev === DEV && !C.players[C.turn].out); }
-  function conWhyText(why) { return why === 'timeout' ? 'ran out of time' : why === 'repeat' ? 'repeated an answer' : 'not a valid answer'; }
+  function conWhyText(why) { return why === 'timeout' ? 'ran out of time' : why === 'repeat' ? 'repeated an answer' : why === 'novouch' ? 'the room didn’t vouch for it' : 'not a valid answer'; }
   /* ---------- Concentration: host side ---------- */
-  function conEliminate(why) {
+  function conEliminate(why, w) {
     var p = C.players[C.turn];
     p.out = true;
-    (C.conElims = C.conElims || []).push({ name: p.name, dev: p.dev, why: why });
+    C.conVq = null;
+    (C.conElims = C.conElims || []).push({ name: p.name, dev: p.dev, why: why, w: w || '' });
     var active = C.players.filter(function (x) { return !x.out; });
     if (active.length <= 1) { C.conPhase = 'over'; C.conWinner = active.length ? active[0].name : null; return; }
     B.skip(C, true);
     C.conPhase = 'pick'; C.conDeadline = Date.now() + CON_SECS * 1000;
+  }
+  /* vouching: a word Concentration's dictionary doesn't recognize can still count if the room agrees it's
+     real — same 60%-of-other-active-players rule as the main game's vouch system, but auto-opened (no
+     "ask to vouch" tap needed) since a wrong guess here is an instant, permanent elimination rather than
+     just a replayable turn. Only a genuine "not in our list" miss opens a vouch; rule violations (repeat,
+     too short/long, out of order, wrong letter) still eliminate immediately. No per-round vouch budget is
+     needed (unlike the main game): each elimination-risk moment opens at most one vouch. */
+  function conVoters(excludeDev) { return C.players.filter(function (p) { return p.dev && p.dev !== excludeDev && !p.out && isOn(p.dev); }).map(function (p) { return p.dev; }); }
+  var CON_VOUCH_SECS = 20;
+  function conOpenVouch(w, dev) {
+    var p = C.players[C.turn];
+    C.conPhase = 'vouch';
+    C.conVq = { w: w, dev: dev, name: p.name, k: Date.now(), yes: [], no: [] };
+    conVqTally();
+    C.conDeadline = Date.now() + CON_VOUCH_SECS * 1000;
+  }
+  function conVqTally() {
+    var vq = C.conVq; if (!vq) return null;
+    var voters = conVoters(vq.dev);
+    vq.yes = (vq.yes || []).filter(function (d) { return voters.indexOf(d) > -1; });
+    vq.no = (vq.no || []).filter(function (d) { return voters.indexOf(d) > -1; });
+    vq.voters = voters.length; vq.need = Math.max(1, Math.ceil(voters.length * 0.6 - 1e-9));
+    return { voters: voters.length, need: vq.need, yes: vq.yes.length, no: vq.no.length };
+  }
+  function conVouchAccept(w, mav) {
+    if (!C || C.conPhase !== 'vouch' || !C.conVq) return;
+    C.conVq = null;
+    B.add(C, w, { mav: mav, forced: true });
+    C.conPhase = 'answer'; C.conDeadline = Date.now() + CON_SECS * 1000;
+  }
+  function conVouchReject() {
+    if (!C || !C.conVq) return;
+    var vq = C.conVq; C.conVq = null;
+    conEliminate('novouch', vq.w);
   }
   function conDoPick(dev, cat) {
     if (C.conPhase !== 'pick' || C.players[C.turn].dev !== dev || C.players[C.turn].out) return false;
@@ -1206,13 +1241,31 @@
       getList(cat).then(function (Lst) { conApplyAnswer(m.dev, m.w, seqAtSend, Lst.full, Lst.mav); }, function () { conApplyAnswer(m.dev, m.w, seqAtSend, null, null); });
       return;
     }
+    if (m.t === 'cvouch' || m.t === 'cvno') {
+      var vq = C.conVq;
+      if (!vq || m.k !== vq.k || m.dev === vq.dev) return;
+      var voters = conVoters(vq.dev); if (voters.indexOf(m.dev) < 0) return;
+      vq.yes = (vq.yes || []).filter(function (d) { return d !== m.dev; });
+      vq.no = (vq.no || []).filter(function (d) { return d !== m.dev; });
+      (m.t === 'cvouch' ? vq.yes : vq.no).push(m.dev);
+      var t = conVqTally();
+      if (t.yes >= t.need) {
+        var w = vq.w, cat2 = CR().cat;
+        getList(cat2).then(function (Lst) { conVouchAccept(w, Lst.mav); storeRoom(); pubNow(); }, function () { conVouchAccept(w, null); storeRoom(); pubNow(); });
+        return;
+      }
+      if (t.no > t.voters - t.need) { conVouchReject(); storeRoom(); pubNow(); return; }
+      storeRoom(); pubNow();
+      return;
+    }
   }
   function conApplyAnswer(dev, w, seqAtSend, dict, mav) {
     if (!C || C.conPhase !== 'answer' || C.players[C.turn].dev !== dev || (C.conSeq || 0) !== seqAtSend) return;   // stale: turn already moved on
     C.conSeq = (C.conSeq || 0) + 1;
     var chk = B.check(C, w, dict);
-    if (!chk.ok) conEliminate(chk.why === 'unknown' ? 'invalid' : chk.why === 'repeat' ? 'repeat' : 'invalid');
-    else { B.add(C, chk.w, { mav: mav }); C.conDeadline = Date.now() + CON_SECS * 1000; }
+    if (chk.ok) { B.add(C, chk.w, { mav: mav }); C.conDeadline = Date.now() + CON_SECS * 1000; storeRoom(); pubNow(); return; }
+    if (chk.why === 'unknown' && conVoters(dev).length) { conOpenVouch(chk.w, dev); storeRoom(); pubNow(); return; }
+    conEliminate(chk.why === 'repeat' ? 'repeat' : 'invalid', chk.w);
     storeRoom(); pubNow();
   }
   function conDoRestart() {
@@ -1220,12 +1273,13 @@
     var roundNo = (C.conRoundNo || 1) + 1;
     C = B.create({ players: players, timer: 0, limit: 0, alpha: 0, category: 'names_all' });
     C.players.forEach(function (p, i) { p.dev = devs[i].dev; if (devs[i].av) p.av = devs[i].av; });
-    C.conPhase = 'pick'; C.conDeadline = Date.now() + CON_SECS * 1000; C.conWinner = null; C.conElims = []; C.conRoundNo = roundNo; C.conPicked = false; C.conSeq = 0;
+    C.conPhase = 'pick'; C.conDeadline = Date.now() + CON_SECS * 1000; C.conWinner = null; C.conElims = []; C.conRoundNo = roundNo; C.conPicked = false; C.conSeq = 0; C.conVq = null;
   }
   function conTick() {
     if (!isHost() || !C || C.conPhase === 'over' || Date.now() < C.conDeadline) return;
     if (C.conPhase === 'pick') { var cats = conAllCats(); conDoPick(C.players[C.turn].dev, cats[Math.floor(Math.random() * cats.length)]); }
     else if (C.conPhase === 'answer') conEliminate('timeout');
+    else if (C.conPhase === 'vouch') conVouchReject();
     storeRoom(); pubNow();
   }
   function conPickSend(cat) {
@@ -1237,6 +1291,12 @@
     if (!C) return;
     if (isHost()) conMsg({ t: 'cans', dev: DEV, w: raw, seq: C.conSeq || 0 });
     else sendIn({ t: 'cans', w: raw, seq: C.conSeq || 0 });
+  }
+  function conVouchSend(t) {
+    if (!C || !C.conVq) return;
+    var m = { t: t, k: C.conVq.k, dev: DEV };
+    if (isHost()) conMsg(m); else sendIn({ t: t, k: C.conVq.k });
+    if (!isHost()) { var vq = C.conVq; if (t === 'cvno') vq.no = (vq.no || []).concat(DEV); else vq.yes = (vq.yes || []).concat(DEV); paintCon(); }
   }
   function conRestartSend() {
     if (!C) return;
@@ -1266,6 +1326,10 @@
       ? (mine
         ? (final ? 'Final ' + sec + 's — pick now or a category is chosen for you' : sec + 's to pick a category')
         : (final ? cp.name + ' has ' + sec + 's left to pick' : cp.name + ' is picking a category · ' + sec + 's'))
+      : C.conPhase === 'vouch'
+      ? (mine
+        ? (final ? 'Final ' + sec + 's — waiting for the room to vouch' : sec + 's left for the room to vouch')
+        : (final ? 'Final ' + sec + 's to vouch for ' + cp.name : sec + 's left to vouch for ' + cp.name))
       : (mine
         ? (final ? 'Final ' + sec + 's — type or tap now or you are eliminated' : sec + 's to answer')
         : (final ? cp.name + ' has ' + sec + 's left' : cp.name + ' is answering · ' + sec + 's')));
@@ -1331,28 +1395,44 @@
     if ((C.conRoundNo || 1) !== conSeenRound) { conSeenRound = C.conRoundNo || 1; conSeenElims = 0; }
     var elims = C.conElims || [];
     if (elims.length > conSeenElims) {
-      for (var i = conSeenElims; i < elims.length; i++) toast(elims[i].name + ' is eliminated (' + conWhyText(elims[i].why) + ')', '#ff6b6b');
+      for (var i = conSeenElims; i < elims.length; i++) {
+        var ee = elims[i];
+        toast(ee.name + ' is eliminated' + (ee.w ? ' — “' + ee.w + '”' : '') + ' (' + conWhyText(ee.why) + ')', '#ff6b6b');
+      }
       conSeenElims = elims.length;
     }
-    var over = C.conPhase === 'over', mine = conMine();
+    var over = C.conPhase === 'over', vouching = C.conPhase === 'vouch', mine = conMine();
     tx($('[data-ccat]'), over ? 'Concentration' : (C.conPicked ? B.catName(CR().cat) : 'Choosing a category…'));
     tx($('[data-csub]'), 'Round ' + (C.conRoundNo || 1) + (C.conPicked ? ' · ' + pl(CR().entries.length, 'word') : ''));
     setp($('[data-cpickwrap]'), 'hidden', !(mine && C.conPhase === 'pick'));
     setp($('[data-cform]'), 'hidden', !(mine && C.conPhase === 'answer'));
-    tx($('[data-cmsg]'), over ? '' : (C.conPhase === 'pick' ? (mine ? 'Your pick — choose a category' : cname(C.turn) + ' is picking a category') : (mine ? 'Your turn — type an answer' : cname(C.turn) + ' is answering')));
-    paintConStrip(); paintConBoard();
+    tx($('[data-cmsg]'), over ? '' : vouching ? '' : (C.conPhase === 'pick' ? (mine ? 'Your pick — choose a category' : cname(C.turn) + ' is picking a category') : (mine ? 'Your turn — type an answer' : cname(C.turn) + ' is answering')));
+    paintConStrip(); paintConBoard(); paintConVq();
     var ov_ = $('[data-ov="cover"]');
     if (ov_) {
       ov_.hidden = !over;
       if (over) {
         tx($('[data-cwinner]'), C.conWinner ? '🏆 ' + C.conWinner + ' wins!' : 'Game over');
         var elist = (C.conElims || []).slice().reverse();
-        $('[data-celims]').innerHTML = elist.map(function (e, i) { return '<li>' + (i + 1) + '. ' + esc(e.name) + '</li>'; }).join('') || '<li>No eliminations</li>';
+        $('[data-celims]').innerHTML = elist.map(function (e, i) { return '<li>' + (i + 1) + '. ' + esc(e.name) + (e.w ? ' — “' + esc(e.w) + '”' : '') + ' <small>(' + esc(conWhyText(e.why)) + ')</small></li>'; }).join('') || '<li>No eliminations</li>';
         var host = isHost();
         setp($('[data-crestart]'), 'hidden', !host); setp($('[data-cwaithost]'), 'hidden', host);
       }
     }
     var inp = $('[data-cin]'); if (mine && C.conPhase === 'answer' && document.activeElement !== inp && cur === 'con') { try { inp && inp.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function paintConVq() {
+    var el = $('[data-cvq]'); if (!el) return;
+    var vq = C && C.conPhase === 'vouch' ? C.conVq : null;
+    if (!vq) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; el._k = ''; } return; }
+    var mine = vq.dev === DEV, voted = (vq.no || []).indexOf(DEV) > -1 || (vq.yes || []).indexOf(DEV) > -1, said = (vq.yes || []).indexOf(DEV) > -1 ? 'yes' : 'no';
+    var cnt = (vq.yes || []).length + ' of ' + (vq.need || 1) + ' needed';
+    var k = vq.k + ':' + (mine ? 'm' : voted ? 'v' + said : 'o') + ':' + (vq.yes || []).length + ':' + (vq.no || []).length + ':' + (vq.need || 1);
+    if (el._k === k && !el.hidden) return; el._k = k;
+    el.hidden = false;
+    if (mine) el.innerHTML = '<span>Waiting for the room to vouch for <b>' + esc(vq.w) + '</b> · ' + cnt + ' (60% must agree)</span>';
+    else if (voted) el.innerHTML = '<span>You said ' + said + ' to <b>' + esc(vq.w) + '</b> · ' + cnt + '. Waiting for the others.</span>';
+    else el.innerHTML = '<span><b>' + esc(vq.name) + '</b> played <b>' + esc(vq.w) + '</b>, which isn’t in our list. Is it real? ' + cnt + ' (60% must agree).</span><span class="vq__b"><button type="button" class="is-pri" data-act="cvouch">Vouch for it</button><button type="button" data-act="cvno">Not right</button></span>';
   }
   function conSubmit() {
     var inp = $('[data-cin]'); if (!inp) return;
@@ -1641,13 +1721,32 @@
     $$('[data-wcount]').forEach(function (e) { tx(e, w.length ? w.length + ' waiting to join' : 'Tap to see who is here'); });
     $$('[data-ppl-n]').forEach(function (e) { tx(e, String(list.length)); });
     var sh = $('[data-sheet="people"]'); if (!sh || sh.hidden || !L) return;
-    var ri = $('[data-renamein]'); if (ri && document.activeElement !== ri) ri.value = NET.name || '';
     var hd = L.hd || L.players[0].dev;
     tx($('[data-ptitle]'), 'Room ' + NET.code + ' · ' + list.length + (list.length === 1 ? ' person' : ' people'));
-    var lp = $('[data-lplayers]'), lh = list.map(function (p, i) {
-      return '<li class="rp' + (isOn(p.dev) ? '' : ' is-off') + '">' + dotHtml(p.av, i) + '<b>' + esc(p.name) + '</b><small>' + (p.dev === hd ? 'Host' : '') + (p.dev === DEV ? (p.dev === hd ? ' · you' : 'You') : '') + (p.joining ? ' · joining…' : '') + (isOn(p.dev) ? '' : ' · away') + '</small>' + (isHost() && p.dev !== DEV && !p.joining ? '<button class="kick' + (armed === 'k' + p.dev ? ' is-arm' : '') + '" type="button" data-act="kick" data-dev="' + esc(p.dev) + '">' + (armed === 'k' + p.dev ? 'Tap to confirm' : 'Remove') + '</button>' : '') + '</li>';
-    }).join('');
+    var lp = $('[data-lplayers]');
+    if (renaming) {
+      if (lp._renderKey !== 'renaming') {
+        lp._renderKey = 'renaming'; lp._h = null;
+        lp.innerHTML = list.map(function (p, i) { return rpRow(p, i, hd, p.dev === DEV); }).join('');
+        var ri = $('[data-renamein]'); if (ri) { try { ri.focus({ preventScroll: true }); ri.setSelectionRange(ri.value.length, ri.value.length); } catch (e) {} }
+      }
+      return;
+    }
+    lp._renderKey = null;
+    var lh = list.map(function (p, i) { return rpRow(p, i, hd, false); }).join('');
     if (lp._h !== lh) { lp._h = lh; lp.innerHTML = lh; }
+  }
+  function rpRow(p, i, hd, editingThis) {
+    var tag = (p.dev === hd ? 'Host' : '') + (p.dev === DEV ? (p.dev === hd ? ' · you' : 'You') : '') + (p.joining ? ' · joining…' : '') + (isOn(p.dev) ? '' : ' · away');
+    var nameHtml;
+    if (editingThis) {
+      nameHtml = '<form class="rp__ef" data-renameform><input class="rp__efin" data-renamein maxlength="18" autocomplete="off" autocapitalize="words" value="' + esc(p.name) + '" aria-label="Your name"><button class="rp__efok" type="submit" aria-label="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button><button class="rp__efx" type="button" data-act="renamecancel" aria-label="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></form>';
+    } else if (p.dev === DEV) {
+      nameHtml = '<button class="rp__name" type="button" data-act="renameme"><b>' + esc(p.name) + '</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button>';
+    } else {
+      nameHtml = '<b>' + esc(p.name) + '</b>';
+    }
+    return '<li class="rp' + (isOn(p.dev) ? '' : ' is-off') + '">' + dotHtml(p.av, i) + nameHtml + '<small>' + tag + '</small>' + (isHost() && p.dev !== DEV && !p.joining ? '<button class="kick' + (armed === 'k' + p.dev ? ' is-arm' : '') + '" type="button" data-act="kick" data-dev="' + esc(p.dev) + '">' + (armed === 'k' + p.dev ? 'Tap to confirm' : 'Remove') + '</button>' : '') + '</li>';
   }
   function chatOpen() { var sh = $('[data-sheet="chat"]'); return !!(sh && !sh.hidden); }
   function chatIn(m, quiet) {
@@ -1746,7 +1845,9 @@
         $$('[data-ho]').forEach(function (b) { b.hidden = !!(NET && !isHost()); });
         $('[data-act="home"]', $('[data-sheet="menu"]')).textContent = NET ? (isHost() ? 'Leave (the room stays saved on this phone)' : 'Leave the room') : 'Leave (your game is saved)';
         paintRoomBtns(); openSheet('menu'); break;
-      case 'people': if (!NET) break; openSheet('people'); paintPeople(); paintWait(); break;
+      case 'people': if (!NET) break; renaming = false; openSheet('people'); paintPeople(); paintWait(); break;
+      case 'renameme': renaming = true; paintPeople(); break;
+      case 'renamecancel': renaming = false; paintPeople(); break;
       case 'chat': if (!NET) break; NET.unread = 0; openSheet('chat'); $$('[data-chatlog]').forEach(function (e) { e._seen = false; e._ck = null; }); vvFit(); paintBadge(); paintChat(); setTimeout(function () { var i = $('[data-sheet="chat"] [data-chatin]'); if (i) i.focus(); }, 60); break;
       case 'reclaim': if (canReclaim()) { promote(true); closeSheets(); } break;
       case 'kick': kick(t.getAttribute('data-dev'), t); break;
@@ -1767,6 +1868,8 @@
       case 'ostart': if (NET && NET.lobby && NET.lobby.kind === 'concentration') startCon(); else startOnline(); break;
       case 'ccats': if (conMine() && C.conPhase === 'pick') openCats('con'); break;
       case 'crestart': conRestartSend(); break;
+      case 'cvouch': conVouchSend('cvouch'); break;
+      case 'cvno': conVouchSend('cvno'); break;
       case 'oleave': if (NET) { if (!isHost()) sendIn({ t: 'bye' }); store(KEY_ROOM, null); netClose(); } G = null; C = null; show('home'); break;
       case 'scoremin': minimise(true); break;
       case 'scoreopen': minimise(false); break;
@@ -1812,7 +1915,7 @@
   document.addEventListener('submit', function (ev) { var f = ev.target; if (f && f.hasAttribute && f.hasAttribute('data-chatform')) { ev.preventDefault(); var i = f.querySelector('[data-chatin]'); chatSend(i.value); i.value = ''; } });
   document.addEventListener('submit', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-claim-f')) { ev.preventDefault(); claimGo(); } });
   document.addEventListener('submit', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-cform')) { ev.preventDefault(); conSubmit(); } });
-  document.addEventListener('submit', function (ev) { var f = ev.target; if (f && f.hasAttribute && f.hasAttribute('data-renameform')) { ev.preventDefault(); var i = f.querySelector('[data-renamein]'); if (i && i.value.trim()) { renameSend(i.value); toast('Name updated'); } try { i.blur(); } catch (e) {} } });
+  document.addEventListener('submit', function (ev) { var f = ev.target; if (f && f.hasAttribute && f.hasAttribute('data-renameform')) { ev.preventDefault(); var i = f.querySelector('[data-renamein]'); if (i && i.value.trim()) { renameSend(i.value); toast('Name updated'); } renaming = false; paintPeople(); } });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') { if (!$$('[data-sheet]').every(function (s) { return s.hidden; })) { closeSheets(); ev.preventDefault(); } }
   });

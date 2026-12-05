@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/bemaamoo/bmo.css?v=83">
+<link rel="stylesheet" href="/assets/bemaamoo/bmo.css?v=84">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -364,6 +364,7 @@
       <div class="pstrip" data-cstrip></div>
       <div class="board" data-cboard tabindex="-1" aria-label="Board"></div>
       <div class="dock">
+        <div class="vq" data-cvq hidden></div>
         <div class="twarn" data-ctwarn hidden role="status" aria-live="polite"></div>
         <div class="dock__msg" data-cmsg aria-live="polite"></div>
         <div class="con__pickwrap" data-cpickwrap hidden>
@@ -502,13 +503,6 @@
 <div class="sheet" data-sheet="people" hidden>
   <div class="sheet__card" role="dialog" aria-modal="true" aria-label="People in the room">
     <div class="sheet__head"><b data-ptitle>People</b><button class="ic" data-act="close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
-    <section class="fs">
-      <h2 class="eyebrow">Your name</h2>
-      <form class="ojoin" data-renameform novalidate>
-        <input class="ocode" style="text-transform:none;letter-spacing:normal;font-size:15px;font-weight:600;text-align:left" data-renamein maxlength="18" placeholder="Your name" autocomplete="off" autocapitalize="words" aria-label="Your name">
-        <button class="btn" type="submit">Save</button>
-      </form>
-    </section>
     <section class="fs" data-wlsec hidden>
       <h2 class="eyebrow">Waiting to join</h2>
       <ul class="wl" data-wl></ul>
@@ -615,7 +609,7 @@
 <script src="/assets/bemaamoo/bmo-dict.js?v=4"></script>
 <script src="/assets/bemaamoo/bmo-daily-words.js?v=3"></script>
 <script src="/assets/bemaamoo/bmo-daily.js?v=42"></script>
-<script src="/assets/bemaamoo/bmo.js?v=60"></script>
+<script src="/assets/bemaamoo/bmo.js?v=61"></script>
 <script data-goatcounter="https://blaccuniversal.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

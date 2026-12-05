@@ -306,6 +306,15 @@ body[data-locked] .scr,body[data-locked] .sheet,body[data-locked] .ov{display:no
 .rp b{font-weight:600;font-size:16px}
 .rp small{margin-left:auto;color:var(--tx3);font-size:12.5px}
 .rp.is-off{opacity:.45}
+.rp__name{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;background:none;border:none;padding:4px 0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rp__name b{overflow-wrap:anywhere}
+.rp__name svg{width:14px;height:14px;flex:none;color:var(--tx3)}
+.rp__ef{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0}
+.rp__efin{flex:1 1 auto;min-width:0;background:var(--bg2,#1c1c1e);border:1px solid var(--bd2,var(--bd));border-radius:8px;color:inherit;font:inherit;font-size:15px;font-weight:600;padding:7px 10px}
+.rp__efin:focus{outline:none;border-color:var(--tx1,#fff)}
+.rp__efok,.rp__efx{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--bd);background:none;display:flex;align-items:center;justify-content:center;color:inherit;padding:0}
+.rp__efok svg,.rp__efx svg{width:16px;height:16px}
+.rp__efok{background:#fff;border-color:#fff;color:#000}
 .rwait{margin:0;padding:16px;border:1px dashed var(--bd2);border-radius:2px;color:var(--tx2);font-size:14.5px;line-height:1.55;text-align:center}
 .rleave{display:block;margin:6px auto 0}
 .pchip.is-off{opacity:.4}
