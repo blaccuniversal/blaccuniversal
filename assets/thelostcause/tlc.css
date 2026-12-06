@@ -1,9 +1,7 @@
 /* The Lost Cause Initiative — scoped styles (prefix .tlc). Base chrome (topbar, menu, footer,
    .btn, .field, .eyebrow, .section, .wrap, .gutter) comes from /assets/css/style.css — this file
-   only adds what's specific to this page: the editorial display type, the hero, and the
-   programme/terms layout. */
-
-.tlc-serif{font-family:'Fraunces',Georgia,serif}
+   only adds what's specific to this page: the hero and the programme/terms layout. Type stays
+   Open Sans throughout, matching the rest of the site — no separate display face. */
 
 .tlc-hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;background:#000;overflow:hidden}
 .tlc-hero__media{position:absolute;inset:0}
