@@ -7,6 +7,7 @@
   var B = window.BMO, env = null, el = {}, today = 0, base = '', st = null, dict = null, busy = false;
 
   function $(s, r) { return (r || document).querySelector(s); }
+  function pct(n, all) { return all ? (n / all * 100).toFixed(1) : '0.0'; }
   function dayNo() { return Math.floor((Date.now() + 3600000) / 86400000); }   // Lagos (UTC+1) midnight
   function num() { return today - START + 1; }
   function wordFor(n) { return W.length ? W[((n - 1) % W.length + W.length) % W.length] : 'TARNATION'; }
@@ -296,7 +297,7 @@
       // Base word points + bonus points from perks always equals the final score (T.total): both
       // come straight from the same B.tally() call that produced every other figure on this screen,
       // so nothing here is computed separately from the real scoring transactions.
-      var r = [['Unique words found', all ? n + ' of ' + all : String(n)], ['Total possible words', all ? String(all) : '…'], ['Base word points', T.base.toLocaleString('en')],
+      var r = [['Unique words found', all ? n + ' of ' + all + ' · ' + pct(n, all) + '%' : String(n)], ['Total possible words', all ? String(all) : '…'], ['Base word points', T.base.toLocaleString('en')],
         ['Perks activated', String(S.perks)], ['Bonus points from perks', S.perkPts.toLocaleString('en')],
         ['Daily word', S.found ? (S.foundBonus ? 'Found · ' + WORD_MULT + '× multiplier' : 'Found') : 'Not found']];
       $('[data-d-sum]').innerHTML = row + '<p class="sum__d">Today’s challenge</p><div class="sum sum--rounds">' + r.map(function (x, i) { return '<div class="sum__rr' + (i === 5 && S.found ? ' is-x' : '') + '"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div>';
@@ -343,7 +344,7 @@
     var S = stats(), T = S.T, W = 1284, FONT = '-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif';
     var EM = '#6ee7b7', gold = css('--mav', '#ffd23f'), blue = css('--con', '#4aa8ff'), purple = css('--acc', '#b48cff'), key = css('--key', '#ff6a4d');
     var n = S.sub.length;
-    var rows = [['Unique words found', st.all ? n + ' of ' + st.all : String(n)], ['Total possible words', st.all ? String(st.all) : '-'], ['Base word points', T.base.toLocaleString('en')],
+    var rows = [['Unique words found', st.all ? n + ' of ' + st.all + ' · ' + pct(n, st.all) + '%' : String(n)], ['Total possible words', st.all ? String(st.all) : '-'], ['Base word points', T.base.toLocaleString('en')],
       ['Perks activated', String(S.perks)], ['Bonus points from perks', S.perkPts.toLocaleString('en')], ['Daily word', S.found ? (S.foundBonus ? 'Found · ' + WORD_MULT + '× multiplier' : 'Found') : 'Not found']];
     var cx = 65, cw = 1153, L = 119, R = 1166, top = 62, pitch = 129;
     var firstDiv = 763, lastDiv = firstDiv + rows.length * pitch, capY = lastDiv + 82, urlY = capY + 66, cardB = urlY + 70, H = cardB + 62;
