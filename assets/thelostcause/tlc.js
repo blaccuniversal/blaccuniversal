@@ -19,9 +19,21 @@
       return i.required && (i.tagName === 'TEXTAREA' || (i.tagName === 'INPUT' && ['text', 'email', 'tel', 'number', 'url'].indexOf(i.type) > -1));
     });
     var blank = textish.some(function (i) { return !i.value.trim(); });
-    if (blank || !form.checkValidity()) {
+
+    // the 5 programme-confirmation checkboxes: checked explicitly here (not just left to the
+    // browser's native `required`) so submission is blocked even if that attribute is ever
+    // removed or altered by a future edit — every one of the 5 must be ticked, no exceptions.
+    var confirms = [].filter.call(form.elements, function (i) { return i.type === 'checkbox' && i.name.indexOf('confirm_') === 0; });
+    var uncheckedConfirms = confirms.filter(function (i) { return !i.checked; });
+
+    if (blank || uncheckedConfirms.length || !form.checkValidity()) {
+      if (uncheckedConfirms.length && !blank) {
+        err.textContent = 'Please tick all ' + confirms.length + ' confirmations before submitting — ' + uncheckedConfirms.length + (uncheckedConfirms.length === 1 ? ' still needs' : ' still need') + ' to be checked.';
+      } else {
+        err.textContent = 'Please fill in every required field, including all ' + confirms.length + ' confirmations, before submitting.';
+      }
       err.hidden = false;
-      var bad = textish.filter(function (i) { return !i.value.trim(); })[0] || form.querySelector(':invalid');
+      var bad = textish.filter(function (i) { return !i.value.trim(); })[0] || uncheckedConfirms[0] || form.querySelector(':invalid');
       if (bad && bad.focus) bad.focus();
       return;
     }
