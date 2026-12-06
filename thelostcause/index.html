@@ -39,8 +39,10 @@
 
   <header class="tlc-hero" id="top">
     <div class="tlc-hero__media">
-      <div class="tlc-hero__ph" aria-hidden="true"></div>
-      <!-- Replace .tlc-hero__ph above with: <img src="/assets/thelostcause/img/hero.jpg" alt="" fetchpriority="high"> once studio photography is supplied -->
+      <picture>
+        <source media="(min-width:1100px)" srcset="/assets/thelostcause/img/hero-wide.webp">
+        <img src="/assets/thelostcause/img/hero-portrait.webp" alt="" fetchpriority="high">
+      </picture>
     </div>
     <div class="gutter tlc-hero__inner wrap">
       <span class="tlc-hero__fee">₦150,000 <b>&nbsp;·&nbsp;SIX MONTHS</b></span>

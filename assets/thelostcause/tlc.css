@@ -7,12 +7,9 @@
 
 .tlc-hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;background:#000;overflow:hidden}
 .tlc-hero__media{position:absolute;inset:0}
-.tlc-hero__media img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
-.tlc-hero__media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.35) 38%,rgba(0,0,0,.92) 100%)}
-.tlc-hero__ph{position:absolute;inset:0;background:
-    radial-gradient(ellipse 70% 55% at 30% 18%,rgba(255,255,255,.05),transparent 60%),
-    repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),
-    #040404}
+.tlc-hero__media picture{position:absolute;inset:0;display:block}
+.tlc-hero__media img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.tlc-hero__media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.25) 38%,rgba(0,0,0,.9) 100%)}
 .tlc-hero__inner{position:relative;z-index:1;padding-top:clamp(140px,22vw,230px);padding-bottom:clamp(56px,7vw,88px);display:flex;flex-direction:column;gap:22px;animation:heroIn .9s ease .1s both}
 .tlc-hero__fee{display:inline-flex;align-self:flex-start;align-items:baseline;gap:10px;padding:10px 18px;border:1px solid rgba(255,255,255,.35);border-radius:2px;font-size:14px;letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.25);backdrop-filter:blur(2px)}
 .tlc-hero__fee b{font-size:17px;font-weight:600}
