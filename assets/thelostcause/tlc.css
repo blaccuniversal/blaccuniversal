@@ -12,6 +12,7 @@
 .tlc-hero__badges{display:flex;flex-wrap:wrap;gap:10px}
 .tlc-hero__fee{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;height:42px;padding:0 18px;border:1px solid rgba(255,255,255,.35);border-radius:2px;font-size:14px;line-height:1;letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.25);backdrop-filter:blur(2px)}
 .tlc-hero__fee b{font-weight:600}
+.tlc-hero__fee .tlc-dot{position:relative;top:.12em}
 .tlc-hero__fee--alt{border-color:rgba(255,255,255,.18);color:#d6d6d6}
 .tlc-hero h1{margin:0;font-weight:500;letter-spacing:-.02em;line-height:.98;font-size:clamp(40px,7.4vw,108px)}
 .tlc-hero__tag{margin:0;font-size:clamp(13px,1.6vw,17px);font-weight:600;letter-spacing:.1em;color:#d6d6d6;max-width:620px}
