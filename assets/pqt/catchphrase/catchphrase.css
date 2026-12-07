@@ -1,0 +1,78 @@
+/* PQT · CATCHPHRASE — scoped styles (prefix .cp/.cps/.cpj). Base chrome (.hc-, .pbtn, .card,
+   .eyebrow, .sc, .wcard__word, .hc-input, .hc-row, .hc-note, .hc-sub) comes from pqt.css; this
+   file only adds what's specific to Catchphrase's host console, team phone and big screen. */
+
+.cp-mt{margin-top:18px}
+
+/* ---------- host: setup ---------- */
+.cp-room{margin:0;font-family:inherit;font-weight:700;font-size:34px;letter-spacing:.14em;color:#fff}
+.cp-pins{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cp-teampin{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #242424;border-radius:2px;font-size:14px;color:#cfcfcf}
+.cp-teampin i{width:10px;height:10px;border-radius:50%;flex:none}
+.cp-teampin span{color:#8c8c8c}
+.cp-catgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.cp-chk{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfcfcf;cursor:pointer}
+.cp-bankadd{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:8px;margin-top:10px}
+.cp-bankadd select,.cp-bankadd input{background:#0b0b0b;border:1px solid #2a2a2a;border-radius:2px;color:#fff;font-family:inherit;font-size:14px;padding:10px}
+
+/* ---------- host: play ---------- */
+.cp-scoreboard{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cp-score{display:flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid #242424;border-radius:2px;font-size:14px;color:#cfcfcf;transition:border-color .2s}
+.cp-score.is-on{border-color:#ff6a2b;color:#fff}
+.cp-score i{width:10px;height:10px;border-radius:50%;flex:none}
+.cp-turn{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.cp-turnname{margin:0;font-size:clamp(22px,3vw,30px);font-weight:600;letter-spacing:-.01em}
+.cp-ring{width:84px;height:84px;border-radius:50%;border:4px solid #242424;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff}
+.cp-ring.is-low{border-color:#ff6a2b;color:#ff6a2b}
+.cp-wordcard{width:100%;max-width:360px}
+.cp-wordcard .wcard__word{text-align:center}
+.cp-log{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:#9a9a9a}
+.cp-log li{padding-bottom:6px;border-bottom:1px solid #1a1a1a}
+
+/* ---------- team phone (join) ---------- */
+.cpj-wait{margin:0;font-size:15px;line-height:1.6;color:#9a9a9a}
+.cpj-fb{margin:10px 0 0;font-size:14px;font-weight:600}
+.cpj-fb.is-no{color:#ff5a5a}
+.cpj-teams{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.cpj-me{display:flex;flex-direction:column;gap:0}
+.cpj-pad{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.cp-clock{font-family:inherit;font-weight:700;font-size:30px;color:#fff}
+.cp-clock.is-low{color:#ff6a2b}
+.cp-clock.is-up{color:#ff5a5a}
+
+/* ---------- big screen ---------- */
+.cps{width:100%;height:100vh;display:flex;flex-direction:column;background:#000;color:#fff}
+.cps-brand{font-weight:700;letter-spacing:.04em}
+.cps-enter{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000}
+.cps-lobby{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.cps-lobby__tag{font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:#9a9a9a}
+.cps-lobby__t{margin:0;font-size:clamp(48px,9vw,120px);font-weight:700;letter-spacing:-.02em}
+.cps-lobby__teams{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:18px;color:#cfcfcf}
+.cps-join{margin:0;font-size:16px;color:#8c8c8c}
+.cps-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
+.cps-label{margin:0;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:#9a9a9a}
+.cps-board{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.cps-t{padding:10px 18px;border:1px solid #242424;border-radius:2px;display:flex;align-items:center;gap:10px;font-size:16px}
+.cps-t b{color:#fff}.cps-t span{color:#9a9a9a}
+.cps-t.is-on{border-color:#ff6a2b}
+.cps-mid{display:flex;flex-direction:column;align-items:center;gap:16px}
+.cps-who{font-size:clamp(36px,6vw,72px);font-weight:700;letter-spacing:-.01em}
+.cps-idle{margin:0;color:#8c8c8c;font-size:16px}
+.cps-ring{width:140px;height:140px;position:relative}
+.cps-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.cps-ring circle{fill:none;stroke-width:6}
+.cps-ring .bg{stroke:#1f1f1f}
+.cps-ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .2s linear}
+.cps-ring.is-low .fg{stroke:#ff6a2b}
+.cps-ring.is-up .fg{stroke:#ff5a5a}
+.cps-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700}
+.cps-pause{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;color:#fff}
+.cps-champ{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden}
+.cps-champ__k{font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:#9a9a9a}
+.cps-champ__n{font-size:clamp(40px,8vw,96px);font-weight:700;color:#fff}
+.cps-spark{position:absolute;top:100%;width:4px;height:4px;border-radius:50%;animation:cpsRise linear infinite}
+@keyframes cpsRise{to{transform:translateY(-120vh)}}
+.cps-ov{position:fixed;left:50%;bottom:8%;transform:translateX(-50%);background:rgba(10,10,10,.92);border:1px solid #2a2a2a;border-radius:4px;padding:18px 28px;text-align:center;opacity:1;transition:opacity .4s,transform .4s}
+.cps-ov.is-out{opacity:0;transform:translate(-50%,10px)}
+.cps-ov__big{font-size:28px;font-weight:700;color:#fff}
+.cps-ov__sub{display:block;margin-top:4px;font-size:14px;color:#9a9a9a}

@@ -250,6 +250,7 @@ function pqtMain() {
       else if (v === 'star') data = { st: S.star };
       else if (v === 'race') data = { race: S.race };
       else if (v === 'nrace') data = { nrace: S.nrace };
+      else if (v === 'catchphrase') data = { catchphrase: S.catchphrase };
       else if (v === 'pw') data = { pw: S.pw };
       else data = {};
       var sg = v + sig(data);
@@ -276,14 +277,17 @@ function pqtMain() {
       var f = document.querySelector('.sc-raceframe'), src = v === 'race' && S && S.race && S.race.room ? '/pqt/wordrace/screen/?embed=1&c=' + encodeURIComponent(S.race.room) : '';
       if (!src) { if (f) f.remove(); } else if (!(f && f.getAttribute('data-src') === src)) { if (f) f.remove(); f = document.createElement('iframe'); f.className = 'sc-raceframe'; f.title = 'Word Race'; f.setAttribute('data-src', src); f.src = src; f.allow = 'fullscreen'; document.body.appendChild(f); }
       var f2 = document.querySelector('.sc-nraceframe'), src2 = v === 'nrace' && S && S.nrace && S.nrace.room ? '/pqt/numberrace/screen/?embed=1&c=' + encodeURIComponent(S.nrace.room) : '';
-      if (!src2) { if (f2) f2.remove(); return; }
-      if (f2 && f2.getAttribute('data-src') === src2) return;
-      if (f2) f2.remove();
-      f2 = document.createElement('iframe'); f2.className = 'sc-raceframe sc-nraceframe'; f2.title = 'Number Race'; f2.setAttribute('data-src', src2); f2.src = src2; f2.allow = 'fullscreen'; document.body.appendChild(f2);
+      if (!src2) { if (f2) f2.remove(); } else if (!(f2 && f2.getAttribute('data-src') === src2)) { if (f2) f2.remove(); f2 = document.createElement('iframe'); f2.className = 'sc-raceframe sc-nraceframe'; f2.title = 'Number Race'; f2.setAttribute('data-src', src2); f2.src = src2; f2.allow = 'fullscreen'; document.body.appendChild(f2); }
+      var f3 = document.querySelector('.sc-cpframe'), src3 = v === 'catchphrase' && S && S.catchphrase && S.catchphrase.room ? '/pqt/catchphrase/screen/?embed=1&c=' + encodeURIComponent(S.catchphrase.room) : '';
+      if (!src3) { if (f3) f3.remove(); return; }
+      if (f3 && f3.getAttribute('data-src') === src3) return;
+      if (f3) f3.remove();
+      f3 = document.createElement('iframe'); f3.className = 'sc-raceframe sc-cpframe'; f3.title = 'Catchphrase'; f3.setAttribute('data-src', src3); f3.src = src3; f3.allow = 'fullscreen'; document.body.appendChild(f3);
     }
     var VIEWS = {
       race: function () { return '<div class="sc-intro"><p class="sc-intro__r">Word Race</p><h1 class="sc-intro__t">Loading…</h1></div>'; },
       nrace: function () { return '<div class="sc-intro"><p class="sc-intro__r">Number Race</p><h1 class="sc-intro__t">Loading…</h1></div>'; },
+      catchphrase: function () { return '<div class="sc-intro"><p class="sc-intro__r">Catchphrase</p><h1 class="sc-intro__t">Loading…</h1></div>'; },
       join: function () {
         return '<div class="sc-join"><div class="card card--white sc-join__card"><p class="eyebrow" style="color:#555">Screen code</p><div class="sc-join__code" data-code>' + esc(code) + '</div></div>' +
           '<div><p class="sc-join__lead">On your phone or laptop, open</p><p class="sc-join__url">blaccuniversal.com/pqt/host</p>' +
@@ -591,7 +595,7 @@ function pqtMain() {
       teams: H.teams.map(function (x, i) { var rp = roundPts(i); return { name: x.name, color: x.color, score: x.score, rounds: rp.rounds, pen: rp.pen, strikes: x.strikes || 0 }; }),
       timer: { total: t.total, remaining: left, running: t.running },
       words: { team: w.team, correct: w.correct, skipped: w.skipped, buzzed: w.buzzed, stream: w.stream.slice(-14), pts: w.correct - (w.buzzCost ? w.buzzed : 0), why: w.why || 'time' },
-      lyr: H.roundType === 'lyrics' && H.lyr && H.teams[H.lyr.cur] ? { team: tn(H.lyr.cur), color: H.teams[H.lyr.cur].color, bonus: H.lyr.cur !== H.lyr.owner, res: H.lyr.res == null ? null : H.lyr.res < 0 ? '' : tn(H.lyr.res), pv: H.lyr.pv, no: H.lyr.no } : null, qa: qaPub(), star: starPub(), pw: pwPub(), race: H.race && H.roundType === 'race' ? { room: H.race.room } : null, nrace: H.nrace && H.roundType === 'nrace' ? { room: H.nrace.room } : null,
+      lyr: H.roundType === 'lyrics' && H.lyr && H.teams[H.lyr.cur] ? { team: tn(H.lyr.cur), color: H.teams[H.lyr.cur].color, bonus: H.lyr.cur !== H.lyr.owner, res: H.lyr.res == null ? null : H.lyr.res < 0 ? '' : tn(H.lyr.res), pv: H.lyr.pv, no: H.lyr.no } : null, qa: qaPub(), star: starPub(), pw: pwPub(), race: H.race && H.roundType === 'race' ? { room: H.race.room } : null, nrace: H.nrace && H.roundType === 'nrace' ? { room: H.nrace.room } : null, catchphrase: H.catchphrase && H.roundType === 'catchphrase' ? { room: H.catchphrase.room } : null,
       fm: fmPub(),
       feud: b ? { key: H.feud.qi + ':' + b.q, q: b.q, n: b.a.length, out: out, strikes: f.strikes, bank: f.awardedTo != null ? 0 : bank, awardedTo: f.awardedTo, awardedPts: f.awardedPts } : null
     };
@@ -809,6 +813,7 @@ function pqtMain() {
     if (type === 'star') starReset();
     if (type === 'race') raceNew();
     if (type === 'nrace') nraceNew();
+    if (type === 'catchphrase') catchphraseNew();
     if (type === 'pw') pwReset();
     if (type === 'lyrics') { H.lyr = null; lyrState(); }
     if (SEQ[type]) H.ph = null;
@@ -817,7 +822,7 @@ function pqtMain() {
     if (H.round > H.plan.length) H.plan.push(type); else H.plan[H.round - 1] = type;
     H.view = 'intro'; H.tab = 'quiz'; push(); renderAll(); toast('Round ' + H.round + ' of ' + H.plan.length + ' · ' + GNAME[type]);
   }
-  var GNAME = { lyrics: 'Finish The Lyrics', pw: 'Password', race: 'Word Race', nrace: 'Number Race', words: 'All Except These Ones', answers: 'Quests Feud', names: 'Hi, My Name Is…', spell: 'Spelling Bee', written: 'Written Round', rapid: 'Rapid Fire', talk: 'Discussion', alpha: 'AlphaSum', star: 'Superstar' };
+  var GNAME = { lyrics: 'Finish The Lyrics', pw: 'Password', race: 'Word Race', nrace: 'Number Race', catchphrase: 'Catchphrase', words: 'All Except These Ones', answers: 'Quests Feud', names: 'Hi, My Name Is…', spell: 'Spelling Bee', written: 'Written Round', rapid: 'Rapid Fire', talk: 'Discussion', alpha: 'AlphaSum', star: 'Superstar' };
   var GORDER = Object.keys(GNAME).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); });
   function nextPlanned() { return H.round < H.plan.length ? H.plan[H.round] : null; }
   // Written Round / AlphaSum: counts set on the score sheet (and phone results) are added when the round is left, even if "Add" wasn't tapped
@@ -880,6 +885,7 @@ function pqtMain() {
     if (H.roundType === 'star') starReset();
     if (H.roundType === 'race') raceNew();
     if (H.roundType === 'nrace') nraceNew();
+    if (H.roundType === 'catchphrase') catchphraseNew();
     if (H.roundType === 'pw') pwReset();
     if (SEQ[H.roundType]) H.ph = null;
     if (QA_TYPES[H.roundType]) { H.qaUsed[H.roundType] = []; var oq = H.qa || {}; H.qa = { type: H.roundType, mode: QA_BOARD[H.roundType] ? 'board' : 'q', idx: 0, clue: 1, revealed: false, mark: '', phase: 'ask' }; if (SEQ[H.roundType]) { H.qa.start = oq.type === H.roundType ? oq.start || 0 : 0; H.qa.cnt = Math.min(SEQ_N, (QA[H.roundType] || []).length - H.qa.start); H.qa.idx = H.qa.start; } }
@@ -986,6 +992,51 @@ function pqtMain() {
     if (d.t === 'h' && f) f.style.height = Math.max(400, d.h) + 'px';
     if (d.t === 'done' && H.nrace && d.id === H.nrace.id) { H.nrace.result = { champion: d.champion, runner: d.runner || '', teams: d.teams }; save(); renderAll(); toast(d.champion + ' win Number Race'); }
     if (d.t === 'scene' && H.nrace && H.roundType === 'nrace') { H.nrace.scene = d.v; H.view = 'nrace'; push(); renderAll(); }
+  });
+  /* ---------- Catchphrase round: own engine (team turns, skip-to-bonus chain), same embedded-iframe
+     pattern as Word Race / Number Race, but scoring is raw accumulated points, not a placing, and the
+     host's own in-iframe UI (not a parent-driven “scene”) runs the whole turn/bonus flow. ---------- */
+  function catchphraseNew() {
+    if (!window.CPEngine) { toast('Catchphrase did not load. Reload the page.'); return; }
+    var E = window.CPEngine, T = E.create((H.title || 'PQT') + ' · Catchphrase', H.teams.slice(0, 8).map(function (t) { return t.name; }));
+    T.room = raceCode(); T.pqt = { game: H.gameId || '', round: H.round };
+    store('cp_t_' + T.id, T);
+    var ix = store('cp_index') || []; ix.unshift({ id: T.id, name: T.name, created: T.created, teams: T.teams.length }); store('cp_index', ix.slice(0, 40));
+    H.catchphrase = { id: T.id, room: T.room, result: null, added: false };
+  }
+  function renderCatchphrase() {
+    var r = H.catchphrase; if (!r) return '<p class="hc-note hc-lead">Catchphrase did not start. Restart the round.</p>';
+    var nx = nextPlanned(), out = '';
+    if (r.result) {
+      out += '<p class="hc-sub">Final scores</p><div class="hc-racepts">' + r.result.teams.slice().sort(function (a, b) { return b.pts - a.pts; }).map(function (t) { return '<div><span>' + esc(t.name) + '</span><b>' + t.pts + '</b></div>'; }).join('') + '</div>' +
+        (r.added ? '<p class="hc-note">Added to the game scores.</p>' : '<button class="pbtn pbtn--white pbtn--lg pbtn--block" data-catchphrase="add" type="button">Add these to the game scores</button>') +
+        '<button class="pbtn pbtn--o pbtn--lg pbtn--block hc-fin" data-gonext type="button">' + (nx ? 'Start round ' + (H.round + 1) + ' →' : 'Finish game · show winner') + '</button>';
+    } else {
+      out += '<p class="hc-note">Teams come from this game. Set up categories and start play in the console below.</p>' +
+        '<div class="hc-row" style="margin:10px 0"><button class="pbtn' + (H.view === 'catchphrase' ? ' pbtn--white' : '') + '" type="button" data-catchphrase="show">Show on the big screen</button><button class="pbtn' + (H.view !== 'catchphrase' ? ' pbtn--white' : '') + '" type="button" data-catchphrase="intro">Back to round intro</button></div>';
+    }
+    return out;
+  }
+  function paintCatchphrase() {
+    var box = $('[data-cpbox]'); if (!box) return;
+    var on = H.roundType === 'catchphrase' && H.catchphrase && !H.ended;
+    box.hidden = !on;
+    var f = box.querySelector('iframe'), src = on ? '/pqt/catchphrase/host/?embed=1&t=' + encodeURIComponent(H.catchphrase.id) : '';
+    if (!on) { if (f) f.remove(); return; }
+    if (!f || f.getAttribute('data-src') !== src) { if (f) f.remove(); f = document.createElement('iframe'); f.className = 'hc-raceframe hc-cpframe'; f.title = 'Catchphrase'; f.setAttribute('data-src', src); f.src = src; box.appendChild(f); }
+  }
+  function catchphraseAct(a) {
+    var r = H.catchphrase; if (!r) return; snap();
+    if (a === 'show') H.view = 'catchphrase';
+    else if (a === 'intro') H.view = 'intro';
+    else if (a === 'add' && r.result && !r.added) { r.result.teams.forEach(function (t) { var i = -1; H.teams.forEach(function (x, k) { if (x.name === t.name) i = k; }); if (i > -1 && t.pts) pts(i, t.pts); }); r.added = true; fx('win'); toast('Catchphrase points added'); }
+    push(); renderAll();
+  }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.cp !== 1) return;
+    var d = e.data, f = document.querySelector('.hc-cpframe');
+    if (d.t === 'h' && f) f.style.height = Math.max(400, d.h) + 'px';
+    if (d.t === 'done' && H.catchphrase && d.id === H.catchphrase.id) { H.catchphrase.result = { teams: d.teams }; save(); renderAll(); toast('Catchphrase finished'); }
   });
   function starPub() {
     var s = H.star; if (!s || H.roundType !== 'star') return null;
@@ -1425,9 +1476,10 @@ function pqtMain() {
     if (H.roundType === 'star') return renderStar();
     if (H.roundType === 'race') return renderRace();
     if (H.roundType === 'nrace') return renderNRace();
+    if (H.roundType === 'catchphrase') return renderCatchphrase();
     if (H.roundType === 'pw') return renderPw();
     var q = H.qa, type = QA_TYPES[H.roundType] ? H.roundType : '';
-    if (!type) return '<p class="hc-note hc-lead">Start one of these rounds:</p><div class="hc-qstart">' + GORDER.map(function (t) { var n = t === 'words' ? WORDS.length : t === 'answers' ? BOARDS.length : t === 'pw' ? PW.length : (QA[t] || []).length; return '<button class="hc-mi" data-round="' + t + '" type="button"><b>' + GNAME[t] + '</b><span>' + (t === 'star' ? STAR_BEATS.length + ' built-in beats' : t === 'lyrics' ? 'Use presentation' : (t === 'race' || t === 'nrace') ? 'Live tournament' : n + ' in your cards') + '</span></button>'; }).join('') + '</div>';
+    if (!type) return '<p class="hc-note hc-lead">Start one of these rounds:</p><div class="hc-qstart">' + GORDER.map(function (t) { var n = t === 'words' ? WORDS.length : t === 'answers' ? BOARDS.length : t === 'pw' ? PW.length : (QA[t] || []).length; return '<button class="hc-mi" data-round="' + t + '" type="button"><b>' + GNAME[t] + '</b><span>' + (t === 'star' ? STAR_BEATS.length + ' built-in beats' : t === 'lyrics' ? 'Use presentation' : (t === 'race' || t === 'nrace') ? 'Live tournament' : t === 'catchphrase' ? 'Live team phones' : n + ' in your cards') + '</span></button>'; }).join('') + '</div>';
     var list = QA[type] || [], it = list[q.idx], out = '';
     var last = SEQ[type] ? q.idx + 1 >= sq0() + sqN() : q.idx + 1 >= list.length, rel = SEQ[type] ? q.idx - sq0() : q.idx, tot = SEQ[type] ? sqN() : list.length, finLbl = nextPlanned() ? 'Start round ' + (H.round + 1) + ' →' : 'Finish game · show winner', fin = '<button class="pbtn pbtn--o pbtn--lg pbtn--block hc-fin" data-gonext type="button">' + finLbl + '</button>';
     if (!list.length) return '<p class="mute">No ' + GNAME[type] + ' content yet. Add some in the Cards tab.</p>';
@@ -1503,8 +1555,8 @@ function pqtMain() {
         (f.awardedTo != null ? '' : '<div class="hc-row">' + H.teams.map(function (t, i) { return '<button class="pbtn pbtn--sm" data-faw="' + i + '"' + (bank ? '' : ' disabled') + '><i style="width:8px;height:8px;border-radius:50%;background:' + t.color + '"></i>' + esc(t.name) + '</button>'; }).join('') + '</div>') +
         '<p class="hc-note">Tap an answer to reveal it on the screen (tap again to hide). Points count towards the bank until you award them. “Reveal rest” shows the remaining answers without adding points.</p>' + skipBtn();
     } else if (tab === 'quiz') {
-      $('[data-qpane]').innerHTML = renderQuiz(); var qh = $('[data-pane="quiz"] h2'); if (qh) qh.textContent = (QA_TYPES[H.roundType] || H.roundType === 'star' || H.roundType === 'race' || H.roundType === 'nrace' || H.roundType === 'pw') && !H.ended ? GNAME[H.roundType] : 'Games';
-      paintRace(); paintNRace();
+      $('[data-qpane]').innerHTML = renderQuiz(); var qh = $('[data-pane="quiz"] h2'); if (qh) qh.textContent = (QA_TYPES[H.roundType] || H.roundType === 'star' || H.roundType === 'race' || H.roundType === 'nrace' || H.roundType === 'catchphrase' || H.roundType === 'pw') && !H.ended ? GNAME[H.roundType] : 'Games';
+      paintRace(); paintNRace(); paintCatchphrase();
     } else if (tab === 'cards') {
       var wa = $('[data-wtxt]'), ba = $('[data-btxt]');
       if (document.activeElement !== wa) wa.value = H.wordsTxt;
@@ -1557,6 +1609,7 @@ function pqtMain() {
     else if (d.star) starAct(d.star);
     else if (d.race) raceAct(d.race);
     else if (d.nrace) nraceAct(d.nrace);
+    else if (d.catchphrase) catchphraseAct(d.catchphrase);
     else if (d.pw) pwAct(d.pw);
     else if (d.starScore != null) starScore(+d.starScore);
     else if (d.starBars) { snap(); H.star.bars = +d.starBars; save(); renderTab(); }
