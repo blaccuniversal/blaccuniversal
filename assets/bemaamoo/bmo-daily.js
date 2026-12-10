@@ -429,7 +429,11 @@
   }
   function shareText() {
     var T = B.tally(st.g)[0];
-    return 'Bemaamoo Daily Challenge #' + num() + '\n\nI scored ' + T.total.toLocaleString('en') + (st.max ? ' out of a possible ' + st.max.toLocaleString('en') : '') + '.\n\nCan you beat my score, and win the day?\nPlay here: blaccuniversal.com/bemaamoo';
+    // st.max is a words-only ceiling (see the comment above sheetImage) — it doesn't count Maverick,
+    // Concord, Regen or Keystone points, so a perk-heavy score can genuinely beat it. Only quote it
+    // when the real score still fits under it, so the caption never claims more than "a possible".
+    var cap = (st.max && T.total <= st.max) ? (' out of a possible ' + st.max.toLocaleString('en')) : '';
+    return 'Bemaamoo Daily Challenge #' + num() + '\n\nI scored ' + T.total.toLocaleString('en') + cap + '.\n\nCan you beat my score, and win the day?\nPlay here: blaccuniversal.com/bemaamoo';
   }
   function share() {
     var b = $('[data-d-share] span');
