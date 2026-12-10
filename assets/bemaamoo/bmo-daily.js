@@ -205,7 +205,56 @@
   }
 
   /* ---------- play ---------- */
+  // Cheat code: "#RIG" + today's word fills the word of the day plus every other word its letters
+  // can spell, shortest first, ordered to chase as many Maverick/Concord/Regen/Keystone perks as it can.
+  var CHEAT_RE = /^\s*#rig\s*(.*)\s*$/i;
+  function cheatFill() {
+    if (busy) return; busy = true;
+    dictP().then(function (D) {
+      busy = false;
+      var c = counts(base), have = words(st), haveBase = entries(st).some(function (e) { return e.x; });
+      var pool = [];
+      D.full.forEach(function (w) {
+        if (w.length < MIN || w.length > base.length) return;
+        if (w === base && haveBase) return;
+        if (w !== base && have.indexOf(w) >= 0) return;
+        if (!canMake(w, c)) return;
+        pool.push(w);
+      });
+      if (!haveBase && pool.indexOf(base) < 0) pool.push(base);
+      if (!pool.length) { msg('Nothing left to fill.'); return; }
+      var byLen = {};
+      pool.forEach(function (w) { (byLen[w.length] = byLen[w.length] || []).push(w); });
+      var lens = Object.keys(byLen).map(Number).sort(function (a, b) { return a - b; });
+      lens.forEach(function (len) {
+        var bucket = byLen[len];
+        while (bucket.length) {
+          // greedily pick whichever remaining word in this length scores the most perk
+          // points right now (Maverick + Concord + Regen + Keystone), given the board so far
+          var bestI = 0, bestScore = -1;
+          bucket.forEach(function (w, i) {
+            var clone = JSON.parse(JSON.stringify(st.g));
+            var e = B.add(clone, w, { mav: D.mav });
+            var sc = e.mav + e.con + e.acc + e.key;
+            if (sc > bestScore) { bestScore = sc; bestI = i; }
+          });
+          var w = bucket.splice(bestI, 1)[0];
+          var inWindow = entries(st).length < WORD_WINDOW;
+          var e = B.add(st.g, w, { mav: D.mav });
+          if (w === base) {
+            e.x = 1; e.xBonus = inWindow;
+            e.base = B.tri(w.length) * (inWindow ? WORD_MULT : 1);
+            e.total = e.base + e.mav + e.con + e.acc + e.key;
+          }
+        }
+      });
+      put(st); el.inp.value = ''; paintTiles(); paintFound();
+      msg('Cheat code: filled ' + pool.length + ' words.');
+    }, function () { busy = false; msg('Couldn’t load the dictionary. Try again.', true); });
+  }
   function add(raw) {
+    var cheat = CHEAT_RE.exec(String(raw || ''));
+    if (cheat && B.norm(cheat[1]) === base) return cheatFill();
     var w = B.norm(raw);
     if (!w) return;
     if (w.length < MIN) return msg('At least ' + MIN + ' letters.', true);
