@@ -18,7 +18,7 @@
     '2e6267123bd885c4b78a05ead81b962e26f7ea909068441a813e81cff79ca473', 'bb02369f09f15f991c0946aeb15b8c9449dd38f208832bef4011273bb4a864e9'
   ];
   var KEY = 'pqt_pass', DAYS = 30;
-  var BANK = ['WORDS', 'BOARDS', 'NAMES', 'SPELL', 'WRITTEN', 'RAPID', 'TALK', 'ALPHA', 'PW'];
+  var BANK = ['WORDS', 'BOARDS', 'NAMES', 'SPELL', 'WRITTEN', 'ROULETTE', 'RAPID', 'TALK', 'ALPHA', 'PW'];
   var LEGACY = /^(pqt_host|pqt_history|wr_index|wr_cur|wr_t_.+)$/;
   var body = document.body, enc = new TextEncoder();
   BANK.forEach(function (k) { window['PQT_SAMPLE_' + k] = ''; });

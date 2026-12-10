@@ -6,16 +6,16 @@
      Answer: the answer
      Notes: anything          <- ignored
      [A] option [B] option    <- multiple-choice lines kept with the question
-   Rounds read: Written Round, Rapid Fire. Other round headings are recognised and reported. */
+   Rounds read: Written Round, Roulette, Rapid Fire. Other round headings are recognised and reported. */
 (function () {
   'use strict';
   var W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
   var HEAD = {
-    writtenround: 'written', written: 'written', rapidfireround: 'rapid', rapidfire: 'rapid', rapid: 'rapid',
+    writtenround: 'written', written: 'written', roulette: 'roulette', rapidfireround: 'rapid', rapidfire: 'rapid', rapid: 'rapid',
     allexceptheseones: 'words', allexceptthese: 'words', password: 'pw', questsfeud: 'answers', feud: 'answers',
     alphasum: 'alpha', finishthelyrics: 'lyrics', spellingbee: 'spell', himynameis: 'names', discussion: 'talk', superstar: 'star', wordrace: 'race'
   };
-  var READ = { written: 1, rapid: 1 };
+  var READ = { written: 1, roulette: 1, rapid: 1 };
 
   function u16(d, o) { return d.getUint16(o, true); }
   function u32(d, o) { return d.getUint32(o, true); }

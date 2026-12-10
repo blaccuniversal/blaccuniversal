@@ -67,7 +67,7 @@
   <section class="card hc-sec" data-pane="cards" hidden>
     <h2>Cards &amp; questions</h2>
     <p class="hc-note hc-lead">Tap a game to edit its cards. They’re saved on this device, in your own space: other host codes can’t see them.</p>
-    <div class="hc-doc"><div><b>Upload a question document</b><span>A Word (.docx) or text file with WRITTEN ROUND and RAPID FIRE ROUND headings, each question followed by “Answer: …”. It replaces those rounds’ cards.</span></div><button class="pbtn pbtn--white" data-doc-import type="button">Upload .docx</button><input type="file" accept=".docx,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" data-doc-file hidden></div>
+    <div class="hc-doc"><div><b>Upload a question document</b><span>A Word (.docx) or text file with WRITTEN ROUND, ROULETTE and RAPID FIRE ROUND headings, each question followed by “Answer: …”. It replaces those rounds’ cards.</span></div><button class="pbtn pbtn--white" data-doc-import type="button">Upload .docx</button><input type="file" accept=".docx,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" data-doc-file hidden></div>
     <p class="hc-note hc-docnote" data-doc-note hidden></p>
     <details class="hc-cset"><summary><b>All Except These Ones</b><span data-cc="words"></span></summary><p class="hc-note">One per line: <b>WORD: banned, banned, banned</b></p><textarea class="hc-input" data-wtxt spellcheck="false"></textarea></details>
     <details class="hc-cset"><summary><b>AlphaSum</b><span data-cc="alpha"></span></summary><p class="hc-note">One per line: <b>ANSWER | clue</b>. Add <b>| hard</b> to hide the word length. The numbers (A = 1 … Z = 26) are worked out for you.</p><textarea class="hc-input" data-qtxt="alpha" spellcheck="false" rows="10"></textarea></details>
@@ -79,6 +79,7 @@
     <details class="hc-cset"><summary><b>Black box wheel</b></summary><p class="hc-note">One prize per line, up to 12. A prize that starts with <b>+3</b> (like <b>+3 points</b>) is added to the winning team for you. A prize that lands is taken off the wheel until a new game.</p><textarea class="hc-input" data-qtxt="wheel" spellcheck="false"></textarea></details>
     <details class="hc-cset"><summary><b>Spelling Bee</b><span data-cc="spell"></span></summary><p class="hc-note">One per line: <b>WORD | meaning | example sentence</b></p><textarea class="hc-input" data-qtxt="spell" spellcheck="false"></textarea></details>
     <details class="hc-cset"><summary><b>Written Round</b><span data-cc="written"></span></summary><p class="hc-note">The question, then the answer on the next line. Empty line between questions. For options, write them in the question as <b>[A] … [B] …</b>; for true or false, end the question with <b>True or false?</b> They show on their own lines.</p><textarea class="hc-input" data-qtxt="written" spellcheck="false"></textarea></details>
+    <details class="hc-cset"><summary><b>Roulette</b><span data-cc="roulette"></span></summary><p class="hc-note">Works exactly like Written Round — its own set of questions. The question, then the answer on the next line. Empty line between questions. For options, write them in the question as <b>[A] … [B] …</b>; for true or false, end the question with <b>True or false?</b> They show on their own lines.</p><textarea class="hc-input" data-qtxt="roulette" spellcheck="false"></textarea></details>
     <div class="hc-row" style="margin-top:16px"><button class="pbtn pbtn--white" data-savecards type="button">Save cards</button><button class="pbtn pbtn--ghost pbtn--sm" data-samples type="button" hidden>Restore my bank</button><button class="pbtn pbtn--ghost pbtn--sm" data-bank-export type="button">Export bank</button><button class="pbtn pbtn--ghost pbtn--sm" data-bank-import type="button">Import bank</button><input type="file" accept=".pqtbank,application/json" data-bank-file hidden></div>
     <p class="hc-note">Your questions are private to your host code. Export a copy to back them up or move them to another device; only your code can open it.</p>
     <span data-ccount hidden></span>
@@ -123,6 +124,7 @@
       <button class="hc-mi" data-round="pw" type="button"><b>Password</b><span>Ten letters, 10 seconds each. One-word clues, a point per word.</span></button>
       <button class="hc-mi" data-round="answers" type="button"><b>Quests Feud</b><span>Find the survey answers. Three strikes and it’s a steal.</span></button>
       <button class="hc-mi" data-round="rapid" type="button"><b>Rapid Fire</b><span>Pick a number, answer in 6 seconds once it’s read.</span></button>
+      <button class="hc-mi" data-round="roulette" type="button"><b>Roulette</b><span>Ten questions, 11 seconds each once read. Answers revealed at the end.</span></button>
       <button class="hc-mi" data-round="spell" type="button"><b>Spelling Bee</b><span>Pick a number, hear the word, one shot to spell it.</span></button>
       <button class="hc-mi" data-round="star" type="button"><b>Superstar</b><span>One rapper per team. Follow the ball, land the rhyme. Judges score.</span></button>
       <button class="hc-mi" data-round="written" type="button"><b>Written Round</b><span>Ten questions, 11 seconds each once read. Answers revealed at the end.</span></button>
@@ -195,15 +197,15 @@
     <button class="hc-bn" data-menu-open type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r=".6"/><circle cx="12" cy="12" r=".6"/><circle cx="19" cy="12" r=".6"/></svg><span>More</span></button>
   </nav>
 </div>
-<script src="/assets/pqt/pqt-gate.js?v=2611151800"></script>
+<script src="/assets/pqt/pqt-gate.js?v=2612101200"></script>
 <script src="/assets/pqt/mqtt.min.js?v=5104"></script>
 <script src="/assets/pqt/peerjs.min.js?v=261112171"></script>
 <script src="/assets/pqt/wordrace/wr-engine.js?v=11"></script>
 <script src="/assets/pqt/numberrace/nr-engine.js?v=1"></script>
 <script src="/assets/pqt/catchphrase/cp-engine.js?v=2612071528"></script>
-<script src="/assets/pqt/pqt-import.js?v=1"></script>
+<script src="/assets/pqt/pqt-import.js?v=2612101200"></script>
 <script src="/assets/pqt/pqt-vault.js?v=2"></script>
-<script src="/assets/pqt/pqt.js?v=2612071528"></script>
+<script src="/assets/pqt/pqt.js?v=2612101200"></script>
 <script src="/assets/pqt/pqt-bottomnav.js?v=1"></script>
 <script src="/assets/pqt/pqt-offline.js?v=261112171"></script>
 </body>
