@@ -27,9 +27,13 @@
   var catGrid = document.getElementById("cat-grid");
   if (catGrid) {
     catGrid.innerHTML = CATS.map(function (c) {
+      var media = c.img
+        ? '<img src="' + c.img + '" alt="" loading="lazy">' +
+          '<span class="hb-cat hb-cat--ph"><span class="hb-cat__icon">' + icon(c.slug) + '</span><span class="hb-cat__name">' + c.name + "</span></span>"
+        : '<span class="hb-cat"><span class="hb-cat__icon">' + icon(c.slug) + '</span><span class="hb-cat__name">' + c.name + "</span></span>";
       return (
         '<a class="shop-card" href="#events">' +
-          '<span class="shop-card__img shop-card__img--sq"><span class="hb-cat"><span class="hb-cat__icon">' + icon(c.slug) + '</span><span class="hb-cat__name">' + c.name + "</span></span></span>" +
+          '<span class="shop-card__img shop-card__img--sq">' + media + "</span>" +
           '<span class="shop-card__meta">' + c.blurb + "</span>" +
         "</a>"
       );
