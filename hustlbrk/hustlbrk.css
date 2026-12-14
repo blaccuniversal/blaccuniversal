@@ -144,9 +144,11 @@
 .field.is-no input{border-color:#6b2c22;animation:invShake .4s}
 @keyframes invShake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 
-/* The middot glyph sits close to the baseline in this font, so it reads as
-   sunk toward the underline rather than centered between the two links. */
-.footer__dot{display:inline-block;margin:0 10px;color:#a8a8a8;position:relative;top:-0.05em}
+/* Drawn as a plain CSS circle, flex-centered on the line, instead of a
+   middot glyph — glyph baseline position varies by font and kept landing
+   off-center no matter how it was nudged. */
+.footer__dot{display:inline-flex;align-items:center;justify-content:center;width:20px;height:1em;vertical-align:middle}
+.footer__dot::before{content:"";width:3px;height:3px;border-radius:50%;background:#a8a8a8}
 
 /* Tapping an event opens this popup (reusing the .mk-rel modal shell) instead
    of navigating to a new page. */
