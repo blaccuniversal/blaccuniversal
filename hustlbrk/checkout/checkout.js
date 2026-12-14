@@ -14,16 +14,17 @@
   function money(n) { return n === null ? "To be announced" : (n ? "₦" + Number(n).toLocaleString("en-NG") : "Free"); }
   function qtyPrice(n) { return n === null ? null : n * state.qty; }
 
+  var MAX_DRINKS = 2;
   var step = 1;
   var TOTAL_STEPS = 6;
   var state = {
     qty: 1,
-    attendees: [{ name: "", email: "", phone: "", food: event.food && event.food[0] ? event.food[0].id : null, drink: event.drinks && event.drinks[0] ? event.drinks[0].id : null }],
+    attendees: [{ name: "", email: "", phone: "", food: event.food && event.food[0] ? event.food[0].id : null, drinks: [] }],
   };
 
   function syncAttendeeCount() {
     while (state.attendees.length < state.qty) {
-      state.attendees.push({ name: "", email: "", phone: "", food: event.food && event.food[0] ? event.food[0].id : null, drink: event.drinks && event.drinks[0] ? event.drinks[0].id : null });
+      state.attendees.push({ name: "", email: "", phone: "", food: event.food && event.food[0] ? event.food[0].id : null, drinks: [] });
     }
     while (state.attendees.length > state.qty) state.attendees.pop();
   }
@@ -32,12 +33,16 @@
     return (list || []).filter(function (o) { return o.id === id; })[0] || { price: 0, name: "" };
   }
 
+  function optionsByIds(list, ids) {
+    return (ids || []).map(function (id) { return optionById(list, id); });
+  }
+
   function computeTotal() {
     if (event.price === null) return null;
     var total = event.price * state.qty;
     state.attendees.forEach(function (a) {
       total += optionById(event.food, a.food).price || 0;
-      total += optionById(event.drinks, a.drink).price || 0;
+      optionsByIds(event.drinks, a.drinks).forEach(function (d) { total += d.price || 0; });
     });
     return total;
   }
@@ -127,14 +132,47 @@
   }
 
   function renderFood() { return renderOptionStep("Food selection", 3, event.food, "food", "back-3", "next-3"); }
-  function renderDrinks() { return renderOptionStep("Drinks selection", 4, event.drinks, "drink", "back-4", "next-4"); }
+
+  function renderDrinks() {
+    var list = event.drinks;
+    if (!list || !list.length) {
+      return (
+        '<p class="co__eyebrow">Step 4 of ' + TOTAL_STEPS + '</p>' +
+        '<h2 class="co__h">Drinks selection</h2>' +
+        '<div class="notice">Nothing to choose for this event &mdash; moving on.</div>' +
+        '<div class="co__nav"><button class="btn btn--ghost" id="back-4">Back</button><button type="button" class="btn" id="next-4" style="flex:1;justify-content:center">Continue</button></div>'
+      );
+    }
+    var blocks = state.attendees.map(function (a, i) {
+      var opts = list.map(function (o) {
+        var sel = a.drinks.indexOf(o.id) !== -1;
+        var disabled = !sel && a.drinks.length >= MAX_DRINKS;
+        var thumb = o.img ? '<img class="opt__img" src="' + o.img + '" alt="" loading="lazy">' : '';
+        return (
+          '<label class="opt' + (sel ? " sel" : "") + (disabled ? " opt--disabled" : "") + '">' +
+            '<span class="opt__l">' + thumb + '<span><input type="checkbox" data-a="' + i + '" data-f="drinks" value="' + o.id + '" ' + (sel ? "checked" : "") + (disabled ? " disabled" : "") + '> ' + o.name + '</span></span>' +
+            '<span>' + money(o.price) + '</span>' +
+          '</label>'
+        );
+      }).join("");
+      return '<div class="attendee-block"><h4>' + (a.name || "Attendee " + (i + 1)) + '</h4><p style="margin:0 0 10px;font-size:12.5px;color:#8a8a8a">Pick up to ' + MAX_DRINKS + ' (' + a.drinks.length + '/' + MAX_DRINKS + ' selected)</p>' + opts + '</div>';
+    }).join("");
+    return (
+      '<p class="co__eyebrow">Step 4 of ' + TOTAL_STEPS + '</p>' +
+      '<h2 class="co__h">Drinks selection</h2>' +
+      blocks +
+      '<div class="co__nav"><button class="btn btn--ghost" id="back-4">Back</button><button type="button" class="btn" id="next-4" style="flex:1;justify-content:center">Continue</button></div>'
+    );
+  }
 
   function renderSummary() {
     var rows = '<div class="sum-row"><span>' + event.title + ' &middot; ' + state.qty + ' ticket' + (state.qty > 1 ? "s" : "") + '</span><span>' + money(qtyPrice(event.price)) + '</span></div>';
     state.attendees.forEach(function (a, i) {
       var f = optionById(event.food, a.food);
-      var d = optionById(event.drinks, a.drink);
-      rows += '<div class="sum-row"><span>' + (a.name || "Attendee " + (i + 1)) + ' &mdash; ' + (f.name || "no food") + ', ' + (d.name || "no drink") + '</span><span>' + money((f.price || 0) + (d.price || 0)) + '</span></div>';
+      var ds = optionsByIds(event.drinks, a.drinks);
+      var drinkNames = ds.length ? ds.map(function (d) { return d.name; }).join(", ") : "no drinks";
+      var drinksTotal = ds.reduce(function (sum, d) { return sum + (d.price || 0); }, 0);
+      rows += '<div class="sum-row"><span>' + (a.name || "Attendee " + (i + 1)) + ' &mdash; ' + (f.name || "no food") + ', ' + drinkNames + '</span><span>' + money((f.price || 0) + drinksTotal) + '</span></div>';
     });
     return (
       '<p class="co__eyebrow">Step 5 of ' + TOTAL_STEPS + '</p>' +
@@ -190,13 +228,13 @@
     };
     state.attendees.forEach(function (a, i) {
       var f = optionById(event.food, a.food);
-      var d = optionById(event.drinks, a.drink);
+      var ds = optionsByIds(event.drinks, a.drinks);
       var n = i + 1;
       data["attendee_" + n + "_name"] = a.name.trim();
       data["attendee_" + n + "_email"] = a.email.trim();
       data["attendee_" + n + "_phone"] = a.phone.trim();
       if (event.food && event.food.length) data["attendee_" + n + "_food"] = f.name || "—";
-      if (event.drinks && event.drinks.length) data["attendee_" + n + "_drink"] = d.name || "—";
+      if (event.drinks && event.drinks.length) data["attendee_" + n + "_drinks"] = ds.length ? ds.map(function (d) { return d.name; }).join(", ") : "—";
     });
 
     fetch("https://api.web3forms.com/submit", {
@@ -228,15 +266,25 @@
 
     Array.prototype.forEach.call(root.querySelectorAll("input[data-a]"), function (inp) {
       inp.addEventListener("input", function () {
+        if (inp.type === "radio" || inp.type === "checkbox") return;
         var i = Number(inp.getAttribute("data-a"));
         var f = inp.getAttribute("data-f");
         state.attendees[i][f] = inp.value;
       });
       inp.addEventListener("change", function () {
+        var i = Number(inp.getAttribute("data-a"));
+        var f = inp.getAttribute("data-f");
         if (inp.type === "radio") {
-          var i = Number(inp.getAttribute("data-a"));
-          var f = inp.getAttribute("data-f");
           state.attendees[i][f] = inp.value;
+          render();
+        } else if (inp.type === "checkbox" && f === "drinks") {
+          var list = state.attendees[i].drinks;
+          var idx = list.indexOf(inp.value);
+          if (inp.checked) {
+            if (idx === -1 && list.length < MAX_DRINKS) list.push(inp.value);
+          } else if (idx !== -1) {
+            list.splice(idx, 1);
+          }
           render();
         }
       });

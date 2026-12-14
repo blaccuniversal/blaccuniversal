@@ -30,12 +30,26 @@ window.HUSTLBRK_CATEGORIES = [
 var HUSTLBRK_FOOD = [
   { id: "chicken-fries", name: "Chicken & fries", price: 0, img: "/assets/img/hustlbrk/menu/chicken-fries.webp" },
   { id: "fries", name: "Fries", price: 0, img: "/assets/img/hustlbrk/menu/fries.webp" },
+  { id: "pizza", name: "A slice of pizza", price: 0, img: "/assets/img/hustlbrk/menu/pizza.webp" },
+  { id: "stirfry-pasta", name: "Stirfry pasta", price: 0, img: "/assets/img/hustlbrk/menu/stirfry-pasta.webp" },
+  { id: "noodles", name: "Noodles", price: 0, img: "/assets/img/hustlbrk/menu/noodles.webp" },
+  { id: "asun-jollof", name: "Asun jollof rice", price: 0, img: "/assets/img/hustlbrk/menu/asun-jollof.webp" },
 ];
+// Attendees can pick up to 2 drinks from this list (enforced in checkout.js).
 var HUSTLBRK_DRINKS = [
   { id: "coke", name: "Coca-Cola", price: 0, img: "/assets/img/hustlbrk/menu/coke.webp" },
   { id: "monster", name: "Monster Energy", price: 0, img: "/assets/img/hustlbrk/menu/monster.webp" },
   { id: "redbull", name: "Red Bull", price: 0, img: "/assets/img/hustlbrk/menu/redbull.webp" },
   { id: "fanta", name: "Fanta Orange", price: 0, img: "/assets/img/hustlbrk/menu/fanta.webp" },
+  { id: "smirnoff-ice", name: "Smirnoff Ice", price: 0, img: "/assets/img/hustlbrk/menu/smirnoff-ice.webp" },
+  { id: "desperados", name: "Desperados", price: 0, img: "/assets/img/hustlbrk/menu/desperados.webp" },
+  { id: "heineken", name: "Heineken", price: 0, img: "/assets/img/hustlbrk/menu/heineken.webp" },
+  { id: "trophy", name: "Trophy Premium Lager", price: 0, img: "/assets/img/hustlbrk/menu/trophy.webp" },
+  { id: "budweiser", name: "Budweiser", price: 0, img: "/assets/img/hustlbrk/menu/budweiser.webp" },
+  { id: "guinness", name: "Guinness Draught", price: 0, img: "/assets/img/hustlbrk/menu/guinness.webp" },
+  { id: "whiskey", name: "Whiskey", price: 0, img: "/assets/img/hustlbrk/menu/whiskey.webp" },
+  { id: "white-wine", name: "White Wine", price: 0, img: "/assets/img/hustlbrk/menu/white-wine.webp" },
+  { id: "red-wine", name: "Red Wine", price: 0, img: "/assets/img/hustlbrk/menu/red-wine.webp" },
 ];
 
 // ts = ISO date (YYYY-MM-DD), status: upcoming | soldout | cancelled | completed
