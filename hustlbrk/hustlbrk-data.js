@@ -113,7 +113,7 @@ window.HUSTLBRK_EVENTS = [
   {
     slug: "ucl-man-utd-bayern",
     title: "UCL Night: Man Utd v. Bayern Munich",
-    category: "parties",
+    category: "chill",
     status: "upcoming",
     date: "2027-01-20",
     time: "To be announced",
@@ -130,7 +130,7 @@ window.HUSTLBRK_EVENTS = [
   {
     slug: "big-debate-night-jan",
     title: "Big Debate Night",
-    category: "parties",
+    category: "chill",
     status: "upcoming",
     date: "2027-01-29",
     time: "To be announced",
@@ -147,7 +147,7 @@ window.HUSTLBRK_EVENTS = [
   {
     slug: "powerpoint-night-feb",
     title: "PowerPoint Night",
-    category: "parties",
+    category: "chill",
     status: "upcoming",
     date: "2027-02-05",
     time: "To be announced",
