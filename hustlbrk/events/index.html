@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title id="pg-title">Event — HUSTLBRK</title>
+<meta name="description" content="HUSTLBRK event details.">
+<meta name="theme-color" content="#0c0b0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hustlbrk/hustlbrk.css?v=1">
+<style>
+  .evpage{padding:clamp(28px,6vw,56px) 0}
+  .evpage__back{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2);margin-bottom:28px}
+  .evpage__grid{display:grid;grid-template-columns:1.3fr .9fr;gap:clamp(28px,4vw,48px);align-items:start}
+  @media (max-width:860px){.evpage__grid{grid-template-columns:1fr}}
+  .evpage__cover{aspect-ratio:16/9;border-radius:var(--r);background:linear-gradient(135deg,var(--cat-c,var(--flare)),var(--ink2));margin-bottom:24px}
+  .evpage__cat{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--cat-c,var(--flare));margin-bottom:10px}
+  .evpage__title{font-size:clamp(30px,4vw,44px);margin-bottom:18px}
+  .evpage__desc{font-family:"Open Sans",sans-serif;color:var(--tx2);font-size:15.5px;line-height:1.7;max-width:560px}
+  .evpage__incl{margin:22px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-family:"Open Sans",sans-serif;font-size:14.5px}
+  .evpage__incl li::before{content:"\2014  "}
+  .side{border:1px solid var(--ln);border-radius:var(--r);padding:24px;font-family:"Open Sans",sans-serif}
+  .side__price{font-family:"Anton",sans-serif;font-size:32px;margin-bottom:4px}
+  .side__row{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--ln);font-size:13.5px;color:var(--tx2)}
+  .side__row:first-of-type{border-top:0}
+  .side__status{display:inline-block;margin-top:14px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border-radius:var(--r);border:1px solid var(--ln2)}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">DEMONSTRATION BUILD — this event is placeholder content</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chevl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></g></symbol>
+</svg>
+
+<header class="nav">
+  <a class="nav__brand" href="/hustlbrk/">HUSTL<span>BRK</span></a>
+  <nav class="nav__links"><a href="/hustlbrk/#events">All events</a></nav>
+</header>
+
+<main class="wrap evpage">
+  <a class="evpage__back" href="/hustlbrk/#events"><svg width="16" height="16"><use href="#i-chevl"/></svg> Back to events</a>
+  <div id="ev-root"></div>
+</main>
+
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft__bottom">
+      <span>HUSTLBRK</span>
+      <a href="https://blaccuniversal.com">Designed by BLACC Universal</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/hustlbrk/hustlbrk-data.js?v=1"></script>
+<script>
+(function () {
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  var slug = params.get("slug");
+  var e = (window.HUSTLBRK_EVENTS || []).filter(function (x) { return x.slug === slug; })[0];
+  var root = document.getElementById("ev-root");
+
+  function money(n) { return n ? "₦" + Number(n).toLocaleString("en-NG") : "Free"; }
+  function statusLabel(s) { return { upcoming: "Upcoming", soldout: "Sold out", cancelled: "Cancelled", completed: "Completed" }[s] || s; }
+  function fmtDate(iso) { return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+
+  if (!e) {
+    root.innerHTML = '<p style="font-family:\'Open Sans\',sans-serif;color:var(--tx2)">We couldn’t find that event. <a href="/hustlbrk/#events" style="color:var(--flare)">Back to events</a>.</p>';
+  } else {
+    document.getElementById("pg-title").textContent = e.title + " — HUSTLBRK";
+    var canRegister = e.status === "upcoming" && e.spotsLeft > 0;
+    var cta = canRegister
+      ? '<a class="pill pill--flare pill--full pill--lg" href="/hustlbrk/checkout/?slug=' + e.slug + '">Register</a>'
+      : '<button class="pill pill--full pill--lg" disabled>' + (e.status === "soldout" ? "Sold out" : e.status === "cancelled" ? "Cancelled" : "Registration closed") + "</button>";
+
+    root.innerHTML =
+      '<div class="evpage__grid">' +
+        '<div>' +
+          '<div class="evpage__cover" style="--cat-c:var(--cat-' + e.category + ')"></div>' +
+          '<p class="evpage__cat" style="--cat-c:var(--cat-' + e.category + ')">' + e.category + '</p>' +
+          '<h1 class="evpage__title">' + e.title + '</h1>' +
+          '<p class="evpage__desc">' + e.description + '</p>' +
+          (e.includes && e.includes.length ? '<ul class="evpage__incl">' + e.includes.map(function (i) { return "<li>" + i + "</li>"; }).join("") + '</ul>' : '') +
+        '</div>' +
+        '<div class="side">' +
+          '<div class="side__price">' + money(e.price) + '</div>' +
+          '<div style="color:var(--tx3);font-size:13px">per ticket</div>' +
+          '<div class="side__row"><span>Date</span><span>' + fmtDate(e.date) + '</span></div>' +
+          '<div class="side__row"><span>Time</span><span>' + e.time + '</span></div>' +
+          '<div class="side__row"><span>Venue</span><span>' + e.venue + '</span></div>' +
+          '<div class="side__row"><span>Spots left</span><span>' + (e.capacity ? e.spotsLeft + " of " + e.capacity : "—") + '</span></div>' +
+          '<div class="side__row"><span>Registration closes</span><span>' + (e.deadline ? fmtDate(e.deadline) : "—") + '</span></div>' +
+          '<div style="margin-top:18px">' + cta + '</div>' +
+          '<span class="side__status">' + statusLabel(e.status) + '</span>' +
+        '</div>' +
+      '</div>';
+  }
+})();
+</script>
+</body>
+</html>
