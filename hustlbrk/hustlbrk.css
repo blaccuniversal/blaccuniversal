@@ -90,6 +90,8 @@
 .opt{display:flex;align-items:center;justify-content:space-between;border:1px solid #1a1a1a;border-radius:2px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
 .opt.sel{border-color:#fff}
 .opt input{accent-color:#fff}
+.opt__l{display:flex;align-items:center;gap:12px}
+.opt__img{width:36px;height:36px;border-radius:2px;object-fit:cover;background:#fff;flex:none}
 .attendee-block{border:1px solid #1a1a1a;border-radius:2px;padding:16px;margin-bottom:14px}
 .attendee-block h4{font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a8a8a8;margin:0 0 12px}
 .sum-row{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #1a1a1a;font-size:14px}

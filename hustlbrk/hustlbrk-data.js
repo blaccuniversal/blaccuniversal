@@ -24,6 +24,20 @@ window.HUSTLBRK_CATEGORIES = [
   { slug: "trifecta", name: "Trifecta", blurb: "A signature three-part experience, four times a year.", img: "/assets/img/hustlbrk/categories/trifecta.webp" },
 ];
 
+// Food and drinks are complimentary — included in the ticket price, not a
+// paid add-on (price: 0 on every item, shown as "Free" at checkout). The
+// same menu is offered at every event for now.
+var HUSTLBRK_FOOD = [
+  { id: "chicken-fries", name: "Chicken & fries", price: 0, img: "/assets/img/hustlbrk/menu/chicken-fries.webp" },
+  { id: "fries", name: "Fries", price: 0, img: "/assets/img/hustlbrk/menu/fries.webp" },
+];
+var HUSTLBRK_DRINKS = [
+  { id: "coke", name: "Coca-Cola", price: 0, img: "/assets/img/hustlbrk/menu/coke.webp" },
+  { id: "monster", name: "Monster Energy", price: 0, img: "/assets/img/hustlbrk/menu/monster.webp" },
+  { id: "redbull", name: "Red Bull", price: 0, img: "/assets/img/hustlbrk/menu/redbull.webp" },
+  { id: "fanta", name: "Fanta Orange", price: 0, img: "/assets/img/hustlbrk/menu/fanta.webp" },
+];
+
 // ts = ISO date (YYYY-MM-DD), status: upcoming | soldout | cancelled | completed
 // capacity/deadline: null means "to be announced" — rendered honestly as
 // such rather than as a made-up number. spotsLeft is set to 50 (not shown
@@ -47,8 +61,8 @@ window.HUSTLBRK_EVENTS = [
     deadline: null,
     description: "A relaxed games night to kick off Christmas Eve — good company, good games, before the holiday proper gets going.",
     includes: [],
-    food: [],
-    drinks: [],
+    food: HUSTLBRK_FOOD,
+    drinks: HUSTLBRK_DRINKS,
   },
   {
     slug: "nye-games-night",
@@ -64,8 +78,8 @@ window.HUSTLBRK_EVENTS = [
     deadline: null,
     description: "See the year out with a games night — low-key, social, a good way to ease into midnight.",
     includes: [],
-    food: [],
-    drinks: [],
+    food: HUSTLBRK_FOOD,
+    drinks: HUSTLBRK_DRINKS,
   },
   {
     slug: "games-night-jan-8",
@@ -81,8 +95,8 @@ window.HUSTLBRK_EVENTS = [
     deadline: null,
     description: "HUSTLBRK's regular games night — teams, rounds, good company.",
     includes: [],
-    food: [],
-    drinks: [],
+    food: HUSTLBRK_FOOD,
+    drinks: HUSTLBRK_DRINKS,
   },
   {
     slug: "ucl-man-utd-bayern",
@@ -98,8 +112,8 @@ window.HUSTLBRK_EVENTS = [
     deadline: null,
     description: "Big screen, big sound, for a big Champions League fixture — Manchester United host Bayern Munich.",
     includes: [],
-    food: [],
-    drinks: [],
+    food: HUSTLBRK_FOOD,
+    drinks: HUSTLBRK_DRINKS,
   },
   {
     slug: "big-debate-night-jan",
@@ -115,8 +129,8 @@ window.HUSTLBRK_EVENTS = [
     deadline: null,
     description: "HUSTLBRK's debate night — structured, friendly arguments over interesting and unconventional subjects.",
     includes: [],
-    food: [],
-    drinks: [],
+    food: HUSTLBRK_FOOD,
+    drinks: HUSTLBRK_DRINKS,
   },
   {
     slug: "powerpoint-night-feb",
@@ -132,8 +146,8 @@ window.HUSTLBRK_EVENTS = [
     deadline: null,
     description: "Five minutes, one deck, zero shame — bring a PowerPoint arguing something ridiculous.",
     includes: [],
-    food: [],
-    drinks: [],
+    food: HUSTLBRK_FOOD,
+    drinks: HUSTLBRK_DRINKS,
   },
   {
     slug: "games-night-feb-12",
@@ -149,8 +163,8 @@ window.HUSTLBRK_EVENTS = [
     deadline: null,
     description: "HUSTLBRK's regular games night — teams, rounds, good company.",
     includes: [],
-    food: [],
-    drinks: [],
+    food: HUSTLBRK_FOOD,
+    drinks: HUSTLBRK_DRINKS,
   },
   {
     slug: "fifa-comp-feb",
@@ -166,8 +180,8 @@ window.HUSTLBRK_EVENTS = [
     deadline: null,
     description: "A FIFA competition — bring your best XI and your best excuses.",
     includes: [],
-    food: [],
-    drinks: [],
+    food: HUSTLBRK_FOOD,
+    drinks: HUSTLBRK_DRINKS,
   },
   {
     slug: "movie-night-feb",
@@ -183,8 +197,8 @@ window.HUSTLBRK_EVENTS = [
     deadline: null,
     description: "A relaxed movie night — one film, good snacks, good company.",
     includes: [],
-    food: [],
-    drinks: [],
+    food: HUSTLBRK_FOOD,
+    drinks: HUSTLBRK_DRINKS,
   },
 ];
 

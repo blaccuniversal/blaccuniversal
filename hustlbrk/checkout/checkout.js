@@ -108,9 +108,10 @@
     var blocks = state.attendees.map(function (a, i) {
       var opts = list.map(function (o) {
         var sel = a[field] === o.id;
+        var thumb = o.img ? '<img class="opt__img" src="' + o.img + '" alt="" loading="lazy">' : '';
         return (
           '<label class="opt' + (sel ? " sel" : "") + '">' +
-            '<span><input type="radio" name="' + field + i + '" data-a="' + i + '" data-f="' + field + '" value="' + o.id + '" ' + (sel ? "checked" : "") + '> ' + o.name + '</span>' +
+            '<span class="opt__l">' + thumb + '<span><input type="radio" name="' + field + i + '" data-a="' + i + '" data-f="' + field + '" value="' + o.id + '" ' + (sel ? "checked" : "") + '> ' + o.name + '</span></span>' +
             '<span>' + money(o.price) + '</span>' +
           '</label>'
         );
