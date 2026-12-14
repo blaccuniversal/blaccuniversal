@@ -1,199 +1,149 @@
+/* HUSTLBRK — category grid, calendar, featured experiences and gallery.
+   Reads window.HUSTLBRK_CATEGORIES / HUSTLBRK_EVENTS / HUSTLBRK_GALLERY
+   from hustlbrk-data.js (clearly-labelled demo data, see that file). */
 (function () {
   "use strict";
+
+  var ICONS = {
+    parties: '<path d="M12 3v4M12 17v4M4 12h3M17 12h3M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2"/>',
+    barstool: '<path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/><path d="M7 11a5 5 0 0 0 10 0"/><path d="M12 16v4"/><path d="M9 20h6"/>',
+    escapes: '<path d="M3 17h18"/><circle cx="12" cy="10" r="3.4"/><path d="M12 4.2v1.6M6.2 10H4.6M19.4 10h-1.6M7.8 5.8l1.1 1.1M15.1 6.9l1.1-1.1"/>',
+    adventures: '<path d="M3 18l6-10 4 6 2-3 6 7H3z"/>',
+    chill: '<path d="M15.5 4.5a7.5 7.5 0 1 0 4 13 8.5 8.5 0 0 1-4-13z"/><path d="M19 4.3l.4 1.2 1.2.4-1.2.4-.4 1.2-.4-1.2-1.2-.4 1.2-.4z"/>',
+    trifecta: '<circle cx="9" cy="9" r="4.2"/><circle cx="15" cy="9" r="4.2"/><circle cx="12" cy="15" r="4.2"/>',
+  };
+  function icon(slug) {
+    return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[slug] || "") + "</svg>";
+  }
+
   var CATS = window.HUSTLBRK_CATEGORIES || [];
   var EVENTS = window.HUSTLBRK_EVENTS || [];
   var GALLERY = window.HUSTLBRK_GALLERY || [];
-  var catBy = {};
-  CATS.forEach(function (c) { catBy[c.slug] = c; });
 
-  function money(n) {
-    if (!n) return "Free";
-    return "₦" + Number(n).toLocaleString("en-NG");
-  }
-  function catColor(slug) {
-    return "var(--cat-" + slug + ")";
-  }
-  function fmtDate(iso) {
-    var d = new Date(iso + "T00:00:00");
-    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  }
+  function money(n) { return n ? "₦" + Number(n).toLocaleString("en-NG") : "Free"; }
+  function catName(slug) { var c = CATS.filter(function (x) { return x.slug === slug; })[0]; return c ? c.name : slug; }
 
-  // ---- Categories grid ----
+  /* ---------- categories ---------- */
   var catGrid = document.getElementById("cat-grid");
   if (catGrid) {
     catGrid.innerHTML = CATS.map(function (c) {
       return (
-        '<a class="cat" style="--cat-c:' + catColor(c.slug) + '" href="#events" data-cat="' + c.slug + '">' +
-        '<svg class="cat__go" width="18" height="18"><use href="#i-arrow"/></svg>' +
-        '<span class="cat__dot"></span>' +
-        '<span class="cat__name">' + c.name + '</span>' +
-        '<span class="cat__blurb">' + c.blurb + '</span>' +
+        '<a class="shop-card" href="#events">' +
+          '<span class="shop-card__img shop-card__img--sq"><span class="hb-cat"><span class="hb-cat__icon">' + icon(c.slug) + '</span><span class="hb-cat__name">' + c.name + "</span></span></span>" +
+          '<span class="shop-card__meta">' + c.blurb + "</span>" +
         "</a>"
       );
     }).join("");
   }
 
-  // footer categories
-  var ftCats = document.getElementById("ft-cats");
-  if (ftCats) {
-    ftCats.innerHTML = CATS.map(function (c) {
-      return '<li><a href="#experiences">' + c.name + "</a></li>";
-    }).join("");
-  }
+  /* ---------- calendar ---------- */
+  var calMonthEl = document.getElementById("cal-month");
+  var calGridEl = document.getElementById("cal-grid");
+  var calSelLabel = document.getElementById("cal-sel-label");
+  var calListEl = document.getElementById("cal-list");
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-  // ---- Calendar ----
-  var today = new Date();
-  var viewYear = today.getFullYear();
-  var viewMonth = today.getMonth();
-  var selectedDate = today.toISOString().slice(0, 10);
+  if (calMonthEl && calGridEl) {
+    var today = new Date();
+    var view = { y: today.getFullYear(), m: today.getMonth() };
+    var selectedDate = today.toISOString().slice(0, 10);
 
-  var eventsByDate = {};
-  EVENTS.forEach(function (e) {
-    (eventsByDate[e.date] = eventsByDate[e.date] || []).push(e);
-  });
-
-  var monthLabel = document.getElementById("cal-month");
-  var calGrid = document.getElementById("cal-grid");
-  var selLabel = document.getElementById("cal-sel-label");
-  var calList = document.getElementById("cal-list");
-
-  function pad(iso) { return iso; }
-
-  function renderCalendar() {
-    var first = new Date(viewYear, viewMonth, 1);
-    var startDow = first.getDay();
-    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-    monthLabel.textContent = first.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-
-    var cells = [];
-    for (var i = 0; i < startDow; i++) cells.push('<div class="cal__day cal__day--pad">-</div>');
-    for (var d = 1; d <= daysInMonth; d++) {
-      var mm = String(viewMonth + 1).padStart(2, "0");
-      var dd = String(d).padStart(2, "0");
-      var iso = viewYear + "-" + mm + "-" + dd;
-      var has = !!eventsByDate[iso];
-      var sel = iso === selectedDate;
-      cells.push(
-        '<button type="button" class="cal__day' + (has ? " cal__day--has" : "") + (sel ? " cal__day--sel" : "") + '" data-date="' + iso + '">' +
-        d + (has ? '<span class="cal__dot"></span>' : "") +
-        "</button>"
-      );
+    function eventsOn(dateStr) {
+      return EVENTS.filter(function (e) { return e.date === dateStr; }).sort(function (a, b) { return (a.time || "").localeCompare(b.time || ""); });
     }
-    calGrid.innerHTML = cells.join("");
-    Array.prototype.forEach.call(calGrid.querySelectorAll(".cal__day--has"), function (btn) {
-      btn.addEventListener("click", function () {
-        selectedDate = btn.getAttribute("data-date");
-        renderCalendar();
-        renderDayList();
+
+    function renderCalendar() {
+      calMonthEl.textContent = MONTHS[view.m] + " " + view.y;
+      var first = new Date(view.y, view.m, 1);
+      var startDow = first.getDay();
+      var daysInMonth = new Date(view.y, view.m + 1, 0).getDate();
+      var cells = "";
+      for (var i = 0; i < startDow; i++) cells += '<div class="cal__day cal__day--pad"></div>';
+      for (var d = 1; d <= daysInMonth; d++) {
+        var dateStr = view.y + "-" + String(view.m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+        var has = eventsOn(dateStr).length > 0;
+        var sel = dateStr === selectedDate;
+        cells += '<div class="cal__day' + (has ? " cal__day--has" : "") + (sel ? " cal__day--sel" : "") + '" data-date="' + dateStr + '">' + d + (has ? '<span class="cal__dot"></span>' : "") + "</div>";
+      }
+      calGridEl.innerHTML = cells;
+      Array.prototype.forEach.call(calGridEl.querySelectorAll(".cal__day--has"), function (el) {
+        el.addEventListener("click", function () { selectedDate = el.getAttribute("data-date"); renderCalendar(); renderDayList(); });
       });
-    });
-  }
-
-  function statusLabel(s) {
-    return { upcoming: "Upcoming", soldout: "Sold out", cancelled: "Cancelled", completed: "Completed" }[s] || s;
-  }
-
-  function renderDayList() {
-    selLabel.textContent = new Date(selectedDate + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-    var list = (eventsByDate[selectedDate] || []).slice().sort(function (a, b) { return a.time.localeCompare(b.time); });
-    if (!list.length) {
-      calList.innerHTML = '<div class="cal__empty">Nothing scheduled this day. Pick a highlighted date on the calendar.</div>';
-      return;
+      renderDayList();
     }
-    calList.innerHTML = list.map(function (e) {
-      var cat = catBy[e.category] || {};
-      return (
-        '<a class="ev" href="/hustlbrk/events/?slug=' + e.slug + '">' +
-        '<span class="ev__thumb" style="--cat-c:' + catColor(e.category) + '"></span>' +
-        '<span class="ev__body">' +
-        '<span class="ev__title">' + e.title + "</span>" +
-        '<span class="ev__meta">' + e.time + " &middot; " + e.venue + " &middot; " + money(e.price) + "</span>" +
-        "</span>" +
-        '<span class="ev__status ev__status--' + e.status + '">' + statusLabel(e.status) + "</span>" +
-        "</a>"
-      );
-    }).join("");
+
+    function renderDayList() {
+      var d = new Date(selectedDate + "T00:00:00");
+      calSelLabel.textContent = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+      var evs = eventsOn(selectedDate);
+      if (!evs.length) {
+        calListEl.innerHTML = '<div class="cal__empty">Nothing scheduled this day. Pick a highlighted date on the calendar.</div>';
+        return;
+      }
+      calListEl.innerHTML = evs.map(function (e) {
+        return (
+          '<a class="ev" href="/hustlbrk/events/?slug=' + e.slug + '">' +
+            '<span class="ev__body"><span class="ev__title">' + e.title + '</span><span class="ev__meta">' + e.time + " · " + catName(e.category) + " · " + money(e.price) + "</span></span>" +
+            '<span class="ev__status ev__status--' + e.status + '">' + e.status + "</span>" +
+          "</a>"
+        );
+      }).join("");
+    }
+
+    document.getElementById("cal-prev").addEventListener("click", function () { view.m--; if (view.m < 0) { view.m = 11; view.y--; } renderCalendar(); });
+    document.getElementById("cal-next").addEventListener("click", function () { view.m++; if (view.m > 11) { view.m = 0; view.y++; } renderCalendar(); });
+    renderCalendar();
   }
 
-  var prevBtn = document.getElementById("cal-prev");
-  var nextBtn = document.getElementById("cal-next");
-  if (prevBtn) prevBtn.addEventListener("click", function () {
-    viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; }
-    renderCalendar();
-  });
-  if (nextBtn) nextBtn.addEventListener("click", function () {
-    viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; }
-    renderCalendar();
-  });
-  if (monthLabel) { renderCalendar(); renderDayList(); }
-
-  // ---- Featured ----
+  /* ---------- featured experiences ---------- */
   var featGrid = document.getElementById("feat-grid");
   if (featGrid) {
     var featured = EVENTS.filter(function (e) { return e.featured; });
+    featGrid.style.gridTemplateColumns = "repeat(auto-fit,minmax(280px,1fr))";
     featGrid.innerHTML = featured.map(function (e) {
-      var cls = e.category === "barstool" ? "feat feat--barstool" : "feat feat--trifecta";
+      var tag = e.category === "barstool" ? "Annual flagship" : "Quarterly signature";
       return (
-        '<a class="' + cls + '" href="/hustlbrk/events/?slug=' + e.slug + '">' +
-        '<span class="feat__tag">' + (e.category === "barstool" ? "Annual flagship" : "Quarterly signature") + "</span>" +
-        '<h3 class="feat__t">' + e.title + "</h3>" +
-        '<p class="feat__p">' + e.description + "</p>" +
-        '<span class="pill pill--flare" style="width:max-content">See details <svg width="14" height="14"><use href="#i-arrow"/></svg></span>' +
+        '<a class="hb-feat" href="/hustlbrk/events/?slug=' + e.slug + '">' +
+          '<span class="hb-feat__tag">' + tag + "</span>" +
+          "<h3>" + e.title + "</h3>" +
+          "<p>" + e.description + "</p>" +
         "</a>"
       );
     }).join("");
   }
 
-  // ---- Gallery ----
+  /* ---------- gallery ---------- */
   var galGrid = document.getElementById("gal-grid");
-  var galShown = 4;
+  var galShown = 6;
   function renderGallery() {
-    galGrid.innerHTML = GALLERY.slice(0, galShown).map(function (a) {
+    if (!galGrid) return;
+    galGrid.innerHTML = GALLERY.slice(0, galShown).map(function (g, i) {
       return (
-        '<div class="gal-tile" data-event="' + a.event + '" style="--cat-c:var(--flare)">' +
-        "<span>" + a.title + " &middot; " + fmtDate(a.date) + "</span>" +
-        "</div>"
+        '<button class="shop-card" type="button" style="text-align:left;border:0;background:none;padding:0;font:inherit;color:inherit" data-gal="' + i + '">' +
+          '<span class="shop-card__img shop-card__img--sq"><span class="hb-cat" style="justify-content:flex-end"><span class="shop-card__meta" style="position:relative;z-index:1">' + g.title + "<br>" + g.date + "</span></span></span>" +
+        "</button>"
       );
     }).join("");
-    Array.prototype.forEach.call(galGrid.querySelectorAll(".gal-tile"), function (tile) {
-      tile.addEventListener("click", function () { openLightbox(tile.getAttribute("data-event")); });
+    Array.prototype.forEach.call(galGrid.querySelectorAll("[data-gal]"), function (btn) {
+      btn.addEventListener("click", function () { openLightbox(GALLERY[Number(btn.getAttribute("data-gal"))]); });
     });
+    var moreWrap = document.getElementById("gal-more-wrap");
+    if (moreWrap) moreWrap.hidden = galShown >= GALLERY.length;
   }
-  if (galGrid) renderGallery();
-  var galMoreBtn = document.getElementById("gal-more-btn");
-  if (galMoreBtn) galMoreBtn.addEventListener("click", function (ev) {
-    ev.preventDefault();
-    galShown += 4;
-    renderGallery();
-    if (galShown >= GALLERY.length) galMoreBtn.style.display = "none";
-  });
+  var galMoreBtn = document.getElementById("gal-more");
+  if (galMoreBtn) galMoreBtn.addEventListener("click", function () { galShown += 6; renderGallery(); });
+  renderGallery();
 
-  // ---- Lightbox ----
   var lightbox = document.getElementById("lightbox");
-  var lightboxBody = document.getElementById("lightbox-body");
-  var lightboxClose = document.getElementById("lightbox-close");
-  function openLightbox(eventSlug) {
-    var a = GALLERY.filter(function (g) { return g.event === eventSlug; })[0];
-    if (!a) return;
-    lightboxBody.innerHTML =
-      '<p class="eyebrow">' + fmtDate(a.date) + "</p>" +
-      '<h3 class="h2" style="font-size:28px">' + a.title + "</h3>" +
-      '<p class="lead">' + a.photos + " demo photo placeholder" + (a.photos === 1 ? "" : "s") + " from this event would appear here once real photographs are uploaded through the admin dashboard.</p>";
+  function openLightbox(g) {
+    if (!lightbox) return;
+    document.getElementById("lightbox-eyebrow").textContent = g.date;
+    document.getElementById("lightbox-title").textContent = g.title;
+    document.getElementById("lightbox-body").textContent = g.photos + " demo photo placeholder" + (g.photos === 1 ? "" : "s") + " from this event would appear here once real photographs are uploaded.";
     lightbox.hidden = false;
   }
-  if (lightboxClose) lightboxClose.addEventListener("click", function () { lightbox.hidden = true; });
+  var lbClose = document.getElementById("lightbox-close");
+  if (lbClose) lbClose.addEventListener("click", function () { lightbox.hidden = true; });
   if (lightbox) lightbox.addEventListener("click", function (e) { if (e.target === lightbox) lightbox.hidden = true; });
-
-  // ---- Misc ----
-  var yr = document.getElementById("yr");
-  if (yr) yr.textContent = new Date().getFullYear();
-
-  // reveal-on-scroll (mirrors the site's existing pattern)
-  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) { if (en.isIntersecting) en.target.classList.add("in"); });
-  }, { threshold: 0.15 }) : null;
-  Array.prototype.forEach.call(document.querySelectorAll(".sec"), function (s) {
-    s.classList.add("reveal");
-    if (io) io.observe(s); else s.classList.add("in");
-  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && lightbox && !lightbox.hidden) lightbox.hidden = true; });
 })();

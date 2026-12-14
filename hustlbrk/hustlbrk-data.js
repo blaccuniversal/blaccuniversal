@@ -14,8 +14,8 @@
 window.HUSTLBRK_DEMO = true;
 
 window.HUSTLBRK_CATEGORIES = [
-  { slug: "parties", name: "Parties", blurb: "Open floor, good sound, the right crowd." },
-  { slug: "barstool", name: "The Barstool Experience", blurb: "HUSTLBRK's flagship bar-hopping night, run once a year." },
+  { slug: "parties", name: "Parties", blurb: "Raves, house parties and pool parties — open floor, good sound, the right crowd." },
+  { slug: "barstool", name: "The Barstool Experience", blurb: "HUSTLBRK's flagship live-music night — candid performances from some of the best contemporary talents, run once a year." },
   { slug: "escapes", name: "Escapes", blurb: "Short trips out of the city, planned so you don't have to." },
   { slug: "adventures", name: "Adventures", blurb: "Outdoors, active, a little bit of nerve required." },
   { slug: "chill", name: "Chill", blurb: "Low-key hangouts — games, movies, good talk." },
@@ -161,8 +161,8 @@ window.HUSTLBRK_EVENTS = [
     capacity: 200,
     spotsLeft: 182,
     deadline: "2027-01-17",
-    description: "HUSTLBRK's annual flagship — a full bar-hopping route across the city's best spots, one wristband, one night. Demo event for layout purposes only.",
-    includes: ["All-venue wristband", "Shuttle between stops", "Welcome shot at every stop (placeholder)"],
+    description: "HUSTLBRK's annual flagship — candid, up-close performances from some of the best contemporary talents, one stage, one night. Demo event for layout purposes only.",
+    includes: ["Reserved seating", "Meet & greet access (selected tiers)", "Live sound and lighting production (placeholder)"],
     food: [{ id: "none", name: "Not included", price: 0 }],
     drinks: [{ id: "included", name: "Included per venue", price: 0 }],
     featured: true,

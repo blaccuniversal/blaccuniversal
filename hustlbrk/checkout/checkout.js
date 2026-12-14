@@ -1,0 +1,253 @@
+(function () {
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  var slug = params.get("slug");
+  var event = (window.HUSTLBRK_EVENTS || []).filter(function (x) { return x.slug === slug; })[0];
+  var root = document.getElementById("co-root");
+  document.getElementById("back-link").href = event ? "/hustlbrk/events/?slug=" + event.slug : "/hustlbrk/";
+
+  if (!event) {
+    root.innerHTML = '<p style="color:#a8a8a8">We couldn’t find that event. <a href="/hustlbrk/" style="color:#fff">Back to HUSTLBRK</a>.</p>';
+    return;
+  }
+
+  function money(n) { return n ? "₦" + Number(n).toLocaleString("en-NG") : "Free"; }
+
+  var step = 1;
+  var TOTAL_STEPS = 6;
+  var state = {
+    qty: 1,
+    attendees: [{ name: "", email: "", phone: "", food: event.food && event.food[0] ? event.food[0].id : null, drink: event.drinks && event.drinks[0] ? event.drinks[0].id : null }],
+  };
+
+  function syncAttendeeCount() {
+    while (state.attendees.length < state.qty) {
+      state.attendees.push({ name: "", email: "", phone: "", food: event.food && event.food[0] ? event.food[0].id : null, drink: event.drinks && event.drinks[0] ? event.drinks[0].id : null });
+    }
+    while (state.attendees.length > state.qty) state.attendees.pop();
+  }
+
+  function optionById(list, id) {
+    return (list || []).filter(function (o) { return o.id === id; })[0] || { price: 0, name: "" };
+  }
+
+  function computeTotal() {
+    var total = event.price * state.qty;
+    state.attendees.forEach(function (a) {
+      total += optionById(event.food, a.food).price || 0;
+      total += optionById(event.drinks, a.drink).price || 0;
+    });
+    return total;
+  }
+
+  function stepsHtml() {
+    var cells = "";
+    for (var i = 1; i <= TOTAL_STEPS; i++) cells += '<div class="co__step' + (i <= step ? " on" : "") + '"></div>';
+    return '<div class="co__steps">' + cells + "</div>";
+  }
+
+  function render() {
+    var html = stepsHtml();
+    if (step === 1) html += renderTickets();
+    else if (step === 2) html += renderAttendees();
+    else if (step === 3) html += renderFood();
+    else if (step === 4) html += renderDrinks();
+    else if (step === 5) html += renderSummary();
+    else if (step === 6) html += renderConfirmation();
+    root.innerHTML = html;
+    bind();
+  }
+
+  function renderTickets() {
+    return (
+      '<p class="co__eyebrow">Step 1 of ' + TOTAL_STEPS + '</p>' +
+      '<h2 class="co__h">Tickets</h2>' +
+      '<p style="color:#a8a8a8;margin-bottom:20px">' + event.title + ' &middot; ' + money(event.price) + ' per ticket &middot; ' + event.spotsLeft + ' of ' + event.capacity + ' spots left</p>' +
+      '<div class="qty">' +
+        '<button type="button" id="qty-dec">−</button>' +
+        '<span id="qty-val">' + state.qty + '</span>' +
+        '<button type="button" id="qty-inc">+</button>' +
+        '<span style="color:#a8a8a8;font-size:13px">tickets</span>' +
+      '</div>' +
+      '<div class="sum-row" style="margin-top:20px"><span>Subtotal</span><span>' + money(event.price * state.qty) + '</span></div>' +
+      '<div class="co__nav"><button type="button" class="btn" id="next-1" style="flex:1;justify-content:center">Continue</button></div>'
+    );
+  }
+
+  function renderAttendees() {
+    syncAttendeeCount();
+    var blocks = state.attendees.map(function (a, i) {
+      return (
+        '<div class="attendee-block">' +
+          '<h4>Attendee ' + (i + 1) + '</h4>' +
+          '<div class="field" style="margin-bottom:12px"><label>Full name</label><input data-a="' + i + '" data-f="name" value="' + a.name + '" placeholder="Full name"></div>' +
+          '<div class="field" style="margin-bottom:12px"><label>Email address</label><input data-a="' + i + '" data-f="email" value="' + a.email + '" placeholder="you@email.com" type="email"></div>' +
+          '<div class="field"><label>Phone number</label><input data-a="' + i + '" data-f="phone" value="' + a.phone + '" placeholder="080..." type="tel"></div>' +
+        '</div>'
+      );
+    }).join("");
+    return (
+      '<p class="co__eyebrow">Step 2 of ' + TOTAL_STEPS + '</p>' +
+      '<h2 class="co__h">Attendee information</h2>' +
+      blocks +
+      '<div class="co__nav"><button class="btn btn--ghost" id="back-2">Back</button><button type="button" class="btn" id="next-2" style="flex:1;justify-content:center">Continue</button></div>'
+    );
+  }
+
+  function renderOptionStep(title, stepNum, list, field, backId, nextId) {
+    if (!list || !list.length) {
+      return (
+        '<p class="co__eyebrow">Step ' + stepNum + ' of ' + TOTAL_STEPS + '</p>' +
+        '<h2 class="co__h">' + title + '</h2>' +
+        '<div class="notice">Nothing to choose for this event &mdash; moving on.</div>' +
+        '<div class="co__nav"><button class="btn btn--ghost" id="' + backId + '">Back</button><button type="button" class="btn" id="' + nextId + '" style="flex:1;justify-content:center">Continue</button></div>'
+      );
+    }
+    var blocks = state.attendees.map(function (a, i) {
+      var opts = list.map(function (o) {
+        var sel = a[field] === o.id;
+        return (
+          '<label class="opt' + (sel ? " sel" : "") + '">' +
+            '<span><input type="radio" name="' + field + i + '" data-a="' + i + '" data-f="' + field + '" value="' + o.id + '" ' + (sel ? "checked" : "") + '> ' + o.name + '</span>' +
+            '<span>' + money(o.price) + '</span>' +
+          '</label>'
+        );
+      }).join("");
+      return '<div class="attendee-block"><h4>' + (a.name || "Attendee " + (i + 1)) + '</h4>' + opts + '</div>';
+    }).join("");
+    return (
+      '<p class="co__eyebrow">Step ' + stepNum + ' of ' + TOTAL_STEPS + '</p>' +
+      '<h2 class="co__h">' + title + '</h2>' +
+      blocks +
+      '<div class="co__nav"><button class="btn btn--ghost" id="' + backId + '">Back</button><button type="button" class="btn" id="' + nextId + '" style="flex:1;justify-content:center">Continue</button></div>'
+    );
+  }
+
+  function renderFood() { return renderOptionStep("Food selection", 3, event.food, "food", "back-3", "next-3"); }
+  function renderDrinks() { return renderOptionStep("Drinks selection", 4, event.drinks, "drink", "back-4", "next-4"); }
+
+  function renderSummary() {
+    var rows = '<div class="sum-row"><span>' + event.title + ' &middot; ' + state.qty + ' ticket' + (state.qty > 1 ? "s" : "") + '</span><span>' + money(event.price * state.qty) + '</span></div>';
+    state.attendees.forEach(function (a, i) {
+      var f = optionById(event.food, a.food);
+      var d = optionById(event.drinks, a.drink);
+      rows += '<div class="sum-row"><span>' + (a.name || "Attendee " + (i + 1)) + ' &mdash; ' + (f.name || "no food") + ', ' + (d.name || "no drink") + '</span><span>' + money((f.price || 0) + (d.price || 0)) + '</span></div>';
+    });
+    return (
+      '<p class="co__eyebrow">Step 5 of ' + TOTAL_STEPS + '</p>' +
+      '<h2 class="co__h">Order summary</h2>' +
+      '<div style="border:1px solid #1a1a1a;border-radius:2px;padding:16px 18px">' +
+        rows +
+        '<div class="sum-total"><span>Total</span><span>' + money(computeTotal()) + '</span></div>' +
+      '</div>' +
+      '<p id="co-err" hidden style="color:#ff6a5c;font-size:13px;margin-top:14px"></p>' +
+      '<div class="co__nav"><button class="btn btn--ghost" id="back-5">Back</button><button type="button" class="btn" id="next-5" style="flex:1;justify-content:center">Submit registration</button></div>'
+    );
+  }
+
+  function renderConfirmation() {
+    return (
+      '<div class="confirm-box">' +
+        '<div class="big">Registration received</div>' +
+        '<p style="color:#a8a8a8;max-width:420px;margin:0 auto 18px">We’ve got ' + state.qty + ' spot' + (state.qty > 1 ? "s" : "") + ' held for ' + event.title + '. HUSTLBRK will reach out by email or phone shortly to confirm and arrange payment — no charge has been made yet.</p>' +
+        '<a class="btn" href="/hustlbrk/">Back to HUSTLBRK</a>' +
+      '</div>'
+    );
+  }
+
+  var W3F_KEY = "c45f617c-f3f2-4caa-93cf-5d49e2cece46";
+
+  function submitRegistration() {
+    var btn = document.getElementById("next-5");
+    var back = document.getElementById("back-5");
+    var err = document.getElementById("co-err");
+    err.hidden = true;
+
+    var missing = state.attendees.some(function (a) { return !a.name.trim() || !a.email.trim() || !a.phone.trim(); });
+    if (missing) {
+      err.textContent = "Every attendee needs a name, email and phone number — go back to step 2 to fill these in.";
+      err.hidden = false;
+      return;
+    }
+
+    btn.textContent = "Sending…";
+    btn.style.opacity = ".6";
+    back.disabled = true;
+
+    var data = {
+      access_key: W3F_KEY,
+      subject: "NEW HUSTLBRK REGISTRATION — " + event.title,
+      from_name: "HUSTLBRK — blaccuniversal.com/hustlbrk",
+      event: event.title,
+      event_date: event.date + " " + (event.time || ""),
+      venue: event.venue || "",
+      tickets: String(state.qty),
+      total: money(computeTotal()),
+      page: location.href,
+    };
+    state.attendees.forEach(function (a, i) {
+      var f = optionById(event.food, a.food);
+      var d = optionById(event.drinks, a.drink);
+      var n = i + 1;
+      data["attendee_" + n + "_name"] = a.name.trim();
+      data["attendee_" + n + "_email"] = a.email.trim();
+      data["attendee_" + n + "_phone"] = a.phone.trim();
+      if (event.food && event.food.length) data["attendee_" + n + "_food"] = f.name || "—";
+      if (event.drinks && event.drinks.length) data["attendee_" + n + "_drink"] = d.name || "—";
+    });
+
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(data),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.success) throw 0;
+        step = 6;
+        render();
+        window.scrollTo(0, 0);
+      })
+      .catch(function () {
+        btn.textContent = "Submit registration";
+        btn.style.opacity = "";
+        back.disabled = false;
+        err.textContent = "Couldn’t send your registration. Check your connection and try again — nothing you entered has been lost.";
+        err.hidden = false;
+      });
+  }
+
+  function bind() {
+    var qtyDec = document.getElementById("qty-dec");
+    var qtyInc = document.getElementById("qty-inc");
+    if (qtyDec) qtyDec.addEventListener("click", function () { if (state.qty > 1) { state.qty--; render(); } });
+    if (qtyInc) qtyInc.addEventListener("click", function () { if (state.qty < event.spotsLeft) { state.qty++; render(); } });
+
+    Array.prototype.forEach.call(root.querySelectorAll("input[data-a]"), function (inp) {
+      inp.addEventListener("input", function () {
+        var i = Number(inp.getAttribute("data-a"));
+        var f = inp.getAttribute("data-f");
+        state.attendees[i][f] = inp.value;
+      });
+      inp.addEventListener("change", function () {
+        if (inp.type === "radio") {
+          var i = Number(inp.getAttribute("data-a"));
+          var f = inp.getAttribute("data-f");
+          state.attendees[i][f] = inp.value;
+          render();
+        }
+      });
+    });
+
+    var map = { "next-1": 2, "back-2": 1, "next-2": 3, "back-3": 2, "next-3": 4, "back-4": 3, "next-4": 5, "back-5": 4 };
+    Object.keys(map).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener("click", function () { step = map[id]; render(); window.scrollTo(0, 0); });
+    });
+
+    var next5 = document.getElementById("next-5");
+    if (next5) next5.addEventListener("click", submitRegistration);
+  }
+
+  render();
+})();
