@@ -14,10 +14,8 @@
 .hb-section__head{max-width:620px;margin-bottom:clamp(24px,3vw,40px)}
 .hb-section__head p{margin:10px 0 0;font-size:15px;line-height:1.65;color:#a8a8a8}
 
-/* hero: type-only background (no stock photography), like market's no-photo artists */
-.hb-hero{position:relative;overflow:hidden;min-height:clamp(440px,70svh,680px);display:flex;align-items:flex-end;padding-top:120px;padding-bottom:clamp(30px,5vw,56px)}
-.hb-hero__bg{position:absolute;inset:0;z-index:-1;display:flex;align-items:center;justify-content:flex-end;background:radial-gradient(80% 90% at 75% 20%,#161616,#000 70%)}
-.hb-hero__bg span{margin-right:-2vw;font-size:clamp(90px,20vw,320px);font-weight:200;letter-spacing:-.05em;line-height:.8;color:rgba(255,255,255,.06);white-space:nowrap}
+/* home hero: a real photo, using market's own hero device (img + fade) */
+.hb-hero .mk-hero__bg::after{background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.15) 30%,rgba(0,0,0,.6) 70%,#000 100%)}
 .hb-hero__name{margin:10px 0 0;font-size:clamp(42px,8vw,108px);font-weight:300;letter-spacing:-.03em;line-height:.98}
 .hb-hero__tag{margin:18px 0 0;max-width:36em;font-size:clamp(15px,1.4vw,18px);line-height:1.65;color:#cfcfcf}
 .hb-hero__row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:26px}
