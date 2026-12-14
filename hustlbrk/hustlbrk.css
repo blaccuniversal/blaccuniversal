@@ -105,6 +105,7 @@
 .inv-gate h1{font-size:clamp(26px,3vw,34px);font-weight:300;letter-spacing:-.02em;margin:14px 0 10px}
 .inv-gate p{color:#a8a8a8;font-size:14.5px;line-height:1.65;margin:0 0 28px}
 .inv-gate form{display:flex;flex-direction:column;gap:14px;text-align:left}
+#inv-interest-form{display:flex;flex-direction:column;gap:16px;margin-top:22px}
 .inv-gate .btn{justify-content:center;width:100%}
 .inv-err{color:#ff6a5c;font-size:13px;margin-top:12px}
 .inv-doc{max-width:720px}
