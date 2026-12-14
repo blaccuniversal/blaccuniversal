@@ -137,7 +137,7 @@
 
 /* The middot glyph sits close to the baseline in this font, so it reads as
    sunk toward the underline rather than centered between the two links. */
-.footer__dot{display:inline-block;margin:0 10px;color:#a8a8a8;position:relative;top:-0.15em}
+.footer__dot{display:inline-block;margin:0 10px;color:#a8a8a8;position:relative;top:-0.05em}
 
 /* Tapping an event opens this popup (reusing the .mk-rel modal shell) instead
    of navigating to a new page. */
