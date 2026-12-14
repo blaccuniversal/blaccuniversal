@@ -70,10 +70,12 @@
       '<p class="co__eyebrow">Step 1 of ' + TOTAL_STEPS + '</p>' +
       '<h2 class="co__h">Tickets</h2>' +
       '<p style="color:#a8a8a8;margin-bottom:20px">' + event.title + ' &middot; ' + money(event.price) + ' per ticket &middot; ' + (event.capacity ? event.spotsLeft + ' of ' + event.capacity + ' spots left' : 'limited spots') + '</p>' +
-      '<div class="qty">' +
-        '<button type="button" id="qty-dec">−</button>' +
-        '<span id="qty-val">' + state.qty + '</span>' +
-        '<button type="button" id="qty-inc">+</button>' +
+      '<div style="display:flex;align-items:center;gap:14px">' +
+        '<div class="qty">' +
+          '<button type="button" id="qty-dec">−</button>' +
+          '<span id="qty-val">' + state.qty + '</span>' +
+          '<button type="button" id="qty-inc">+</button>' +
+        '</div>' +
         '<span style="color:#a8a8a8;font-size:13px">tickets</span>' +
       '</div>' +
       '<div class="sum-row" style="margin-top:20px"><span>Subtotal</span><span>' + money(qtyPrice(event.price)) + '</span></div>' +

@@ -157,8 +157,17 @@
     var initial = selectedDate ? new Date(selectedDate + "T00:00:00") : today;
     var view = { y: initial.getFullYear(), m: initial.getMonth() };
 
+    /* The calendar has nothing before December 2026, so browsing earlier
+       months is pointless — floor navigation there. */
+    var MIN_Y = 2026, MIN_M = 11;
+    if (view.y < MIN_Y || (view.y === MIN_Y && view.m < MIN_M)) { view.y = MIN_Y; view.m = MIN_M; }
+    var calPrevBtn = document.getElementById("cal-prev");
+
     function renderCalendar() {
       calMonthEl.textContent = MONTHS[view.m] + " " + view.y;
+      var atMin = view.y === MIN_Y && view.m === MIN_M;
+      calPrevBtn.disabled = atMin;
+      calPrevBtn.classList.toggle("cal__navbtn--off", atMin);
       var first = new Date(view.y, view.m, 1);
       var startDow = first.getDay();
       var daysInMonth = new Date(view.y, view.m + 1, 0).getDate();
@@ -192,7 +201,7 @@
       }
       calListEl.innerHTML = evs.map(function (e) {
         return (
-          '<a class="ev" href="/hustlbrk/events/?slug=' + e.slug + '" data-ev-slug="' + e.slug + '">' +
+          '<a class="ev" href="#" data-ev-slug="' + e.slug + '">' +
             '<span class="ev__body"><span class="ev__title">' + e.title + '</span><span class="ev__meta">' + e.time + " · " + catName(e.category) + " · " + money(e.price) + "</span></span>" +
             '<span class="ev__status ev__status--' + e.status + '">' + e.status + "</span>" +
           "</a>"
@@ -203,7 +212,11 @@
       });
     }
 
-    document.getElementById("cal-prev").addEventListener("click", function () { view.m--; if (view.m < 0) { view.m = 11; view.y--; } renderCalendar(); });
+    calPrevBtn.addEventListener("click", function () {
+      if (view.y === MIN_Y && view.m === MIN_M) return;
+      view.m--; if (view.m < 0) { view.m = 11; view.y--; }
+      renderCalendar();
+    });
     document.getElementById("cal-next").addEventListener("click", function () { view.m++; if (view.m > 11) { view.m = 0; view.y++; } renderCalendar(); });
     renderCalendar();
   }
@@ -218,7 +231,7 @@
     featGrid.innerHTML = featured.map(function (e) {
       var tag = e.category === "barstool" ? "Annual flagship" : "Quarterly signature";
       return (
-        '<a class="hb-feat" href="/hustlbrk/events/?slug=' + e.slug + '" data-ev-slug="' + e.slug + '">' +
+        '<a class="hb-feat" href="#" data-ev-slug="' + e.slug + '">' +
           '<span class="hb-feat__tag">' + tag + "</span>" +
           "<h3>" + e.title + "</h3>" +
           "<p>" + e.description + "</p>" +

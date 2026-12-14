@@ -47,6 +47,8 @@
 .cal__nav{display:flex;gap:4px}
 .cal__navbtn{width:36px;height:36px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:#9a9a9a;cursor:pointer;transition:color .2s}
 .cal__navbtn:hover{color:#fff}
+.cal__navbtn--off{opacity:.3;cursor:not-allowed}
+.cal__navbtn--off:hover{color:#9a9a9a}
 .cal__dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#6f6f6f;text-align:center}
 .cal__grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal__day{position:relative;aspect-ratio:1;border:1px solid #1a1a1a;border-radius:2px;display:flex;align-items:flex-start;justify-content:flex-end;padding:6px;font-size:13px;color:#8a8a8a;background:transparent}
