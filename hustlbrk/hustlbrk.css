@@ -85,10 +85,13 @@
 .co__step.on{background:#fff}
 .co__eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7a7a7a;margin:0 0 10px}
 .co__h{font-size:clamp(24px,3vw,34px);font-weight:300;letter-spacing:-.02em;margin:0 0 20px}
-.qty{display:flex;align-items:center;gap:16px}
-.qty button{width:40px;height:40px;border:1px solid #2a2a2a;border-radius:2px;font-size:18px;color:#fff}
-.qty button:hover{border-color:#fff}
-.qty span{font-size:20px;min-width:30px;text-align:center}
+.qty{display:inline-flex;align-items:stretch;height:40px;border:1px solid #2a2a2a;border-radius:4px;overflow:hidden}
+.qty button{width:40px;border:0;background:none;border-radius:0;font-size:18px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background-color .15s}
+.qty button:hover{background-color:rgba(255,255,255,.06)}
+.qty span{font-size:18px;width:44px;display:flex;align-items:center;justify-content:center;position:relative}
+.qty span::before,.qty span::after{content:"";position:absolute;top:9px;bottom:9px;width:1px;background:#2a2a2a}
+.qty span::before{left:0}
+.qty span::after{right:0}
 .opt{display:flex;align-items:center;justify-content:space-between;border:1px solid #1a1a1a;border-radius:2px;padding:10px 14px;margin-bottom:8px;cursor:pointer}
 .opt.sel{border-color:#fff}
 .opt input{accent-color:#fff}
