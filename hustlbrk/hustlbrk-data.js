@@ -53,13 +53,11 @@ var HUSTLBRK_DRINKS = [
 ];
 
 // ts = ISO date (YYYY-MM-DD), status: upcoming | soldout | cancelled | completed
-// capacity/deadline: null means "to be announced" — rendered honestly as
-// such rather than as a made-up number. spotsLeft is set to 50 (not shown
-// anywhere since capacity is null) purely as the checkout's per-order
-// ticket-quantity ceiling while real capacity is still being decided —
-// keep it comfortably above any realistic single-order ticket count.
-// Ticket prices are real; time and venue are plain "To be announced"
-// strings until confirmed.
+// Capacity is real (12 per event). spotsLeft tracks how many are left —
+// update it by hand as registrations come in until there's a backend to
+// do that automatically. deadline: null means "to be announced" — rendered
+// honestly as such rather than as a made-up number. Ticket prices are
+// real; time and venue are plain "To be announced" strings until confirmed.
 window.HUSTLBRK_EVENTS = [
   {
     slug: "christmas-eve-games-night",
@@ -70,8 +68,8 @@ window.HUSTLBRK_EVENTS = [
     time: "To be announced",
     venue: "To be announced",
     price: 10000,
-    capacity: null,
-    spotsLeft: 50,
+    capacity: 12,
+    spotsLeft: 12,
     deadline: null,
     description: "A relaxed games night to kick off Christmas Eve — good company, good games, before the holiday proper gets going.",
     includes: [],
@@ -87,8 +85,8 @@ window.HUSTLBRK_EVENTS = [
     time: "To be announced",
     venue: "To be announced",
     price: 10000,
-    capacity: null,
-    spotsLeft: 50,
+    capacity: 12,
+    spotsLeft: 12,
     deadline: null,
     description: "See the year out with a games night — low-key, social, a good way to ease into midnight.",
     includes: [],
@@ -104,8 +102,8 @@ window.HUSTLBRK_EVENTS = [
     time: "To be announced",
     venue: "To be announced",
     price: 10000,
-    capacity: null,
-    spotsLeft: 50,
+    capacity: 12,
+    spotsLeft: 12,
     deadline: null,
     description: "HUSTLBRK's regular games night — teams, rounds, good company.",
     includes: [],
@@ -121,8 +119,8 @@ window.HUSTLBRK_EVENTS = [
     time: "To be announced",
     venue: "To be announced",
     price: 7000,
-    capacity: null,
-    spotsLeft: 50,
+    capacity: 12,
+    spotsLeft: 12,
     deadline: null,
     description: "Big screen, big sound, for a big Champions League fixture — Manchester United host Bayern Munich.",
     includes: [],
@@ -138,8 +136,8 @@ window.HUSTLBRK_EVENTS = [
     time: "To be announced",
     venue: "To be announced",
     price: 10000,
-    capacity: null,
-    spotsLeft: 50,
+    capacity: 12,
+    spotsLeft: 12,
     deadline: null,
     description: "HUSTLBRK's debate night — structured, friendly arguments over interesting and unconventional subjects.",
     includes: [],
@@ -155,8 +153,8 @@ window.HUSTLBRK_EVENTS = [
     time: "To be announced",
     venue: "To be announced",
     price: 10000,
-    capacity: null,
-    spotsLeft: 50,
+    capacity: 12,
+    spotsLeft: 12,
     deadline: null,
     description: "Five minutes, one deck, zero shame — bring a PowerPoint arguing something ridiculous.",
     includes: [],
@@ -172,8 +170,8 @@ window.HUSTLBRK_EVENTS = [
     time: "To be announced",
     venue: "To be announced",
     price: 10000,
-    capacity: null,
-    spotsLeft: 50,
+    capacity: 12,
+    spotsLeft: 12,
     deadline: null,
     description: "HUSTLBRK's regular games night — teams, rounds, good company.",
     includes: [],
@@ -189,8 +187,8 @@ window.HUSTLBRK_EVENTS = [
     time: "To be announced",
     venue: "To be announced",
     price: 15000,
-    capacity: null,
-    spotsLeft: 50,
+    capacity: 12,
+    spotsLeft: 12,
     deadline: null,
     description: "A FIFA competition — bring your best XI and your best excuses.",
     includes: [],
@@ -206,8 +204,8 @@ window.HUSTLBRK_EVENTS = [
     time: "To be announced",
     venue: "To be announced",
     price: 10000,
-    capacity: null,
-    spotsLeft: 50,
+    capacity: 12,
+    spotsLeft: 12,
     deadline: null,
     description: "A relaxed movie night — one film, good snacks, good company.",
     includes: [],

@@ -87,12 +87,13 @@
 .qty button{width:40px;height:40px;border:1px solid #2a2a2a;border-radius:2px;font-size:18px;color:#fff}
 .qty button:hover{border-color:#fff}
 .qty span{font-size:20px;min-width:30px;text-align:center}
-.opt{display:flex;align-items:center;justify-content:space-between;border:1px solid #1a1a1a;border-radius:2px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.opt{display:flex;align-items:center;justify-content:space-between;border:1px solid #1a1a1a;border-radius:2px;padding:10px 14px;margin-bottom:8px;cursor:pointer}
 .opt.sel{border-color:#fff}
 .opt input{accent-color:#fff}
-.opt__l{display:flex;align-items:center;gap:12px}
-.opt__img{width:36px;height:36px;border-radius:2px;object-fit:cover;background:#fff;flex:none}
+.opt__l{display:flex;align-items:center;gap:16px}
+.opt__img{width:64px;height:64px;border-radius:3px;object-fit:cover;background:#fff;flex:none}
 .opt--disabled{opacity:.35;cursor:not-allowed}
+@media (max-width:480px){.opt__img{width:52px;height:52px}}
 .attendee-block{border:1px solid #1a1a1a;border-radius:2px;padding:16px;margin-bottom:14px}
 .attendee-block h4{font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a8a8a8;margin:0 0 12px}
 .sum-row{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #1a1a1a;font-size:14px}
