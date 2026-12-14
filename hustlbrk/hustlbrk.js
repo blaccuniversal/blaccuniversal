@@ -56,6 +56,34 @@
   if (evModal) evModal.addEventListener("click", function (e) { if (e.target === evModal) evModal.hidden = true; });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && evModal && !evModal.hidden) evModal.hidden = true; });
 
+  /* ---------- category popup (tapping a category shows what it's about and,
+     if any, the dates fixed for it) ---------- */
+  var catModal = document.getElementById("cat-modal");
+  function openCatModal(slug) {
+    var c = CATS.filter(function (x) { return x.slug === slug; })[0];
+    if (!c || !catModal) return;
+    document.getElementById("catm-title").textContent = c.name;
+    var upcoming = EVENTS.filter(function (e) { return e.category === slug; }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+    var datesHtml = upcoming.length
+      ? '<p class="mk-act__k" style="margin-top:0">Dates fixed so far</p><ul style="margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px">' +
+        upcoming.map(function (e) {
+          return '<li><a href="#" data-ev-slug="' + e.slug + '" style="display:block;color:#fff;text-decoration:none"><b style="font-weight:500">' + e.title + '</b><br><span style="color:#9a9a9a;font-size:13.5px">' + fmtDate(e.date) + '</span></a></li>';
+        }).join("") +
+        '</ul>'
+      : '<p class="mk-act__k" style="margin-top:0">Dates</p><p style="margin:0;color:#8a8a8a">Nothing fixed for this one yet — check back, or see the full calendar below.</p>';
+    document.getElementById("catm-body").innerHTML =
+      '<p style="margin:0 0 20px;font-size:15px;line-height:1.7;color:#c9c9c9">' + c.blurb + '</p>' +
+      datesHtml;
+    catModal.hidden = false;
+    Array.prototype.forEach.call(document.getElementById("catm-body").querySelectorAll("[data-ev-slug]"), function (a) {
+      a.addEventListener("click", function (ev) { ev.preventDefault(); catModal.hidden = true; openEventModal(a.getAttribute("data-ev-slug")); });
+    });
+  }
+  var catmClose = document.getElementById("catm-close");
+  if (catmClose) catmClose.addEventListener("click", function () { catModal.hidden = true; });
+  if (catModal) catModal.addEventListener("click", function (e) { if (e.target === catModal) catModal.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && catModal && !catModal.hidden) catModal.hidden = true; });
+
   /* ---------- categories ---------- */
   var catGrid = document.getElementById("cat-grid");
   if (catGrid) {
@@ -65,12 +93,39 @@
           '<span class="hb-cat hb-cat--ph"><span class="hb-cat__icon">' + icon(c.slug) + '</span><span class="hb-cat__name">' + c.name + "</span></span>"
         : '<span class="hb-cat"><span class="hb-cat__icon">' + icon(c.slug) + '</span><span class="hb-cat__name">' + c.name + "</span></span>";
       return (
-        '<a class="shop-card" href="#events">' +
+        '<a class="shop-card" href="#" data-cat-slug="' + c.slug + '">' +
           '<span class="shop-card__img shop-card__img--sq">' + media + "</span>" +
           '<span class="shop-card__meta">' + c.blurb + "</span>" +
         "</a>"
       );
     }).join("");
+    Array.prototype.forEach.call(catGrid.querySelectorAll("[data-cat-slug]"), function (a) {
+      a.addEventListener("click", function (ev) { ev.preventDefault(); openCatModal(a.getAttribute("data-cat-slug")); });
+    });
+
+    /* Auto-advance the category row every 5s, looping back to the start.
+       Paused while the person is actively scrolling/touching it, and
+       resumed a couple of seconds after they stop. */
+    var catAuto = null;
+    function catStep() {
+      var card = catGrid.querySelector(".shop-card");
+      if (!card) return;
+      var step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(catGrid).gap || 14);
+      var atEnd = catGrid.scrollLeft + catGrid.clientWidth >= catGrid.scrollWidth - 2;
+      catGrid.scrollTo({ left: atEnd ? 0 : catGrid.scrollLeft + step, behavior: "smooth" });
+    }
+    function catAutoStart() { catAuto = setInterval(catStep, 5000); }
+    function catAutoStop() { clearInterval(catAuto); catAuto = null; }
+    var catResumeTimer;
+    function catPauseThenResume() {
+      catAutoStop();
+      clearTimeout(catResumeTimer);
+      catResumeTimer = setTimeout(catAutoStart, 4000);
+    }
+    catGrid.addEventListener("pointerdown", catPauseThenResume);
+    catGrid.addEventListener("touchstart", catPauseThenResume, { passive: true });
+    catGrid.addEventListener("wheel", catPauseThenResume, { passive: true });
+    catAutoStart();
   }
 
   /* ---------- calendar ---------- */
