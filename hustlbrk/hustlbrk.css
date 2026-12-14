@@ -44,9 +44,9 @@
 @media (max-width:900px){.cal{grid-template-columns:1fr}}
 .cal__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .cal__month{font-size:18px;font-weight:400}
-.cal__nav{display:flex;gap:8px}
-.cal__navbtn{width:36px;height:36px;border:1px solid #2a2a2a;border-radius:2px;display:flex;align-items:center;justify-content:center;color:#fff}
-.cal__navbtn:hover{border-color:#fff}
+.cal__nav{display:flex;gap:4px}
+.cal__navbtn{width:36px;height:36px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:#9a9a9a;cursor:pointer;transition:color .2s}
+.cal__navbtn:hover{color:#fff}
 .cal__dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#6f6f6f;text-align:center}
 .cal__grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal__day{position:relative;aspect-ratio:1;border:1px solid #1a1a1a;border-radius:2px;display:flex;align-items:flex-start;justify-content:flex-end;padding:6px;font-size:13px;color:#8a8a8a;background:transparent}

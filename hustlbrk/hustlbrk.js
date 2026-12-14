@@ -103,6 +103,8 @@
   var featGrid = document.getElementById("feat-grid");
   if (featGrid) {
     var featured = EVENTS.filter(function (e) { return e.featured; });
+    var featSection = document.getElementById("featured");
+    if (!featured.length) { if (featSection) featSection.hidden = true; }
     featGrid.style.gridTemplateColumns = "repeat(auto-fit,minmax(280px,1fr))";
     featGrid.innerHTML = featured.map(function (e) {
       var tag = e.category === "barstool" ? "Annual flagship" : "Quarterly signature";
