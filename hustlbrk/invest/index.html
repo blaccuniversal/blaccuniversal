@@ -179,11 +179,11 @@
           <form id="inv-interest-form" novalidate>
             <div class="field"><label for="ii-name">Name</label><input id="ii-name" name="name" type="text" required></div>
             <div class="field"><label for="ii-email">Email</label><input id="ii-email" name="email" type="email" required></div>
-            <div class="field"><label for="ii-phone">Phone / WhatsApp</label><input id="ii-phone" name="phone" type="tel" placeholder="+234…"></div>
+            <div class="field"><label for="ii-phone">Phone / WhatsApp</label><input id="ii-phone" name="phone" type="tel" placeholder="+234…" required></div>
             <div class="field"><label for="ii-amount">Amount you’re considering</label><input id="ii-amount" name="amount" type="text" placeholder="e.g. ₦500,000" required></div>
             <div class="field"><label for="ii-message">Anything you’d like to ask or add <span class="inv-hint">(optional)</span></label><textarea id="ii-message" name="message" rows="4"></textarea></div>
             <button class="btn" type="submit">Send</button>
-            <p class="inv-err" id="ii-err" hidden>Please fill in your name, a valid email and the amount you’re considering.</p>
+            <p class="inv-err" id="ii-err" hidden>Please fill in your name, a valid email, your phone number and the amount you’re considering.</p>
           </form>
           <div id="inv-interest-done" hidden style="text-align:center;padding:30px 0">
             <p style="font-size:20px;font-weight:300;margin:0 0 8px">Thanks, <span id="inv-interest-name-out">friend</span>.</p>
@@ -204,6 +204,6 @@
   </footer>
 </div>
 
-<script src="/hustlbrk/invest/invest.js?v=1"></script>
+<script src="/hustlbrk/invest/invest.js?v=2"></script>
 </body>
 </html>

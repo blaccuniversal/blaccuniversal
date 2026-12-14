@@ -6,7 +6,7 @@
   var cats = window.HUSTLBRK_CATEGORIES || [];
   var root = document.getElementById("ev-root");
 
-  function money(n) { return n ? "₦" + Number(n).toLocaleString("en-NG") : "Free"; }
+  function money(n) { return n === null ? "To be announced" : (n ? "₦" + Number(n).toLocaleString("en-NG") : "Free"); }
   function statusLabel(s) { return { upcoming: "Open for registration", soldout: "Sold out", cancelled: "Cancelled", completed: "Completed" }[s] || s; }
   function fmtDate(iso) { return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
   function catName(slug) { var c = cats.filter(function (x) { return x.slug === slug; })[0]; return c ? c.name : slug; }

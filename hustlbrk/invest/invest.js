@@ -65,10 +65,11 @@
       var ierr = document.getElementById('ii-err');
       var name = document.getElementById('ii-name').value.trim();
       var email = document.getElementById('ii-email').value.trim();
+      var phone = document.getElementById('ii-phone').value.trim();
       var amount = document.getElementById('ii-amount').value.trim();
       ierr.hidden = true;
-      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !amount) {
-        ierr.textContent = 'Please fill in your name, a valid email and the amount you’re considering.';
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone || !amount) {
+        ierr.textContent = 'Please fill in your name, a valid email, your phone number and the amount you’re considering.';
         ierr.hidden = false;
         return;
       }

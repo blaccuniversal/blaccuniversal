@@ -123,6 +123,8 @@
   var galShown = 6;
   function renderGallery() {
     if (!galGrid) return;
+    var gallerySection = document.getElementById("gallery");
+    if (!GALLERY.length) { if (gallerySection) gallerySection.hidden = true; return; }
     galGrid.innerHTML = GALLERY.slice(0, galShown).map(function (g, i) {
       return (
         '<button class="shop-card" type="button" style="text-align:left;border:0;background:none;padding:0;font:inherit;color:inherit" data-gal="' + i + '">' +

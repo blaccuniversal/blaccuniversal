@@ -11,7 +11,8 @@
     return;
   }
 
-  function money(n) { return n ? "₦" + Number(n).toLocaleString("en-NG") : "Free"; }
+  function money(n) { return n === null ? "To be announced" : (n ? "₦" + Number(n).toLocaleString("en-NG") : "Free"); }
+  function qtyPrice(n) { return n === null ? null : n * state.qty; }
 
   var step = 1;
   var TOTAL_STEPS = 6;
@@ -32,6 +33,7 @@
   }
 
   function computeTotal() {
+    if (event.price === null) return null;
     var total = event.price * state.qty;
     state.attendees.forEach(function (a) {
       total += optionById(event.food, a.food).price || 0;
@@ -62,14 +64,14 @@
     return (
       '<p class="co__eyebrow">Step 1 of ' + TOTAL_STEPS + '</p>' +
       '<h2 class="co__h">Tickets</h2>' +
-      '<p style="color:#a8a8a8;margin-bottom:20px">' + event.title + ' &middot; ' + money(event.price) + ' per ticket &middot; ' + event.spotsLeft + ' of ' + event.capacity + ' spots left</p>' +
+      '<p style="color:#a8a8a8;margin-bottom:20px">' + event.title + ' &middot; ' + money(event.price) + ' per ticket &middot; ' + (event.capacity ? event.spotsLeft + ' of ' + event.capacity + ' spots left' : 'limited spots') + '</p>' +
       '<div class="qty">' +
         '<button type="button" id="qty-dec">−</button>' +
         '<span id="qty-val">' + state.qty + '</span>' +
         '<button type="button" id="qty-inc">+</button>' +
         '<span style="color:#a8a8a8;font-size:13px">tickets</span>' +
       '</div>' +
-      '<div class="sum-row" style="margin-top:20px"><span>Subtotal</span><span>' + money(event.price * state.qty) + '</span></div>' +
+      '<div class="sum-row" style="margin-top:20px"><span>Subtotal</span><span>' + money(qtyPrice(event.price)) + '</span></div>' +
       '<div class="co__nav"><button type="button" class="btn" id="next-1" style="flex:1;justify-content:center">Continue</button></div>'
     );
   }
@@ -127,7 +129,7 @@
   function renderDrinks() { return renderOptionStep("Drinks selection", 4, event.drinks, "drink", "back-4", "next-4"); }
 
   function renderSummary() {
-    var rows = '<div class="sum-row"><span>' + event.title + ' &middot; ' + state.qty + ' ticket' + (state.qty > 1 ? "s" : "") + '</span><span>' + money(event.price * state.qty) + '</span></div>';
+    var rows = '<div class="sum-row"><span>' + event.title + ' &middot; ' + state.qty + ' ticket' + (state.qty > 1 ? "s" : "") + '</span><span>' + money(qtyPrice(event.price)) + '</span></div>';
     state.attendees.forEach(function (a, i) {
       var f = optionById(event.food, a.food);
       var d = optionById(event.drinks, a.drink);
