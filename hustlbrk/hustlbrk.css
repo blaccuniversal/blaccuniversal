@@ -148,3 +148,12 @@
 .mk-rel__c--event{max-width:560px;text-align:left}
 .mk-rel__c--event h3{font-size:26px;margin-top:2px}
 .mk-rel__c--event .mk-act{margin-top:6px}
+
+/* On narrow screens the 6 experience categories become a horizontal,
+   swipeable row (scroll-snap, swipe either direction) instead of a long
+   vertical stack — saves scrolling to see them all. */
+@media (max-width:680px){
+  #cat-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  #cat-grid::-webkit-scrollbar{display:none}
+  #cat-grid .shop-card{flex:0 0 72vw;scroll-snap-align:start}
+}
