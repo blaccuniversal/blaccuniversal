@@ -4,7 +4,7 @@
   var slug = params.get("slug");
   var event = (window.HUSTLBRK_EVENTS || []).filter(function (x) { return x.slug === slug; })[0];
   var root = document.getElementById("co-root");
-  document.getElementById("back-link").href = event ? "/hustlbrk/events/?slug=" + event.slug : "/hustlbrk/";
+  document.getElementById("back-link").href = "/hustlbrk/";
 
   if (!event) {
     root.innerHTML = '<p style="color:#a8a8a8">We couldn’t find that event. <a href="/hustlbrk/" style="color:#fff">Back to HUSTLBRK</a>.</p>';
@@ -69,7 +69,7 @@
     return (
       '<p class="co__eyebrow">Step 1 of ' + TOTAL_STEPS + '</p>' +
       '<h2 class="co__h">Tickets</h2>' +
-      '<p style="color:#a8a8a8;margin-bottom:20px">' + event.title + ' &middot; ' + money(event.price) + ' per ticket &middot; ' + (event.capacity ? event.spotsLeft + ' of ' + event.capacity + ' spots left' : 'limited spots') + '</p>' +
+      '<p style="color:#a8a8a8;margin-bottom:20px">' + event.title + ' &middot; ' + money(event.price) + ' per ticket &middot; ' + (event.capacity ? event.spotsLeft + ' spots left' : 'limited spots') + '</p>' +
       '<div style="display:flex;align-items:center;gap:14px">' +
         '<div class="qty">' +
           '<button type="button" id="qty-dec">−</button>' +
