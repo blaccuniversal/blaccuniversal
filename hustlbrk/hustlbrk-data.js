@@ -18,7 +18,7 @@ window.HUSTLBRK_CATEGORIES = [
   { slug: "barstool", name: "The Barstool Experience", blurb: "HUSTLBRK's flagship live-music night — candid performances from some of the best contemporary talents, run once a year.", img: "/assets/img/hustlbrk/categories/barstool.webp" },
   { slug: "escapes", name: "Escapes", blurb: "Short trips out of the city, planned so you don't have to.", img: "/assets/img/hustlbrk/categories/escapes.webp" },
   { slug: "adventures", name: "Adventures", blurb: "Outdoors, active, a little bit of nerve required.", img: "/assets/img/hustlbrk/categories/adventures.webp" },
-  { slug: "chill", name: "Chill", blurb: "Low-key hangouts — games, movies, good talk." },
+  { slug: "chill", name: "Chill", blurb: "Low-key hangouts — games, movies, good talk.", img: "/assets/img/hustlbrk/categories/chill.webp" },
   { slug: "trifecta", name: "Trifecta", blurb: "A signature three-part experience, four times a year." },
 ];
 
