@@ -1,10 +1,10 @@
 /*
   HUSTLBRK event data
   -------------------
-  Categories and event titles/dates below are real. Pricing, venue,
-  capacity and deadlines are not yet set by the business, so they're
-  left as honest "to be announced" placeholders (price/capacity/
-  deadline: null) rather than invented numbers — see
+  Categories, event titles/dates and ticket prices below are real.
+  Time and venue aren't set yet, so those are left as honest "to be
+  announced" placeholders (time/venue: "To be announced", capacity/
+  deadline: null) rather than invented specifics — see
   claude/how-the-site-works.md working method note. Fill these in
   (or, once a backend exists, fetch them from the real database) as
   the logistics for each event are confirmed.
@@ -25,10 +25,13 @@ window.HUSTLBRK_CATEGORIES = [
 ];
 
 // ts = ISO date (YYYY-MM-DD), status: upcoming | soldout | cancelled | completed
-// price/capacity/spotsLeft/deadline: null means "to be announced" — rendered
-// honestly as such rather than as a made-up number. spotsLeft is set to 1
-// (not shown anywhere since capacity is null) purely so registration stays
-// open while capacity is still being decided.
+// capacity/deadline: null means "to be announced" — rendered honestly as
+// such rather than as a made-up number. spotsLeft is set to 50 (not shown
+// anywhere since capacity is null) purely as the checkout's per-order
+// ticket-quantity ceiling while real capacity is still being decided —
+// keep it comfortably above any realistic single-order ticket count.
+// Ticket prices are real; time and venue are plain "To be announced"
+// strings until confirmed.
 window.HUSTLBRK_EVENTS = [
   {
     slug: "christmas-eve-games-night",
@@ -38,9 +41,9 @@ window.HUSTLBRK_EVENTS = [
     date: "2026-12-24",
     time: "To be announced",
     venue: "To be announced",
-    price: null,
+    price: 10000,
     capacity: null,
-    spotsLeft: 1,
+    spotsLeft: 50,
     deadline: null,
     description: "A relaxed games night to kick off Christmas Eve — good company, good games, before the holiday proper gets going.",
     includes: [],
@@ -55,9 +58,9 @@ window.HUSTLBRK_EVENTS = [
     date: "2026-12-31",
     time: "To be announced",
     venue: "To be announced",
-    price: null,
+    price: 10000,
     capacity: null,
-    spotsLeft: 1,
+    spotsLeft: 50,
     deadline: null,
     description: "See the year out with a games night — low-key, social, a good way to ease into midnight.",
     includes: [],
@@ -72,9 +75,9 @@ window.HUSTLBRK_EVENTS = [
     date: "2027-01-08",
     time: "To be announced",
     venue: "To be announced",
-    price: null,
+    price: 10000,
     capacity: null,
-    spotsLeft: 1,
+    spotsLeft: 50,
     deadline: null,
     description: "HUSTLBRK's regular games night — teams, rounds, good company.",
     includes: [],
@@ -89,9 +92,9 @@ window.HUSTLBRK_EVENTS = [
     date: "2027-01-20",
     time: "To be announced",
     venue: "To be announced",
-    price: null,
+    price: 7000,
     capacity: null,
-    spotsLeft: 1,
+    spotsLeft: 50,
     deadline: null,
     description: "Big screen, big sound, for a big Champions League fixture — Manchester United host Bayern Munich.",
     includes: [],
@@ -106,9 +109,9 @@ window.HUSTLBRK_EVENTS = [
     date: "2027-01-29",
     time: "To be announced",
     venue: "To be announced",
-    price: null,
+    price: 10000,
     capacity: null,
-    spotsLeft: 1,
+    spotsLeft: 50,
     deadline: null,
     description: "HUSTLBRK's debate night — structured, friendly arguments over interesting and unconventional subjects.",
     includes: [],
@@ -123,9 +126,9 @@ window.HUSTLBRK_EVENTS = [
     date: "2027-02-05",
     time: "To be announced",
     venue: "To be announced",
-    price: null,
+    price: 10000,
     capacity: null,
-    spotsLeft: 1,
+    spotsLeft: 50,
     deadline: null,
     description: "Five minutes, one deck, zero shame — bring a PowerPoint arguing something ridiculous.",
     includes: [],
@@ -140,9 +143,9 @@ window.HUSTLBRK_EVENTS = [
     date: "2027-02-12",
     time: "To be announced",
     venue: "To be announced",
-    price: null,
+    price: 10000,
     capacity: null,
-    spotsLeft: 1,
+    spotsLeft: 50,
     deadline: null,
     description: "HUSTLBRK's regular games night — teams, rounds, good company.",
     includes: [],
@@ -157,9 +160,9 @@ window.HUSTLBRK_EVENTS = [
     date: "2027-02-20",
     time: "To be announced",
     venue: "To be announced",
-    price: null,
+    price: 15000,
     capacity: null,
-    spotsLeft: 1,
+    spotsLeft: 50,
     deadline: null,
     description: "A FIFA competition — bring your best XI and your best excuses.",
     includes: [],
@@ -174,9 +177,9 @@ window.HUSTLBRK_EVENTS = [
     date: "2027-02-26",
     time: "To be announced",
     venue: "To be announced",
-    price: null,
+    price: 10000,
     capacity: null,
-    spotsLeft: 1,
+    spotsLeft: 50,
     deadline: null,
     description: "A relaxed movie night — one film, good snacks, good company.",
     includes: [],
