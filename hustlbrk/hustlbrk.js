@@ -49,12 +49,25 @@
 
   if (calMonthEl && calGridEl) {
     var today = new Date();
-    var view = { y: today.getFullYear(), m: today.getMonth() };
-    var selectedDate = today.toISOString().slice(0, 10);
+    var todayStr = today.toISOString().slice(0, 10);
 
     function eventsOn(dateStr) {
       return EVENTS.filter(function (e) { return e.date === dateStr; }).sort(function (a, b) { return (a.time || "").localeCompare(b.time || ""); });
     }
+
+    /* Only ever pre-select a date that actually has something on it: today if
+       it has an event, otherwise the nearest upcoming event, otherwise the
+       most recent past one. If there are no events at all, nothing is selected. */
+    function nearestEventDate() {
+      var dates = EVENTS.map(function (e) { return e.date; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
+      if (!dates.length) return null;
+      var upcoming = dates.filter(function (d) { return d >= todayStr; });
+      return upcoming.length ? upcoming[0] : dates[dates.length - 1];
+    }
+
+    var selectedDate = eventsOn(todayStr).length ? todayStr : nearestEventDate();
+    var initial = selectedDate ? new Date(selectedDate + "T00:00:00") : today;
+    var view = { y: initial.getFullYear(), m: initial.getMonth() };
 
     function renderCalendar() {
       calMonthEl.textContent = MONTHS[view.m] + " " + view.y;
@@ -66,7 +79,7 @@
       for (var d = 1; d <= daysInMonth; d++) {
         var dateStr = view.y + "-" + String(view.m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
         var has = eventsOn(dateStr).length > 0;
-        var sel = dateStr === selectedDate;
+        var sel = has && dateStr === selectedDate;
         cells += '<div class="cal__day' + (has ? " cal__day--has" : "") + (sel ? " cal__day--sel" : "") + '" data-date="' + dateStr + '">' + d + (has ? '<span class="cal__dot"></span>' : "") + "</div>";
       }
       calGridEl.innerHTML = cells;
@@ -77,6 +90,11 @@
     }
 
     function renderDayList() {
+      if (!selectedDate) {
+        calSelLabel.textContent = "";
+        calListEl.innerHTML = '<div class="cal__empty">Nothing scheduled yet. Pick a highlighted date on the calendar.</div>';
+        return;
+      }
       var d = new Date(selectedDate + "T00:00:00");
       calSelLabel.textContent = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
       var evs = eventsOn(selectedDate);
