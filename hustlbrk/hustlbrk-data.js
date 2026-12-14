@@ -15,7 +15,7 @@ window.HUSTLBRK_DEMO = true;
 
 window.HUSTLBRK_CATEGORIES = [
   { slug: "parties", name: "Parties", blurb: "Raves, house parties and pool parties — open floor, good sound, the right crowd.", img: "/assets/img/hustlbrk/categories/parties.webp" },
-  { slug: "barstool", name: "The Barstool Experience", blurb: "HUSTLBRK's flagship live-music night — candid performances from some of the best contemporary talents, run once a year." },
+  { slug: "barstool", name: "The Barstool Experience", blurb: "HUSTLBRK's flagship live-music night — candid performances from some of the best contemporary talents, run once a year.", img: "/assets/img/hustlbrk/categories/barstool.webp" },
   { slug: "escapes", name: "Escapes", blurb: "Short trips out of the city, planned so you don't have to." },
   { slug: "adventures", name: "Adventures", blurb: "Outdoors, active, a little bit of nerve required." },
   { slug: "chill", name: "Chill", blurb: "Low-key hangouts — games, movies, good talk." },
