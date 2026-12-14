@@ -22,7 +22,7 @@
 
     var canRegister = e.status === "upcoming" && e.spotsLeft > 0;
     var cta = canRegister
-      ? '<a class="mk-live" href="/hustlbrk/checkout/?slug=' + e.slug + '"><span class="mk-live__dot"></span><span class="mk-live__t"><small>' + statusLabel(e.status) + '</small><b>Register now</b></span><span class="mk-live__go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>'
+      ? '<a class="mk-live" href="/hustlbrk/checkout/?slug=' + e.slug + '"><span class="mk-live__dot"></span><span class="mk-live__t"><small>' + statusLabel(e.status) + '</small><b>Register now</b></span><span class="mk-live__go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>'
       : '<span class="mk-live mk-live--soon"><span class="mk-live__t"><small>' + statusLabel(e.status) + '</small><b>Registration unavailable</b></span></span>';
 
     root.innerHTML =
