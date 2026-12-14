@@ -20,8 +20,41 @@
   var EVENTS = window.HUSTLBRK_EVENTS || [];
   var GALLERY = window.HUSTLBRK_GALLERY || [];
 
-  function money(n) { return n ? "₦" + Number(n).toLocaleString("en-NG") : "Free"; }
+  function money(n) { return n === null ? "To be announced" : (n ? "₦" + Number(n).toLocaleString("en-NG") : "Free"); }
   function catName(slug) { var c = CATS.filter(function (x) { return x.slug === slug; })[0]; return c ? c.name : slug; }
+  function statusLabel(s) { return { upcoming: "Open for registration", soldout: "Sold out", cancelled: "Cancelled", completed: "Completed" }[s] || s; }
+  function fmtDate(iso) { return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+
+  /* ---------- event popup (tapping an event opens this instead of a new page) ---------- */
+  var evModal = document.getElementById("ev-modal");
+  function openEventModal(slug) {
+    var e = EVENTS.filter(function (x) { return x.slug === slug; })[0];
+    if (!e || !evModal) return;
+    document.getElementById("evm-cat").textContent = catName(e.category);
+    document.getElementById("evm-title").textContent = e.title;
+    var canRegister = e.status === "upcoming" && e.spotsLeft > 0;
+    var cta = canRegister
+      ? '<a class="mk-live" href="/hustlbrk/checkout/?slug=' + e.slug + '"><span class="mk-live__dot"></span><span class="mk-live__t"><small>' + statusLabel(e.status) + '</small><b>Register now</b></span><span class="mk-live__go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>'
+      : '<span class="mk-live mk-live--soon"><span class="mk-live__t"><small>' + statusLabel(e.status) + '</small><b>Registration unavailable</b></span></span>';
+    document.getElementById("evm-body").innerHTML =
+      '<p style="margin:0 0 20px;font-size:15px;line-height:1.7;color:#c9c9c9">' + e.description + '</p>' +
+      (e.includes && e.includes.length
+        ? '<div><p class="mk-act__k" style="margin-top:0">What’s included</p><ul style="margin:10px 0 20px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14.5px;color:#cfcfcf">' + e.includes.map(function (i) { return '<li>— ' + i + "</li>"; }).join("") + '</ul></div>'
+        : '') +
+      '<div class="mk-act">' +
+        cta +
+        '<p class="mk-act__k">Price</p><p style="margin:0;font-size:20px">' + money(e.price) + ' <span style="font-size:13px;color:#8a8a8a">per ticket</span></p>' +
+        '<p class="mk-act__k">Date &amp; time</p><p style="margin:0;color:#cfcfcf">' + fmtDate(e.date) + ' · ' + e.time + '</p>' +
+        '<p class="mk-act__k">Venue</p><p style="margin:0;color:#cfcfcf">' + e.venue + '</p>' +
+        '<p class="mk-act__k">Spots left</p><p style="margin:0;color:#cfcfcf">' + (e.capacity ? e.spotsLeft + " of " + e.capacity : "—") + '</p>' +
+        '<p class="mk-act__k">Registration closes</p><p style="margin:0;color:#cfcfcf">' + (e.deadline ? fmtDate(e.deadline) : "—") + '</p>' +
+      '</div>';
+    evModal.hidden = false;
+  }
+  var evmClose = document.getElementById("evm-close");
+  if (evmClose) evmClose.addEventListener("click", function () { evModal.hidden = true; });
+  if (evModal) evModal.addEventListener("click", function (e) { if (e.target === evModal) evModal.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && evModal && !evModal.hidden) evModal.hidden = true; });
 
   /* ---------- categories ---------- */
   var catGrid = document.getElementById("cat-grid");
@@ -104,12 +137,15 @@
       }
       calListEl.innerHTML = evs.map(function (e) {
         return (
-          '<a class="ev" href="/hustlbrk/events/?slug=' + e.slug + '">' +
+          '<a class="ev" href="/hustlbrk/events/?slug=' + e.slug + '" data-ev-slug="' + e.slug + '">' +
             '<span class="ev__body"><span class="ev__title">' + e.title + '</span><span class="ev__meta">' + e.time + " · " + catName(e.category) + " · " + money(e.price) + "</span></span>" +
             '<span class="ev__status ev__status--' + e.status + '">' + e.status + "</span>" +
           "</a>"
         );
       }).join("");
+      Array.prototype.forEach.call(calListEl.querySelectorAll("[data-ev-slug]"), function (a) {
+        a.addEventListener("click", function (ev) { ev.preventDefault(); openEventModal(a.getAttribute("data-ev-slug")); });
+      });
     }
 
     document.getElementById("cal-prev").addEventListener("click", function () { view.m--; if (view.m < 0) { view.m = 11; view.y--; } renderCalendar(); });
@@ -127,13 +163,16 @@
     featGrid.innerHTML = featured.map(function (e) {
       var tag = e.category === "barstool" ? "Annual flagship" : "Quarterly signature";
       return (
-        '<a class="hb-feat" href="/hustlbrk/events/?slug=' + e.slug + '">' +
+        '<a class="hb-feat" href="/hustlbrk/events/?slug=' + e.slug + '" data-ev-slug="' + e.slug + '">' +
           '<span class="hb-feat__tag">' + tag + "</span>" +
           "<h3>" + e.title + "</h3>" +
           "<p>" + e.description + "</p>" +
         "</a>"
       );
     }).join("");
+    Array.prototype.forEach.call(featGrid.querySelectorAll("[data-ev-slug]"), function (a) {
+      a.addEventListener("click", function (ev) { ev.preventDefault(); openEventModal(a.getAttribute("data-ev-slug")); });
+    });
   }
 
   /* ---------- gallery ---------- */

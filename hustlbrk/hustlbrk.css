@@ -138,3 +138,9 @@
 /* The middot glyph sits close to the baseline in this font, so it reads as
    sunk toward the underline rather than centered between the two links. */
 .footer__dot{display:inline-block;margin:0 10px;color:#a8a8a8;position:relative;top:-0.15em}
+
+/* Tapping an event opens this popup (reusing the .mk-rel modal shell) instead
+   of navigating to a new page. */
+.mk-rel__c--event{max-width:560px;text-align:left}
+.mk-rel__c--event h3{font-size:26px;margin-top:2px}
+.mk-rel__c--event .mk-act{margin-top:6px}
