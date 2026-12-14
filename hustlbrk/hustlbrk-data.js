@@ -19,7 +19,7 @@ window.HUSTLBRK_CATEGORIES = [
   { slug: "escapes", name: "Escapes", blurb: "Short trips out of the city, planned so you don't have to.", img: "/assets/img/hustlbrk/categories/escapes.webp" },
   { slug: "adventures", name: "Adventures", blurb: "Outdoors, active, a little bit of nerve required.", img: "/assets/img/hustlbrk/categories/adventures.webp" },
   { slug: "chill", name: "Chill", blurb: "Low-key hangouts — games, movies, good talk.", img: "/assets/img/hustlbrk/categories/chill.webp" },
-  { slug: "trifecta", name: "Trifecta", blurb: "A signature three-part experience, four times a year." },
+  { slug: "trifecta", name: "Trifecta", blurb: "A signature three-part experience, four times a year.", img: "/assets/img/hustlbrk/categories/trifecta.webp" },
 ];
 
 // ts = ISO date (YYYY-MM-DD), status: upcoming | soldout | cancelled | completed
