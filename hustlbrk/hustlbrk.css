@@ -130,7 +130,7 @@
    empty gap between the text and the arrow badge when, as here, the
    button spans a narrow full-width sidebar with short text. Pull them
    together instead of letting them spread to the edges. */
-.mk-act .mk-live{display:flex;align-items:center;gap:14px}
+.mk-act .mk-live{display:inline-flex;align-items:center;align-self:flex-start;gap:14px;max-width:100%}
 .mk-act .mk-live__t{flex:none}
 .field.is-no input{border-color:#6b2c22;animation:invShake .4s}
 @keyframes invShake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
