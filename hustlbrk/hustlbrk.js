@@ -107,12 +107,22 @@
        Paused while the person is actively scrolling/touching it, and
        resumed a couple of seconds after they stop. */
     var catAuto = null;
-    function catStep() {
+    function catCardStep() {
       var card = catGrid.querySelector(".shop-card");
-      if (!card) return;
-      var step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(catGrid).gap || 14);
+      if (!card) return 0;
+      return card.getBoundingClientRect().width + parseFloat(getComputedStyle(catGrid).gap || 14);
+    }
+    function catStep() {
+      var step = catCardStep();
+      if (!step) return;
       var atEnd = catGrid.scrollLeft + catGrid.clientWidth >= catGrid.scrollWidth - 2;
       catGrid.scrollTo({ left: atEnd ? 0 : catGrid.scrollLeft + step, behavior: "smooth" });
+    }
+    function catStepBack() {
+      var step = catCardStep();
+      if (!step) return;
+      var atStart = catGrid.scrollLeft <= 2;
+      catGrid.scrollTo({ left: atStart ? catGrid.scrollWidth : catGrid.scrollLeft - step, behavior: "smooth" });
     }
     function catAutoStart() { catAuto = setInterval(catStep, 5000); }
     function catAutoStop() { clearInterval(catAuto); catAuto = null; }
@@ -125,6 +135,10 @@
     catGrid.addEventListener("pointerdown", catPauseThenResume);
     catGrid.addEventListener("touchstart", catPauseThenResume, { passive: true });
     catGrid.addEventListener("wheel", catPauseThenResume, { passive: true });
+    var catPrevBtn = document.getElementById("cat-prev");
+    var catNextBtn = document.getElementById("cat-next");
+    if (catPrevBtn) catPrevBtn.addEventListener("click", function () { catPauseThenResume(); catStepBack(); });
+    if (catNextBtn) catNextBtn.addEventListener("click", function () { catPauseThenResume(); catStep(); });
     catAutoStart();
   }
 

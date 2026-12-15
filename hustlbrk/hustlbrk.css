@@ -13,6 +13,9 @@
 .hb-section{padding-top:clamp(48px,6vw,80px);padding-bottom:clamp(48px,6vw,80px);border-top:1px solid #1a1a1a}
 .hb-section__head{max-width:620px;margin-bottom:clamp(24px,3vw,40px)}
 .hb-section__head p{margin:10px 0 0;font-size:15px;line-height:1.65;color:#a8a8a8}
+.hb-section__head--row{max-width:none;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.hb-section__head--row>div:first-child{max-width:620px}
+@media (max-width:680px){.hb-section__head--row .cal__nav{display:none}}
 
 /* home hero: a real photo, using market's own hero device (img + fade) */
 .hb-hero .mk-hero__bg::after{background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.15) 30%,rgba(0,0,0,.6) 70%,#000 100%)}
@@ -162,7 +165,13 @@
 #cat-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px}
 #cat-grid::-webkit-scrollbar{display:none}
 #cat-grid .shop-card{flex:0 0 72vw;scroll-snap-align:start}
-@media (min-width:681px){
+@media (min-width:681px) and (max-width:999px){
   #cat-grid{gap:20px}
-  #cat-grid .shop-card{flex:0 0 280px}
+  #cat-grid .shop-card{flex:0 0 calc((100% - 40px)/3)}
+}
+@media (min-width:1000px){
+  #cat-grid{gap:20px}
+  /* Exactly 4 full cards visible, no fifth card cut off at the edge —
+     sliding one card at a time reveals the rest instead. */
+  #cat-grid .shop-card{flex:0 0 calc((100% - 60px)/4)}
 }
