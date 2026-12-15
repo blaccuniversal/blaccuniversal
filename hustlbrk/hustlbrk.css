@@ -7,7 +7,8 @@
 
 /* push the fixed topbar below the sticky demo banner, scoped to this module only */
 .hb .page{position:relative}
-.demo-banner{background:#0b0b0b;border-bottom:1px solid #2a2a2a;color:#9a9a9a;font-size:12px;letter-spacing:.04em;text-align:center;padding:10px 16px}
+.demo-banner{background:#0b0b0b;border-bottom:1px solid #2a2a2a;color:#9a9a9a;font-size:13.5px;text-align:center;padding:11px 16px;line-height:1.5}
+.demo-banner b{color:#e6e6e6;font-weight:500}
 
 /* section rhythm (home) */
 .hb-section{padding-top:clamp(48px,6vw,80px);padding-bottom:clamp(48px,6vw,80px);border-top:1px solid #1a1a1a}
