@@ -19,12 +19,12 @@
   var TOTAL_STEPS = 6;
   var state = {
     qty: 1,
-    attendees: [{ name: "", email: "", phone: "", food: event.food && event.food[0] ? event.food[0].id : null, drinks: [] }],
+    attendees: [{ name: "", email: "", phone: "", food: event.food && event.food[0] ? event.food[0].id : null, drinks: [], allergies: "" }],
   };
 
   function syncAttendeeCount() {
     while (state.attendees.length < state.qty) {
-      state.attendees.push({ name: "", email: "", phone: "", food: event.food && event.food[0] ? event.food[0].id : null, drinks: [] });
+      state.attendees.push({ name: "", email: "", phone: "", food: event.food && event.food[0] ? event.food[0].id : null, drinks: [], allergies: "" });
     }
     while (state.attendees.length > state.qty) state.attendees.pop();
   }
@@ -127,7 +127,12 @@
           '</label>'
         );
       }).join("");
-      return '<div class="attendee-block"><h4>' + (a.name || "Attendee " + (i + 1)) + '</h4>' + opts + '</div>';
+      /* Food step only (renderOptionStep's one caller) — a spot to flag any
+         allergy so the kitchen knows what to leave out of this attendee's food. */
+      var allergyField = field === "food"
+        ? '<div class="field" style="margin-top:14px"><label>Allergies? Let us know what to leave out (optional)</label><input data-a="' + i + '" data-f="allergies" value="' + (a.allergies || "").replace(/"/g, "&quot;") + '" placeholder="e.g. peanuts, shellfish — leave blank if none"></div>'
+        : "";
+      return '<div class="attendee-block"><h4>' + (a.name || "Attendee " + (i + 1)) + '</h4>' + opts + allergyField + '</div>';
     }).join("");
     return (
       '<p class="co__eyebrow">Step ' + stepNum + ' of ' + TOTAL_STEPS + '</p>' +
@@ -178,7 +183,7 @@
       var ds = optionsByIds(event.drinks, a.drinks);
       var drinkNames = ds.length ? ds.map(function (d) { return d.name; }).join(", ") : "no drinks";
       var drinksTotal = ds.reduce(function (sum, d) { return sum + (d.price || 0); }, 0);
-      rows += '<div class="sum-row"><span>' + (a.name || "Attendee " + (i + 1)) + ' &mdash; ' + (f.name || "no food") + ', ' + drinkNames + '</span><span>' + money((f.price || 0) + drinksTotal) + '</span></div>';
+      rows += '<div class="sum-row"><span>' + (a.name || "Attendee " + (i + 1)) + ' &mdash; ' + (f.name || "no food") + ', ' + drinkNames + (a.allergies && a.allergies.trim() ? ' &mdash; allergic to ' + a.allergies.trim() : '') + '</span><span>' + money((f.price || 0) + drinksTotal) + '</span></div>';
     });
     return (
       '<p class="co__eyebrow">Step 5 of ' + TOTAL_STEPS + '</p>' +
@@ -239,7 +244,10 @@
       data["attendee_" + n + "_name"] = a.name.trim();
       data["attendee_" + n + "_email"] = a.email.trim();
       data["attendee_" + n + "_phone"] = a.phone.trim();
-      if (event.food && event.food.length) data["attendee_" + n + "_food"] = f.name || "—";
+      if (event.food && event.food.length) {
+        data["attendee_" + n + "_food"] = f.name || "—";
+        data["attendee_" + n + "_allergies"] = (a.allergies || "").trim() || "None stated";
+      }
       if (event.drinks && event.drinks.length) data["attendee_" + n + "_drinks"] = ds.length ? ds.map(function (d) { return d.name; }).join(", ") : "—";
     });
 
