@@ -153,6 +153,14 @@
    and it would apply here too since this stylesheet loads on every HUSTLBRK
    page. Use ".inv-hint" for a plain muted inline label hint instead. */
 .inv-hint{font-weight:400;color:#7a7a7a}
+.inv-progress{margin:0 0 32px;padding:0 0 28px;border-bottom:1px solid #1a1a1a}
+.inv-progress__stats{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px}
+.inv-progress__raised{font-size:clamp(20px,2.4vw,26px);font-weight:400;color:#fff}
+.inv-progress__raised .inv-hint{font-size:13px;margin-left:2px}
+.inv-progress__target{font-size:13px;color:#8a8a8a}
+.inv-progress__track{height:5px;background:#1a1a1a;border-radius:3px;overflow:hidden}
+.inv-progress__fill{height:100%;background:#fff;border-radius:3px}
+.inv-progress__pct{margin:8px 0 0;font-size:12px;color:#7a7a7a}
 /* event-page "Register now" CTA: the shared .mk-live grid leaves a big
    empty gap between the text and the arrow badge when, as here, the
    button spans a narrow full-width sidebar with short text. Pull them
