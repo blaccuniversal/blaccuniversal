@@ -246,6 +246,23 @@ window.HUSTLBRK_EVENTS = [
     food: [],
     drinks: [],
   },
+  {
+    slug: "24-hours-in-lagos-feb",
+    title: "24 Hours In Lagos",
+    category: "escapes",
+    status: "upcoming",
+    date: "2027-02-12",
+    time: "To be announced",
+    venue: "To be announced",
+    price: 150000,
+    capacity: 6,
+    spotsLeft: 6,
+    deadline: null,
+    description: "A 24-hour escape to Lagos for 3 couples (6 people total). Transportation to and from Lagos, movement around Lagos, and feeding are not provided — this covers the planned activities only.",
+    includes: ["Beach", "Laughter Cave Comedy Club", "House games"],
+    food: [],
+    drinks: [],
+  },
 ];
 
 window.HUSTLBRK_GALLERY = [];
