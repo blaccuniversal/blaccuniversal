@@ -66,8 +66,13 @@
   function openLetter(i) {
     var letter = letters[i];
     if (!letter) return;
-    var html = '<span class="hn-letter__date">' + fmtDate(letter.postedAt) + '</span>' +
-      '<div class="hn-letter">' + letter.body.map(function (p) { return '<p>' + p.replace(/</g, '&lt;') + '</p>'; }).join('') + '</div>';
+    var html = '<span class="hn-letter__date">' + fmtDate(letter.postedAt) + '</span>';
+    if (letter.spotify) {
+      html += '<div class="hn-letter__track">' +
+        '<iframe style="border-radius:8px" src="https://open.spotify.com/embed/track/' + encodeURIComponent(letter.spotify) + '?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Song for this letter"></iframe>' +
+        '</div>';
+    }
+    html += '<div class="hn-letter">' + letter.body.map(function (p) { return '<p>' + p.replace(/</g, '&lt;') + '</p>'; }).join('') + '</div>';
     modalBody.innerHTML = html;
     modal.hidden = false;
     document.body.style.overflow = 'hidden';

@@ -2,11 +2,16 @@
    Add a new letter by appending an object to this array: a unique id,
    postedAt as an ISO timestamp (the moment it went live), and body as
    an array of paragraph strings. Newest additions go at the end — the
-   page sorts and displays them in the order they were written. */
+   page sorts and displays them in the order they were written.
+   spotify (optional): just the track ID from the Spotify link — the
+   part after "/track/" and before any "?". e.g. for
+   https://open.spotify.com/track/6XEFc5DobzUlvjx2a8Z3oa?si=... it's
+   "6XEFc5DobzUlvjx2a8Z3oa". Leave it off a letter with no song. */
 window.HENRIETTA_LETTERS = [
   {
     id: "letter-01",
     postedAt: "2026-12-16T03:22:00+01:00",
+    spotify: "6XEFc5DobzUlvjx2a8Z3oa",
     body: [
       "Heyy mama,",
       "I know you worry about me. About how I remain optimistic even when things seem insurmountable, how I stay up way too late and get sleep deprived, how I get disappointed sometimes, and probably a lot more. If you worry about our future too, I completely understand.",
