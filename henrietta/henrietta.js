@@ -69,6 +69,7 @@
     var html = '<span class="hn-letter__date">' + fmtDate(letter.postedAt) + '</span>';
     if (letter.spotify) {
       html += '<div class="hn-letter__track">' +
+        '<span class="hn-letter__track-tag">The song for this one</span>' +
         '<iframe style="border-radius:8px" src="https://open.spotify.com/embed/track/' + encodeURIComponent(letter.spotify) + '?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Song for this letter"></iframe>' +
         '</div>';
     }
