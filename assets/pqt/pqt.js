@@ -61,7 +61,7 @@ function pqtMain() {
   var qbk = new URLSearchParams(location.search).get('broker');
   if (qbk && /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(qbk)) BROKERS = [qbk];
   var TOPIC = 'blaccuniversal/pqt/v1/';
-  var BUILD = 2612162224, PLAY_BUILD = 12;   // bump on every deploy (PLAY_BUILD must match pqt-play.js)
+  var BUILD = 2612162244, PLAY_BUILD = 12;   // bump on every deploy (PLAY_BUILD must match pqt-play.js)
   // When the host runs a newer build, screens and phones reload themselves to match it.
   function follow(b, mine) {
     if (!b || b <= mine) return;
@@ -1108,11 +1108,25 @@ function pqtMain() {
       var s = new Set(); t.split('\n').forEach(function (w) { w = w.trim(); if (w) s.add(w); }); return s;
     });
   }
-  function bmoLoadDict(cat) {
+  var BMO_LOADING = {};   // cat -> in-flight fetch promise, so a prefetch and a round-start never fetch the same list twice
+  // Resolves once BMO_DICT holds this category — fetches it only if it isn't already cached or already loading.
+  function bmoEnsureDict(cat) {
+    if (BMO_DICT.cat === cat && BMO_DICT.full) return Promise.resolve();
+    if (BMO_LOADING[cat]) return BMO_LOADING[cat];
     var full = window.BMO.listFile(cat, false), mav = window.BMO.hasMavList(cat) ? window.BMO.listFile(cat, true) : null;
-    Promise.all([bmoFetchSet(full), mav ? bmoFetchSet(mav) : Promise.resolve(null)]).then(function (r) {
-      if (!H.bmo || H.bmo.cat !== cat) return;   // the round moved on while this was loading
+    var p = Promise.all([bmoFetchSet(full), mav ? bmoFetchSet(mav) : Promise.resolve(null)]).then(function (r) {
       BMO_DICT = { cat: cat, full: r[0], mav: r[1] };
+    }).finally(function () { delete BMO_LOADING[cat]; });
+    BMO_LOADING[cat] = p;
+    return p;
+  }
+  // Called in the background as soon as the host picks a category in Cards, so by the time they press
+  // Start the list is often already sitting in BMO_DICT — the wait happens earlier, while they're still
+  // setting up, instead of after the round (and the clock) have already started.
+  function bmoPrefetch(cat) { if (window.BMO && cat) bmoEnsureDict(cat).catch(function () {}); }
+  function bmoLoadDict(cat) {
+    bmoEnsureDict(cat).then(function () {
+      if (!H.bmo || H.bmo.cat !== cat) return;   // the round moved on while this was loading
       H.bmo.dictStatus = 'ready';
       bmoArmTurn();
       push(); renderAll();
@@ -1718,7 +1732,7 @@ function pqtMain() {
       ['names', 'spell', 'written', 'roulette', 'rapid', 'talk', 'alpha', 'pw'].forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el && document.activeElement !== el) el.value = H[k + 'Txt'] || ''; }); var wl = $('[data-qtxt="wheel"]'); if (wl && document.activeElement !== wl) wl.value = H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt;
       var CC = { words: pl(WORDS.length, 'word'), boards: pl(BOARDS.length, 'question'), names: pl(QA.names.length, 'person', 'people'), spell: pl(QA.spell.length, 'word'), written: pl(QA.written.length, 'question'), roulette: pl(QA.roulette.length, 'question'), rapid: pl(QA.rapid.length, 'question'), talk: pl(QA.talk.length, 'topic'), alpha: pl(QA.alpha.length, 'puzzle'), pw: pl(PW.length, 'question') }; $$('[data-cc]').forEach(function (el) { el.textContent = CC[el.getAttribute('data-cc')] || ''; });
       var bc = $('[data-bmocat]');
-      if (bc) { if (!bc.options.length && BMO_CATS.length) bc.innerHTML = BMO_CATS.map(function (g) { return '<optgroup label="' + esc(g.g) + '">' + g.c.map(function (c) { return '<option value="' + esc(c[0]) + '">' + esc(c[1]) + '</option>'; }).join('') + '</optgroup>'; }).join(''); if (document.activeElement !== bc) bc.value = H.bmoCat; }
+      if (bc) { if (!bc.options.length && BMO_CATS.length) bc.innerHTML = BMO_CATS.map(function (g) { return '<optgroup label="' + esc(g.g) + '">' + g.c.map(function (c) { return '<option value="' + esc(c[0]) + '">' + esc(c[1]) + '</option>'; }).join('') + '</optgroup>'; }).join(''); if (document.activeElement !== bc) bc.value = H.bmoCat; bmoPrefetch(bc.value); }
       var bt = $('[data-bmoturns]'); if (bt && document.activeElement !== bt) bt.value = H.bmoTurns;
     }
   }
@@ -2046,6 +2060,7 @@ function pqtMain() {
     if (el.hasAttribute('data-pw-k')) { snap(); H.pw[el.getAttribute('data-pw-k')] = +el.value; if (H.pw.phase === 'ready') H.pw.phase = 'idle'; push(); renderAll(); return; }
     if (el.hasAttribute('data-star-k')) { var sk = el.getAttribute('data-star-k'); snap(); if (sk === 'team') H.star.team = +el.value; else H.star[sk] = el.value; if (sk === 'preset') { var bb = STAR_BEATS.filter(function (x) { return x[0] === el.value; })[0]; if (bb) H.star.bpm = bb[2]; } push(); renderTab(); return; }
     if (el.hasAttribute('data-wteam')) { snap(); H.words.team = +el.value; push(); renderTab(); }
+    if (el.hasAttribute('data-bmocat')) bmoPrefetch(el.value);
     if (el.hasAttribute('data-buzzcost')) { H.words.buzzCost = el.checked ? 1 : 0; save(); }
     if (el.hasAttribute('data-fq')) feudGo(+el.value);
     if (el.dataset.tname != null) renderAll();
