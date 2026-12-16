@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Contract generator — HUSTLBRK</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=202611131546">
+<link rel="stylesheet" href="/assets/css/market.css?v=18">
+<link rel="stylesheet" href="/hustlbrk/hustlbrk.css?v=26">
+<link rel="stylesheet" href="/hustlbrk/invest/contract/contract.css?v=1">
+</head>
+<body class="hb">
+<div class="page page--screen">
+  <nav class="topbar gutter" aria-label="Site">
+    <a class="brand" href="/"><svg viewBox="0 0 563 418" width="34" height="25" aria-hidden="true"><g fill="#ffffff"><rect x="0" y="0" width="128" height="128" rx="3"/><rect x="0" y="145" width="128" height="128" rx="3"/><rect x="145" y="145" width="128" height="128" rx="3"/><rect x="435" y="145" width="128" height="128" rx="3"/><rect x="0" y="290" width="128" height="128" rx="3"/><rect x="145" y="290" width="128" height="128" rx="3"/><rect x="290" y="290" width="128" height="128" rx="3"/><rect x="435" y="290" width="128" height="128" rx="3"/></g></svg><span>BLACC Universal<sup>™</sup></span></a>
+  </nav>
+
+  <main class="shop gutter">
+    <div class="wrap">
+
+      <!-- GATE -->
+      <div id="ct-gate" class="inv-gate">
+        <p class="eyebrow">HUSTLBRK — internal</p>
+        <h1>Contract generator</h1>
+        <p>Not for investors. Enter the passcode to continue.</p>
+        <form id="ct-gate-form" novalidate>
+          <div class="field"><label for="ct-code-input">Passcode</label><input id="ct-code-input" type="text" autocomplete="off" autocapitalize="characters" required></div>
+          <button class="btn" type="submit">Open</button>
+          <p class="inv-err" id="ct-gate-err" hidden>That passcode isn’t right.</p>
+        </form>
+      </div>
+
+      <!-- TOOL -->
+      <div id="ct-tool" class="ct-tool" hidden>
+        <p class="eyebrow">HUSTLBRK — internal</p>
+        <h1>Investment agreement generator</h1>
+        <p>Fill this in once you’ve confirmed a transfer has landed. It fills a draft agreement from the terms on the invest page — review it, print or save it as a PDF, and send it yourself. Nothing here sends anything automatically.</p>
+
+        <form id="ct-form" class="ct-form" novalidate>
+          <div class="field"><label for="ct-name">Investor name</label><input id="ct-name" type="text" required></div>
+          <div class="field"><label for="ct-amount">Amount received (₦)</label><input id="ct-amount" type="text" inputmode="numeric" placeholder="e.g. 500,000" required></div>
+          <div class="field"><label for="ct-date">Investment date</label><input id="ct-date" type="date" required></div>
+          <button class="btn" type="submit">Generate agreement</button>
+          <p class="ct-form-err" id="ct-form-err" hidden>Please fill in the investor’s name, the amount and the date.</p>
+        </form>
+
+        <div id="ct-output" hidden></div>
+        <div id="ct-actions" hidden>
+          <button class="btn" id="ct-print" type="button">Print / Save as PDF</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="/hustlbrk/invest/contract/contract-data.js?v=1"></script>
+<script src="/hustlbrk/invest/contract/contract.js?v=1"></script>
+</body>
+</html>

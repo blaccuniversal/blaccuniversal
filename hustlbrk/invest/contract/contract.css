@@ -1,0 +1,43 @@
+/* HUSTLBRK contract generator. Reuses .inv-gate/.field/.btn/.inv-table
+   base rules from hustlbrk.css; this file covers the tool-specific form
+   and the generated document (ct-doc), plus print styling. */
+
+.ct-tool{max-width:720px;margin:0 auto;padding:clamp(40px,7vw,70px) 0 90px}
+.ct-tool .eyebrow{color:#7a7a7a}
+.ct-tool h1{font-size:clamp(24px,3vw,32px);font-weight:300;letter-spacing:-.02em;margin:14px 0 10px}
+.ct-tool>p{color:#a8a8a8;font-size:14.5px;line-height:1.65;margin:0 0 28px}
+
+.ct-form{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;margin-bottom:10px}
+.ct-form .field:first-child{grid-column:1 / -1}
+.ct-form .btn{grid-column:1 / -1;justify-content:center}
+.ct-form-err{grid-column:1 / -1;color:#ff6a5c;font-size:13px;margin:0}
+@media (max-width:560px){.ct-form{grid-template-columns:1fr}}
+
+.ct-warn{background:#241a12;border:1px solid #4a3418;color:#e8c893;font-size:13.5px;line-height:1.6;padding:14px 16px;border-radius:6px;margin:0 0 24px}
+
+.ct-doc{background:#0c0c0c;border:1px solid #1a1a1a;border-radius:8px;padding:clamp(24px,5vw,44px);margin-top:8px}
+.ct-doc h1{font-size:clamp(20px,2.4vw,26px);font-weight:500;letter-spacing:-.01em;margin:0 0 6px}
+.ct-doc .ct-meta{color:#7a7a7a;font-size:12.5px;margin:0 0 28px}
+.ct-doc h2{font-size:14.5px;font-weight:600;letter-spacing:.02em;margin:26px 0 8px}
+.ct-doc p{font-size:14.5px;line-height:1.7;color:#cfcfcf;margin:0 0 10px}
+.ct-flag{color:#e8c893;font-weight:500}
+.ct-flagp{color:#c9a876;font-style:italic}
+.ct-table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:14.5px}
+.ct-table td{padding:9px 0;border-top:1px solid #1a1a1a;color:#e4e4e4}
+.ct-table td:last-child{text-align:right}
+.ct-sign{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:36px}
+.ct-sign__line{display:block;height:1px;background:#333;margin-bottom:10px}
+.ct-sign p{font-size:13px;color:#a8a8a8}
+
+#ct-actions{display:flex;gap:12px;margin-top:20px}
+#ct-actions .btn{width:auto}
+
+@media print{
+  body *{visibility:hidden}
+  .ct-doc,.ct-doc *{visibility:visible}
+  .ct-doc{position:absolute;left:0;top:0;width:100%;border:0;background:#fff;color:#111;padding:0}
+  .ct-doc h1,.ct-doc h2{color:#000}
+  .ct-doc p,.ct-doc .ct-sign p{color:#222}
+  .ct-table td{color:#111;border-top:1px solid #ccc}
+  .ct-flag,.ct-flagp{color:#8a5a00}
+}
