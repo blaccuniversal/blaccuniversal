@@ -125,4 +125,26 @@
       });
     });
   }
+
+  // sample agreement popup — generic wording, no investor data
+  var agreementOpenBtn = document.getElementById('inv-agreement-open');
+  var agreementModal = document.getElementById('agreement-modal');
+  var agreementBody = document.getElementById('agreementm-body');
+  var agreementCloseBtn = document.getElementById('agreementm-close');
+  if (agreementOpenBtn && agreementModal) {
+    agreementOpenBtn.addEventListener('click', function () {
+      if (window.HB_CONTRACT && !agreementBody.innerHTML) {
+        agreementBody.innerHTML = window.HB_CONTRACT.renderSample();
+      }
+      agreementModal.hidden = false;
+      document.body.style.overflow = 'hidden';
+    });
+    function closeAgreement() {
+      agreementModal.hidden = true;
+      document.body.style.overflow = '';
+    }
+    agreementCloseBtn.addEventListener('click', closeAgreement);
+    agreementModal.addEventListener('click', function (ev) { if (ev.target === agreementModal) closeAgreement(); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !agreementModal.hidden) closeAgreement(); });
+  }
 })();

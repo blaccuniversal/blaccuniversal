@@ -16,7 +16,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css?v=202611131546">
 <link rel="stylesheet" href="/assets/css/market.css?v=18">
-<link rel="stylesheet" href="/hustlbrk/hustlbrk.css?v=26">
+<link rel="stylesheet" href="/hustlbrk/hustlbrk.css?v=27">
+<link rel="stylesheet" href="/hustlbrk/invest/contract/contract.css?v=2">
 </head>
 <body class="hb">
 <div class="page page--screen">
@@ -146,7 +147,7 @@
 
         <section>
           <h2><small>08</small>The terms we’re offering you</h2>
-          <p>Six-month tenure. A fixed 15% return on your principal, paid alongside full repayment of the principal itself. This is a financing arrangement, not an equity stake — you won’t receive ownership, equity or management rights in HUSTLBRK under this arrangement, and the final terms will be set out in a signed investment agreement between us.</p>
+          <p>Six-month tenure. A fixed 15% return on your principal, paid alongside full repayment of the principal itself. This is a financing arrangement, not an equity stake — you won’t receive ownership, equity or management rights in HUSTLBRK under this arrangement, and repayment is not contingent on how the events themselves perform. The final agreement is signed between us at the time you invest, in the same wording shown below.</p>
           <table class="inv-table">
             <tr><th>Investment</th><th>15% return</th><th>Total repayment</th></tr>
             <tr><td>₦100,000</td><td>₦15,000</td><td>₦115,000</td></tr>
@@ -158,6 +159,7 @@
             <tr><td>₦3,000,000</td><td>₦450,000</td><td>₦3,450,000</td></tr>
           </table>
           <p class="inv-note">The 15% return is calculated once over the six-month period, not monthly.</p>
+          <p><button type="button" class="text-link" id="inv-agreement-open">View the full agreement &rarr;</button></p>
         </section>
 
         <section>
@@ -232,6 +234,16 @@
   </footer>
 </div>
 
-<script src="/hustlbrk/invest/invest.js?v=3"></script>
+<!-- SAMPLE AGREEMENT -->
+<div class="mk-rel" id="agreement-modal" hidden>
+  <div class="mk-rel__c mk-rel__c--agreement" role="dialog" aria-modal="true">
+    <button class="mk-rel__x" type="button" id="agreementm-close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <p class="inv-note" style="margin-bottom:18px">This is the standard wording, shown with placeholders. Your actual agreement is filled in with your name, amount and dates when you invest.</p>
+    <div id="agreementm-body"></div>
+  </div>
+</div>
+
+<script src="/hustlbrk/invest/contract/contract-data.js?v=2"></script>
+<script src="/hustlbrk/invest/invest.js?v=4"></script>
 </body>
 </html>

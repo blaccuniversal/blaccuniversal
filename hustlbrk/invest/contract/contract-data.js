@@ -6,9 +6,25 @@
 window.HB_CONTRACT = {
   IS_REVIEWED: true,
 
+  // Generic, placeholder-filled version shown to anyone on the public
+  // invest page — same wording as a real agreement, no investor's real
+  // name, amount or dates in it. Reuses render() so the two can never
+  // drift apart.
+  renderSample: function () {
+    return this.render({
+      investorName: '[Investor Name]',
+      amount: null,
+      investDate: '[Investment Date]',
+      repayDate: '[Repayment Date — first of the month after the six-month mark]',
+      returnAmt: null,
+      totalAmt: null,
+      generatedAt: '[Date Prepared]'
+    });
+  },
+
   render: function (f) {
     // f: { investorName, amount, investDate, repayDate, returnAmt, totalAmt, generatedAt }
-    var naira = function (n) { return '₦' + Math.round(n).toLocaleString('en-NG'); };
+    var naira = function (n) { return n == null ? '[amount]' : '₦' + Math.round(n).toLocaleString('en-NG'); };
     var warn = this.IS_REVIEWED ? '' :
       '<div class="ct-warn"><strong>Sections 6, 7 and 8 are new wording, not yet reviewed by a lawyer.</strong> Sections 1–5 and 9 reflect the terms already reviewed. Hold off sending this to an investor until a lawyer has seen the current version of 6, 7 and 8.</div>';
 
