@@ -23,6 +23,32 @@ function pqtMain() {
   function tie(t) { t = String(t == null ? '' : t).replace(/\s+$/, ''); var i = t.lastIndexOf(' '); return i > 0 && t.length - i < 16 ? t.slice(0, i) + '\u00a0' + t.slice(i + 1) : t; }
   function pl(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* Bemaamoo board markup — shared by host and screen, built straight from a round's entries/gaps
+     (plain data, already carrying each word's mavs/con/acc/key/total), with real Bemaamoo tile classes
+     so it looks like the real game on every surface. colorOf(playerIndex) supplies the team color. */
+  function bmoBoardHTML(R, colorOf, nameOf) {
+    if (!R) return '<div class="rows"></div>';
+    var mav = {};
+    (R.entries || []).forEach(function (e) { (e.mavs || []).forEach(function (m) { for (var r = m.from; r <= m.to; r++) mav[r + ':' + m.col] = 1; }); });
+    var gaps = (R.gaps || []).slice(), gi = 0, seq = 0, h = '<div class="rows">';
+    function gapRow(g) { seq++; return '<div class="row row--skip"><span class="row__n"><i style="background:' + esc(colorOf(g.p)) + '"></i>' + seq + '</span><span class="row__pts row__pts--skip">' + esc(nameOf(g.p)) + ' skipped</span></div>'; }
+    var entries = R.entries || [];
+    for (var i = 0; i <= entries.length; i++) {
+      while (gi < gaps.length && gaps[gi].a <= i) { h += gapRow(gaps[gi]); gi++; }
+      if (i === entries.length) break;
+      var e = entries[i]; seq++;
+      var cls = 'row' + (e.con ? ' is-con' : '') + (e.acc ? ' is-acc' : '') + (i === entries.length - 1 ? ' is-last' : '');
+      h += '<div class="' + cls + '"><span class="row__n"><i style="background:' + esc(colorOf(e.p)) + '"></i>' + seq + '</span>';
+      for (var c = 0; c < e.w.length; c++) h += '<span class="cell' + (mav[i + ':' + (c + 1)] ? ' is-mav' : '') + '" style="--i:' + c + '">' + esc(e.w[c]) + '</span>';
+      var tags = '';
+      if (e.mavs && e.mavs.length) tags += '<span class="tag tag--mav" title="Maverick">M</span>';
+      if (e.con) tags += '<span class="tag tag--con" title="Concord">C</span>';
+      if (e.acc) tags += '<span class="tag tag--acc" title="Regen">R</span>';
+      if (e.key) tags += '<span class="tag tag--key" title="Keystone">K</span>';
+      h += '<span class="row__pts">+' + e.total + tags + '</span></div>';
+    }
+    return h + '</div>';
+  }
   function store(k, v) { if (window.PQT_KEY) k = window.PQT_KEY(k); try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
   function sstore(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
   function newCode() { var c = ''; for (var i = 0; i < 4; i++) c += ALPHA[Math.floor(Math.random() * ALPHA.length)]; return c; }
@@ -35,7 +61,7 @@ function pqtMain() {
   var qbk = new URLSearchParams(location.search).get('broker');
   if (qbk && /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(qbk)) BROKERS = [qbk];
   var TOPIC = 'blaccuniversal/pqt/v1/';
-  var BUILD = 2611240855, PLAY_BUILD = 11;   // bump on every deploy (PLAY_BUILD must match pqt-play.js)
+  var BUILD = 2612162224, PLAY_BUILD = 12;   // bump on every deploy (PLAY_BUILD must match pqt-play.js)
   // When the host runs a newer build, screens and phones reload themselves to match it.
   function follow(b, mine) {
     if (!b || b <= mine) return;
@@ -252,6 +278,7 @@ function pqtMain() {
       else if (v === 'nrace') data = { nrace: S.nrace };
       else if (v === 'catchphrase') data = { catchphrase: S.catchphrase };
       else if (v === 'pw') data = { pw: S.pw };
+      else if (v === 'bmo') data = { bmo: S.bmo };
       else data = {};
       var sg = v + sig(data);
       if (sg === lastSig.v) return;
@@ -280,17 +307,19 @@ function pqtMain() {
       if (!src2) { if (f2) f2.remove(); } else if (!(f2 && f2.getAttribute('data-src') === src2)) { if (f2) f2.remove(); f2 = document.createElement('iframe'); f2.className = 'sc-raceframe sc-nraceframe'; f2.title = 'Number Race'; f2.setAttribute('data-src', src2); f2.src = src2; f2.allow = 'fullscreen'; document.body.appendChild(f2); }
       var f3 = document.querySelector('.sc-cpframe'), src3 = v === 'catchphrase' && S && S.catchphrase && S.catchphrase.room ? '/pqt/catchphrase/screen/?embed=1&c=' + encodeURIComponent(S.catchphrase.room) : '';
       if (!src3) { if (f3) f3.remove(); } else if (!(f3 && f3.getAttribute('data-src') === src3)) { if (f3) f3.remove(); f3 = document.createElement('iframe'); f3.className = 'sc-raceframe sc-cpframe'; f3.title = 'Catchphrase'; f3.setAttribute('data-src', src3); f3.src = src3; f3.allow = 'fullscreen'; document.body.appendChild(f3); }
-      var f4 = document.querySelector('.sc-bmoframe'), src4 = v === 'bmo' && S && S.bmo && S.bmo.room ? '/pqt/bemaamoo/screen/?embed=1&c=' + encodeURIComponent(S.bmo.room) : '';
-      if (!src4) { if (f4) f4.remove(); return; }
-      if (f4 && f4.getAttribute('data-src') === src4) return;
-      if (f4) f4.remove();
-      f4 = document.createElement('iframe'); f4.className = 'sc-raceframe sc-bmoframe'; f4.title = 'Bemaamoo'; f4.setAttribute('data-src', src4); f4.src = src4; f4.allow = 'fullscreen'; document.body.appendChild(f4);
     }
     var VIEWS = {
       race: function () { return '<div class="sc-intro"><p class="sc-intro__r">Word Race</p><h1 class="sc-intro__t">Loading…</h1></div>'; },
       nrace: function () { return '<div class="sc-intro"><p class="sc-intro__r">Number Race</p><h1 class="sc-intro__t">Loading…</h1></div>'; },
       catchphrase: function () { return '<div class="sc-intro"><p class="sc-intro__r">Catchphrase</p><h1 class="sc-intro__t">Loading…</h1></div>'; },
-      bmo: function () { return '<div class="sc-intro"><p class="sc-intro__r">Bemaamoo</p><h1 class="sc-intro__t">Loading…</h1></div>'; },
+      bmo: function () {
+        var b = S.bmo;
+        if (!b || !b.on) return '<div class="sc-intro"><p class="sc-intro__r">Bemaamoo</p><h1 class="sc-intro__t">Loading…</h1></div>';
+        if (b.dictStatus !== 'ready') return '<div class="sc-intro"><p class="sc-intro__r">' + esc(b.catName || 'Bemaamoo') + '</p><h1 class="sc-intro__t">Loading the word list…</h1></div>';
+        var t = S.teams[b.turn] || {};
+        var turnLine = b.done ? '<span class="bmo-turn">Round finished</span>' : '<span class="bmo-turn" style="--c:' + esc(t.color || '#999') + '"><i></i>' + esc(t.name || '') + '’s turn</span>';
+        return '<div class="sc-bmo"><p class="sc-bmo-cat">' + esc(b.catName || '') + '</p><div class="bmo-head">' + turnLine + '</div><div class="bmo-wrap">' + bmoBoardHTML(b.R, function (p) { return (S.teams[p] || {}).color || '#999'; }, function (p) { return (S.teams[p] || {}).name || ''; }) + '</div></div>';
+      },
       join: function () {
         return '<div class="sc-join"><div class="card card--white sc-join__card"><p class="eyebrow" style="color:#555">Screen code</p><div class="sc-join__code" data-code>' + esc(code) + '</div></div>' +
           '<div><p class="sc-join__lead">On your phone or laptop, open</p><p class="sc-join__url">blaccuniversal.com/pqt/host</p>' +
@@ -601,7 +630,7 @@ function pqtMain() {
       teams: H.teams.map(function (x, i) { var rp = roundPts(i); return { name: x.name, color: x.color, score: x.score, rounds: rp.rounds, pen: rp.pen, strikes: x.strikes || 0 }; }),
       timer: { total: t.total, remaining: left, running: t.running },
       words: { team: w.team, correct: w.correct, skipped: w.skipped, buzzed: w.buzzed, stream: w.stream.slice(-14), pts: w.correct - (w.buzzCost ? w.buzzed : 0), why: w.why || 'time' },
-      lyr: H.roundType === 'lyrics' && H.lyr && H.teams[H.lyr.cur] ? { team: tn(H.lyr.cur), color: H.teams[H.lyr.cur].color, bonus: H.lyr.cur !== H.lyr.owner, res: H.lyr.res == null ? null : H.lyr.res < 0 ? '' : tn(H.lyr.res), pv: H.lyr.pv, no: H.lyr.no } : null, qa: qaPub(), star: starPub(), pw: pwPub(), race: H.race && H.roundType === 'race' ? { room: H.race.room } : null, nrace: H.nrace && H.roundType === 'nrace' ? { room: H.nrace.room } : null, catchphrase: H.catchphrase && H.roundType === 'catchphrase' ? { room: H.catchphrase.room } : null, bmo: H.bmo && H.roundType === 'bmo' ? { room: H.bmo.room } : null,
+      lyr: H.roundType === 'lyrics' && H.lyr && H.teams[H.lyr.cur] ? { team: tn(H.lyr.cur), color: H.teams[H.lyr.cur].color, bonus: H.lyr.cur !== H.lyr.owner, res: H.lyr.res == null ? null : H.lyr.res < 0 ? '' : tn(H.lyr.res), pv: H.lyr.pv, no: H.lyr.no } : null, qa: qaPub(), star: starPub(), pw: pwPub(), race: H.race && H.roundType === 'race' ? { room: H.race.room } : null, nrace: H.nrace && H.roundType === 'nrace' ? { room: H.nrace.room } : null, catchphrase: H.catchphrase && H.roundType === 'catchphrase' ? { room: H.catchphrase.room } : null, bmo: bmoPub(),
       fm: fmPub(),
       feud: b ? { key: H.feud.qi + ':' + b.q, q: b.q, n: b.a.length, out: out, strikes: f.strikes, bank: f.awardedTo != null ? 0 : bank, awardedTo: f.awardedTo, awardedPts: f.awardedPts } : null
     };
@@ -708,6 +737,7 @@ function pqtMain() {
         H.qa.tEnd = Date.now(); var at = H.qa.idx;
         setTimeout(function () { if (H.view !== 'qa' || H.qa.type !== 'alpha' || H.qa.phase === 'reveal' || H.qa.idx !== at || H.timer.running) return; if (at + 1 < sq0() + sqN()) qaNext(1); else { toast('Last puzzle done · start the answer reveal'); renderAll(); } }, 1800);
       }
+      else if (H.roundType === 'bmo' && H.bmo && !H.bmo.done) { bmoSkip(); }
       push(); fx('end'); }
     paintTimer();
   }, 200);
@@ -763,6 +793,13 @@ function pqtMain() {
       (P.ans[tid] = P.ans[tid] || {})[i] = String(m.a == null ? '' : m.a).slice(0, 80);
       save(); clearTimeout(phoneMsg._t); phoneMsg._t = setTimeout(function () { push(); if (H.tab === 'quiz') renderTab(); }, 250);
     }
+    // Bemaamoo: a team plays a word on their turn. Scored and broadcast instantly — no reveal phase.
+    if (m.t === 'word') {
+      var tid2 = H.devs[m.dev]; if (tid2 == null || !H.teams[tid2]) return;
+      var res = bmoWord(tid2, String(m.w == null ? '' : m.w).slice(0, 40));
+      H.bmoFb = { dev: m.dev, n: m.n, res: res };
+      push(); if (H.tab === 'quiz') renderTab();
+    }
   }
   function phItem(type, it) {
     if (!it) return null;
@@ -774,6 +811,14 @@ function pqtMain() {
     if (H.round && !H.ended) o.now = { round: H.round, rounds: H.plan.length, name: GNAME[H.roundType] || '' };
     if (H.ended) o.over = true;
     o.scores = H.teams.map(function (t) { return t.score; });
+    if (H.roundType === 'bmo' && H.bmo && !H.ended) {
+      var rb = H.bmo, R = bmoRound();
+      o.on = true; o.type = 'bmo'; o.name = 'Bemaamoo';
+      o.bmo = { cat: window.BMO ? window.BMO.catName(rb.cat) : rb.cat, dictStatus: rb.dictStatus, done: rb.done, turn: rb.game.turn, R: R ? { entries: R.entries, gaps: R.gaps || [] } : null };
+      if (H.bmoFb) o.bmoFbFor = H.bmoFb;
+      var bt = H.timer; o.timer = { left: bt.running ? Math.max(0, bt.endsAt - Date.now()) : bt.remaining, running: bt.running, total: bt.total };
+      return o;
+    }
     if (!phOn() || H.ended) return o;
     var q = H.qa, list = QA[H.roundType] || [], P = phState();
     var s0 = sq0(), rel = q.idx - s0;
@@ -1050,46 +1095,102 @@ function pqtMain() {
      Maverick + Concord + Regen + Keystone) via the real game's own engine. Same embedded-iframe
      pattern as Word Race / Catchphrase, but points are added to the game score live, turn by turn,
      the moment the engine resolves a word — there’s no end-of-round “add to scores” step. ---------- */
+  /* ---------- Bemaamoo: native round, no separate room — teams answer at blaccuniversal.com/pqt/play
+     with the same game code as every other phone round (AlphaSum included). The real Bemaamoo engine
+     (window.BMO) runs the scoring; the word list is fetched once by the host and cached in BMO_DICT.
+     The per-turn clock (H.timer, same clock every round uses) is only armed once the list has actually
+     finished loading — on a slow connection teams used to lose their turn before the board even showed. */
   var BMO_CATS = window.BMO ? window.BMO.CATS : [];
+  var BMO_DICT = { cat: null, full: null, mav: null };
+  var BMO_TURN_MS = 25000;
+  function bmoFetchSet(file) {
+    return fetch('/assets/bemaamoo/words/' + file + '?v=19').then(function (r) { if (!r.ok) throw new Error('bmo dict'); return r.text(); }).then(function (t) {
+      var s = new Set(); t.split('\n').forEach(function (w) { w = w.trim(); if (w) s.add(w); }); return s;
+    });
+  }
+  function bmoLoadDict(cat) {
+    var full = window.BMO.listFile(cat, false), mav = window.BMO.hasMavList(cat) ? window.BMO.listFile(cat, true) : null;
+    Promise.all([bmoFetchSet(full), mav ? bmoFetchSet(mav) : Promise.resolve(null)]).then(function (r) {
+      if (!H.bmo || H.bmo.cat !== cat) return;   // the round moved on while this was loading
+      BMO_DICT = { cat: cat, full: r[0], mav: r[1] };
+      H.bmo.dictStatus = 'ready';
+      bmoArmTurn();
+      push(); renderAll();
+    }).catch(function () {
+      if (!H.bmo || H.bmo.cat !== cat) return;
+      H.bmo.dictStatus = 'error'; push(); renderAll();
+      toast('Could not load the word list — check the connection and try again.');
+    });
+  }
   function bmoNew() {
     if (!window.BMO) { toast('Bemaamoo did not load. Reload the page.'); return; }
     var cat = H.bmoCat || 'words_en', turns = Math.max(1, +H.bmoTurns || 4);
     var players = H.teams.slice(0, 12).map(function (t) { return { name: t.name }; });
     var G = window.BMO.create({ players: players, category: cat, limit: turns * Math.max(1, players.length) });
-    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    var T = { id: id, room: raceCode(), cat: cat, teamMeta: H.teams.slice(0, 12).map(function (t) { return { name: t.name, color: t.color }; }), game: G };
-    store('bmo_t_' + id, T);
-    H.bmo = { id: id, room: T.room, cat: cat, turns: turns, done: false };
+    H.bmo = { game: G, cat: cat, turns: turns, done: false, dictStatus: 'loading' };
+    H.timer.running = false; H.timer.remaining = 0; H.timer.total = BMO_TURN_MS;
+    bmoLoadDict(cat);
+  }
+  function bmoRound() { return H.bmo && H.bmo.game ? H.bmo.game.rounds[H.bmo.game.rounds.length - 1] : null; }
+  function bmoArmTurn() {
+    // Never while the list is still loading, and never before the host has actually put the board
+    // up on the screen — a team's clock shouldn't run while nobody can see whose turn it is yet.
+    if (!H.bmo || H.bmo.dictStatus !== 'ready' || H.bmo.done || H.view !== 'bmo') return;
+    H.timer.total = BMO_TURN_MS; H.timer.remaining = BMO_TURN_MS; H.timer.running = false;
+    timerStart();
+  }
+  function bmoFinish() {
+    H.bmo.done = true; H.timer.running = false; H.timer.remaining = 0;
+    save(); push(); renderAll(); fx('end'); toast('Bemaamoo round finished');
+  }
+  function bmoSkip() {
+    var r = H.bmo; if (!r || !r.game || r.done || r.dictStatus !== 'ready') return;
+    snap(); window.BMO.skip(r.game);
+    if (bmoRound().done) { bmoFinish(); return; }
+    save(); bmoArmTurn(); push(); renderAll();
+  }
+  // Called from phoneMsg() when a team submits a word for their turn. Returns {ok, why} or {ok:true, w, total, ...}.
+  function bmoWord(teamIdx, raw) {
+    var r = H.bmo;
+    if (!r || r.done || H.roundType !== 'bmo') return { ok: false, why: 'closed' };
+    if (r.dictStatus !== 'ready' || !BMO_DICT.full || BMO_DICT.cat !== r.cat) return { ok: false, why: 'loading' };
+    if (teamIdx !== r.game.turn) return { ok: false, why: 'turn' };
+    var chk = window.BMO.check(r.game, raw, BMO_DICT.full);
+    if (!chk.ok) return chk;
+    snap();
+    var e = window.BMO.add(r.game, raw, { mav: BMO_DICT.mav });
+    pts(e.p, e.total);
+    if (bmoRound().done) { bmoFinish(); } else { save(); bmoArmTurn(); push(); renderAll(); }
+    return { ok: true, w: e.w, total: e.total, mav: !!(e.mavs && e.mavs.length), con: !!e.con, acc: !!e.acc, key: !!e.key };
+  }
+  function bmoPub() {
+    var r = H.bmo; if (!r || H.roundType !== 'bmo') return null;
+    var R = bmoRound();
+    return { on: true, catName: window.BMO ? window.BMO.catName(r.cat) : r.cat, dictStatus: r.dictStatus, done: r.done, turn: r.game.turn, R: R ? { entries: R.entries, gaps: R.gaps || [] } : null };
   }
   function renderBmo() {
     var r = H.bmo; if (!r) return '<p class="hc-note hc-lead">Bemaamoo did not start. Restart the round.</p>';
-    var nx = nextPlanned(), out = '<p class="hc-note">' + esc(window.BMO ? window.BMO.catName(r.cat) : r.cat) + ' · ' + r.turns + ' turns each · points are added to the scoreboard live as each word is played.</p>' +
-      '<p class="hc-note">Teams join at <b>blaccuniversal.com/pqt/bemaamoo/join</b> · code <b>' + esc(r.room) + '</b></p>' +
-      '<div class="hc-row" style="margin:10px 0"><button class="pbtn' + (H.view === 'bmo' ? ' pbtn--white' : '') + '" type="button" data-bmo="show">Show on the big screen</button><button class="pbtn' + (H.view !== 'bmo' ? ' pbtn--white' : '') + '" type="button" data-bmo="intro">Back to round intro</button></div>';
+    var nx = nextPlanned(), catName = window.BMO ? window.BMO.catName(r.cat) : r.cat;
+    var out = '<p class="hc-note">' + esc(catName) + ' · ' + r.turns + ' turns each · words are checked and scored instantly as each team plays on their phone.</p>' + phJoinBox();
+    if (r.dictStatus === 'loading') out += '<p class="hc-note hc-lead">Loading the ' + esc(catName) + ' word list… the clock won’t start until this is ready.</p>';
+    else if (r.dictStatus === 'error') out += '<p class="hc-note hc-lead" style="color:#ff8f82">Could not load the word list.</p><div class="hc-row" style="margin:10px 0"><button class="pbtn" type="button" data-bmo="retry">Try again</button></div>';
+    else {
+      var R = bmoRound(), cur = H.teams[r.game.turn] || {};
+      if (!r.done) out += '<div class="bmo-head"><span class="bmo-turn" style="--c:' + esc(cur.color || '#999') + '"><i></i>' + esc(cur.name || '') + '’s turn</span><span class="bmo-timer' + (timerLeft() <= 10000 ? ' is-low' : '') + '" data-tnum>' + fmtT(timerLeft()) + '</span></div>';
+      out += '<div class="bmo-wrap">' + bmoBoardHTML(R, function (p) { return (H.teams[p] || {}).color || '#999'; }, function (p) { return tn(p); }) + '</div>';
+      if (!r.done) out += '<div class="hc-row" style="margin:10px 0"><button class="pbtn" type="button" data-bmo="skip">Skip this turn</button><button class="pbtn' + (H.view === 'bmo' ? ' pbtn--white' : '') + '" type="button" data-bmo="show">Show on the big screen</button></div>';
+    }
     if (r.done) out += '<button class="pbtn pbtn--o pbtn--lg pbtn--block hc-fin" data-gonext type="button">' + (nx ? 'Start round ' + (H.round + 1) + ' →' : 'Finish game · show winner') + '</button>';
     return out;
   }
-  function paintBmo() {
-    var box = $('[data-bmobox]'); if (!box) return;
-    var on = H.roundType === 'bmo' && H.bmo && !H.ended;
-    box.hidden = !on;
-    var f = box.querySelector('iframe'), src = on ? '/pqt/bemaamoo/host/?embed=1&t=' + encodeURIComponent(H.bmo.id) : '';
-    if (!on) { if (f) f.remove(); return; }
-    if (!f || f.getAttribute('data-src') !== src) { if (f) f.remove(); f = document.createElement('iframe'); f.className = 'hc-raceframe hc-bmoframe'; f.title = 'Bemaamoo'; f.setAttribute('data-src', src); f.src = src; box.appendChild(f); }
-  }
   function bmoAct(a) {
     var r = H.bmo; if (!r) return;
-    if (a === 'show') H.view = 'bmo';
+    if (a === 'skip') { bmoSkip(); return; }
+    if (a === 'retry') { bmoLoadDict(r.cat); renderAll(); return; }
+    if (a === 'show') { H.view = 'bmo'; bmoArmTurn(); }
     else if (a === 'intro') H.view = 'intro';
     push(); renderAll();
   }
-  window.addEventListener('message', function (e) {
-    if (e.origin !== location.origin || !e.data || e.data.bmo !== 1) return;
-    var d = e.data, f = document.querySelector('.hc-bmoframe');
-    if (d.t === 'h' && f) f.style.height = Math.max(400, d.h) + 'px';
-    if (d.t === 'score' && H.bmo && H.roundType === 'bmo' && d.team != null && d.delta) { pts(+d.team, +d.delta); save(); renderAll(); }
-    if (d.t === 'done' && H.bmo && d.id === H.bmo.id) { H.bmo.done = true; save(); renderAll(); toast('Bemaamoo round finished'); }
-  });
   function starPub() {
     var s = H.star; if (!s || H.roundType !== 'star') return null;
     var b = STAR_BEATS.filter(function (x) { return x[0] === s.preset; })[0] || STAR_BEATS[0], lv = STAR_LEVELS.filter(function (x) { return x[0] === s.level; })[0] || STAR_LEVELS[0];
@@ -1609,7 +1710,7 @@ function pqtMain() {
         '<p class="hc-note">Tap an answer to reveal it on the screen (tap again to hide). Points count towards the bank until you award them. “Reveal rest” shows the remaining answers without adding points.</p>' + skipBtn();
     } else if (tab === 'quiz') {
       $('[data-qpane]').innerHTML = renderQuiz(); var qh = $('[data-pane="quiz"] h2'); if (qh) qh.textContent = (QA_TYPES[H.roundType] || H.roundType === 'star' || H.roundType === 'race' || H.roundType === 'nrace' || H.roundType === 'catchphrase' || H.roundType === 'bmo' || H.roundType === 'pw') && !H.ended ? GNAME[H.roundType] : 'Games';
-      paintRace(); paintNRace(); paintCatchphrase(); paintBmo();
+      paintRace(); paintNRace(); paintCatchphrase();
     } else if (tab === 'cards') {
       var wa = $('[data-wtxt]'), ba = $('[data-btxt]');
       if (document.activeElement !== wa) wa.value = H.wordsTxt;

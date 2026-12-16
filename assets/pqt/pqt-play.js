@@ -3,7 +3,7 @@
   'use strict';
   var BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
   var TOPIC = 'blaccuniversal/pqt/v1/';
-  var BUILD = 11;   // must match PLAY_BUILD in pqt.js
+  var BUILD = 12;   // must match PLAY_BUILD in pqt.js
   // When the host runs a newer build, screens and phones reload themselves to match it.
   function follow(b, mine) {
     if (!b || b <= mine) return;
@@ -88,6 +88,53 @@
   }
   function tleft() { return !S || !S.timer ? 1 : S.timer.running ? Math.max(0, S._end - Date.now()) : S.timer.left; }
   function timeUp() { return S && S.timer && tleft() <= 0; }
+  /* ---------- Bemaamoo: the real board, built the same way as on the host/screen ---------- */
+  function bmoBoard(R, teams) {
+    if (!R) return '<div class="rows"></div>';
+    var mav = {};
+    (R.entries || []).forEach(function (e) { (e.mavs || []).forEach(function (m) { for (var r = m.from; r <= m.to; r++) mav[r + ':' + m.col] = 1; }); });
+    var gaps = (R.gaps || []).slice(), gi = 0, seq = 0, h = '<div class="rows">';
+    function colorOf(p) { return (teams[p] || {}).color || '#999'; }
+    function nameOf(p) { return (teams[p] || {}).name || ''; }
+    var entries = R.entries || [];
+    for (var i = 0; i <= entries.length; i++) {
+      while (gi < gaps.length && gaps[gi].a <= i) { var g = gaps[gi]; seq++; h += '<div class="row row--skip"><span class="row__n"><i style="background:' + colorOf(g.p) + '"></i>' + seq + '</span><span class="row__pts row__pts--skip">' + esc(nameOf(g.p)) + ' skipped</span></div>'; gi++; }
+      if (i === entries.length) break;
+      var e = entries[i]; seq++;
+      var cls = 'row' + (e.con ? ' is-con' : '') + (e.acc ? ' is-acc' : '') + (i === entries.length - 1 ? ' is-last' : '');
+      h += '<div class="' + cls + '"><span class="row__n"><i style="background:' + colorOf(e.p) + '"></i>' + seq + '</span>';
+      for (var c = 0; c < e.w.length; c++) h += '<span class="cell' + (mav[i + ':' + (c + 1)] ? ' is-mav' : '') + '" style="--i:' + c + '">' + esc(e.w[c]) + '</span>';
+      var tags = '';
+      if (e.mavs && e.mavs.length) tags += '<span class="tag tag--mav" title="Maverick">M</span>';
+      if (e.con) tags += '<span class="tag tag--con" title="Concord">C</span>';
+      if (e.acc) tags += '<span class="tag tag--acc" title="Regen">R</span>';
+      if (e.key) tags += '<span class="tag tag--key" title="Keystone">K</span>';
+      h += '<span class="row__pts">+' + e.total + tags + '</span></div>';
+    }
+    return h + '</div>';
+  }
+  function bmoWhy(w) {
+    return { empty: 'Type a word first.', short: 'Too short.', long: 'Too long.', repeat: 'That word’s already on the board.', unknown: 'Not in the word list.', order: 'Doesn’t fit the letter rule.', letter: 'Doesn’t fit the letter rule.', done: 'This round is over.', turn: 'Not your turn.', loading: 'The board isn’t ready yet — try again in a moment.', closed: 'This round isn’t live right now.' }[w] || 'Couldn’t play that word.';
+  }
+  var bmoDraft = '', bmoFbMsg = null, bmoFbT = null, bmoShownN = 0, bmoSentN = 0;
+  function renderBmoPhone(t) {
+    var b = S.bmo || {}, out = head(t);
+    if (b.dictStatus !== 'ready') {
+      out += '<p class="eyebrow pp-k">' + esc(b.cat || 'Bemaamoo') + '</p><h1 class="pp-h">Loading the word list…</h1><p class="pp-sub">Hang tight — the board shows up here once it’s ready.</p>';
+      root.innerHTML = '<div class="pp-card pp-game">' + out + '</div>'; return;
+    }
+    var turnTeam = S.teams[b.turn], mine = !b.done && turnTeam && t && b.turn === t.i;
+    out += '<p class="eyebrow pp-k">' + esc(b.cat || '') + '</p>';
+    out += '<div class="pp-bmo__turn"' + (turnTeam ? ' style="--c:' + esc(turnTeam.color) + '"' : '') + '><i></i>' + (b.done ? 'Round finished' : mine ? 'Your turn — type a word' : (turnTeam ? esc(turnTeam.name) + '’s turn' : '')) + (b.done ? '' : ' · <span class="pp-timer" data-timer></span>') + '</div>';
+    if (mine) out += '<form class="pp-bmo__ans" data-bmoans><input class="hc-input" name="w" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Type a word" value="' + esc(bmoDraft) + '"><button class="pbtn pbtn--white" type="submit">Play</button></form>';
+    if (bmoFbMsg) out += '<p class="pp-bmo__fb ' + (bmoFbMsg.ok ? 'is-ok' : 'is-no') + '">' + esc(bmoFbMsg.text) + '</p>';
+    out += '<div class="bmo-wrap" style="margin-top:16px">' + bmoBoard(b.R, S.teams) + '</div>';
+    var focus = mine && document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-bmoans]');
+    var typed = focus ? document.activeElement.value : null;
+    root.innerHTML = '<div class="pp-card pp-game pp-bmo">' + out + '</div>';
+    if (typed != null) { var inp = root.querySelector('[data-bmoans] input'); if (inp) { inp.value = typed; inp.focus(); } }
+  }
+  function sendWord(w) { var n = Date.now(); bmoSentN = n; send({ t: 'word', dev: dev, w: w, n: n }); }
   function alphaLocked(q, v) {
     return '<div class="pp-asb pp-asb--done">' + (v ? asLive(q, v) : '<div class="pp-lrow"><span class="pp-lbox-ghost">_ _ _ _</span></div>') +
       '<p class="pp-lock">' + (v ? 'Answer locked in' : 'Time’s up · no answer') + '<span>Next puzzle when the time runs out.</span></p></div>';
@@ -107,6 +154,7 @@
       root.innerHTML = '<div class="pp-card pp-game">' + head(t) + '<p class="eyebrow pp-k">' + esc(msg[0]) + '</p><h1 class="pp-h">' + (S.over ? 'That’s a wrap.' : S.now ? 'Eyes on the screen.' : 'You’re in.') + '</h1><p class="pp-sub">' + esc(msg[1]) + '</p>' + board + '</div>';
       return;
     }
+    if (S.type === 'bmo') { renderBmoPhone(t); return; }
     if (S.rk !== rk) { rk = S.rk; try { ans = JSON.parse(ls('pqt_play_ans:' + rk) || '{}'); } catch (e) { ans = {}; } }
     var unit = S.type === 'alpha' ? 'Puzzle' : 'Question', out = head(t);
     if (S.phase === 'reveal') {
@@ -199,7 +247,15 @@
         var nMine = Object.keys(ans).filter(function (k) { return ans[k]; }).length;
         if ((S.count && S.count[t.i] || 0) < nMine) Object.keys(ans).forEach(function (k) { if (ans[k] && Date.now() - (sentT[k] || 0) > 3000) sendAns(k); });
       }
-      var h = JSON.stringify([S.on, S.rk, S.phase, S.cur, S.type === 'alpha' && timeUp(), S.on ? 0 : [S.scores, S.now, S.over], (S.qs || []).length, (S.rev || []).length, S.res && t ? S.res[t.i] : 0, t && t.name, t && t.color]);
+      if (S.bmoFbFor && S.bmoFbFor.dev === dev && S.bmoFbFor.n !== bmoShownN) {
+        bmoShownN = S.bmoFbFor.n;
+        var r = S.bmoFbFor.res || {};
+        bmoFbMsg = r.ok ? { ok: true, text: '“' + r.w + '” · +' + r.total + (r.mav ? ' · Maverick' : '') + (r.con ? ' · Concord' : '') + (r.acc ? ' · Regen' : '') + (r.key ? ' · Keystone' : '') } : { ok: false, text: bmoWhy(r.why) };
+        if (r.ok) { bmoDraft = ''; }
+        clearTimeout(bmoFbT); bmoFbT = setTimeout(function () { bmoFbMsg = null; render(); }, 3200);
+      }
+      var h = JSON.stringify([S.on, S.rk, S.phase, S.cur, S.type === 'alpha' && timeUp(), S.on ? 0 : [S.scores, S.now, S.over], (S.qs || []).length, (S.rev || []).length, S.res && t ? S.res[t.i] : 0, t && t.name, t && t.color,
+        S.type === 'bmo' ? [S.bmo && S.bmo.turn, S.bmo && S.bmo.dictStatus, S.bmo && S.bmo.R && S.bmo.R.entries.length, S.bmo && S.bmo.done, bmoFbMsg] : 0]);
       if (h !== lastHash) { lastHash = h; render(); } else paintTimer();
   }
   function start() {
@@ -210,6 +266,8 @@
     else link(me.code);
   }
   root.addEventListener('submit', function (e) {
+    var bf = e.target.closest('[data-bmoans]');
+    if (bf) { e.preventDefault(); var w = bf.w.value.replace(/[^A-Za-z]/g, '').toUpperCase(); if (!w) return; sendWord(w); bf.w.value = ''; bmoDraft = ''; return; }
     var f = e.target.closest('[data-ans]'); if (!f) return; e.preventDefault();
     var i = f.getAttribute('data-ans'), v = f.a.value.replace(/\s+/g, ' ').trim().slice(0, 80);
     if (f.classList.contains('pp-ans--as')) {
@@ -227,7 +285,9 @@
     var i = +inp.closest('[data-ans]').getAttribute('data-ans'), q = (S.qs || [])[i]; if (q) box.innerHTML = asLive(q, inp.value);
   }
   root.addEventListener('input', function (e) {
-    var inp = e.target; if (!inp.closest || !inp.closest('.pp-ans--as')) return;
+    var inp = e.target;
+    if (inp.closest && inp.closest('[data-bmoans]')) { bmoDraft = inp.value; return; }
+    if (!inp.closest || !inp.closest('.pp-ans--as')) return;
     var v = inp.value.toUpperCase().replace(/[^A-Z]/g, ''); if (v !== inp.value) inp.value = v;
     paintBlanks(inp);
   });
