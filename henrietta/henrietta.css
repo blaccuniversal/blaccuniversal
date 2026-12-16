@@ -1,0 +1,41 @@
+/* HENRIETTA — scoped to .hn. Reuses the site's base (style.css) for nav/
+   footer/.field/.btn, and market.css's .mk-rel modal shell for the open
+   letter. Everything here stays black/white — the warmth comes from the
+   serif type and the restraint, not from color. */
+
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..400;1,6..72,300..400&display=swap');
+
+/* ---- gate ---- */
+.hn-gate{max-width:380px;margin:0 auto;padding:clamp(70px,14vw,130px) 0;text-align:center}
+.hn-gate .eyebrow{color:#7a7a7a}
+.hn-gate h1{font-family:'Newsreader',serif;font-style:italic;font-weight:400;font-size:clamp(28px,4vw,38px);letter-spacing:0;margin:16px 0 12px}
+.hn-gate p{color:#a8a8a8;font-size:14.5px;line-height:1.65;margin:0 0 28px}
+.hn-gate form{display:flex;flex-direction:column;gap:14px;text-align:left}
+.hn-gate .btn{justify-content:center;width:100%}
+.hn-err{color:#ff6a5c;font-size:13px;margin-top:12px}
+.field.is-no input{border-color:#6b2c22;animation:hnShake .4s}
+@keyframes hnShake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+/* ---- library ---- */
+.hn-doc{max-width:600px;margin:0 auto;padding:clamp(48px,8vw,80px) 0 80px}
+.hn-doc .eyebrow{color:#7a7a7a}
+.hn-doc h1{font-family:'Newsreader',serif;font-style:italic;font-weight:400;font-size:clamp(32px,5vw,46px);letter-spacing:0;margin:14px 0 36px}
+.hn-list{list-style:none;margin:0;padding:0;border-top:1px solid #1a1a1a}
+.hn-item{border-bottom:1px solid #1a1a1a}
+.hn-item__btn{display:block;width:100%;text-align:left;background:none;border:0;padding:22px 2px;cursor:pointer;color:inherit;font:inherit}
+.hn-item__btn:hover .hn-item__x{color:#fff}
+.hn-item__date{display:block;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7a7a7a;margin-bottom:8px}
+.hn-item__x{display:block;font-family:'Newsreader',serif;font-size:17px;line-height:1.55;color:#cfcfcf;transition:color .2s;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hn-empty{color:#7a7a7a;font-size:14.5px;padding:22px 2px}
+
+/* ---- open letter (reuses .mk-rel / .mk-rel__c / .mk-rel__x) ---- */
+.mk-rel__c--letter{max-width:600px;padding:clamp(34px,6vw,48px) clamp(26px,6vw,46px) 40px}
+.hn-letter__date{display:block;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7a7a7a;margin:0 0 20px}
+.hn-letter p{font-family:'Newsreader',serif;font-size:clamp(16px,2vw,18px);line-height:1.8;color:#e4e4e4;margin:0 0 20px}
+.hn-letter p:last-child{margin-bottom:0}
+.hn-letter p:first-child{font-style:italic;color:#fff}
+
+@media (max-width:560px){
+  .hn-item__btn{padding:18px 2px}
+}
