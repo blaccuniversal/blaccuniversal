@@ -28,7 +28,7 @@ window.HB_CONTRACT = {
       '<p>This is a financing arrangement, not an equity investment. The Investor receives no ownership, equity, shares or management rights in HUSTLBRK or BLACC Universal under this Agreement.</p>' +
 
       '<h2>3. Term</h2>' +
-      '<p>The term of this Agreement is six (6) months, beginning ' + f.investDate + ' and ending <strong>' + f.repayDate + '</strong>.</p>' +
+      '<p>The term of this Agreement begins on ' + f.investDate + ' and runs for six (6) months. Repayment falls due on the first day of the month that follows the six-month mark — for this Agreement, that date is <strong>' + f.repayDate + '</strong>.</p>' +
 
       '<h2>4. Return and Repayment</h2>' +
       '<p>HUSTLBRK agrees to repay the Investor the Principal in full, together with a fixed return of 15% of the Principal, calculated once over the Term (not monthly, not compounding).</p>' +

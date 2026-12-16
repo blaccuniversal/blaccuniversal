@@ -61,6 +61,12 @@
     if (r.getDate() !== day) r.setDate(0); // handle month-length edge cases
     return r;
   }
+  // repayment rule: first day of the month AFTER the six-month mark
+  // (e.g. invest 16 Dec 2026 -> six-month mark 16 Jun 2027 -> repay 1 Jul 2027)
+  function repayDateFor(investDate) {
+    var sixMo = addMonths(investDate, 6);
+    return new Date(sixMo.getFullYear(), sixMo.getMonth() + 1, 1);
+  }
 
   if (genForm) {
     genForm.addEventListener('submit', function (ev) {
@@ -75,7 +81,7 @@
       document.getElementById('ct-form-err').hidden = true;
 
       var investDate = new Date(investDateVal + 'T00:00:00');
-      var repayDate = addMonths(investDate, 6);
+      var repayDate = repayDateFor(investDate);
       var returnAmt = amount * 0.15;
       var totalAmt = amount + returnAmt;
 
