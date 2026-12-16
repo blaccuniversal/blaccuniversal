@@ -1,10 +1,10 @@
 /* HUSTLBRK contract generator — template + fill-in logic.
-   IS_REVIEWED: flip to true once the wording below has actually been
-   checked by a lawyer. While false, every generated agreement carries
-   a visible draft warning (on screen AND on the printed/PDF copy) so
-   an unreviewed draft can't accidentally go out looking final. */
+   IS_REVIEWED: true once a lawyer has checked the current wording
+   (confirmed 16 Dec 2026, covering sections 6, 7 and 8). If the
+   wording below changes again, flip this back to false until the new
+   version has been reviewed too — the draft warning returns automatically. */
 window.HB_CONTRACT = {
-  IS_REVIEWED: false,
+  IS_REVIEWED: true,
 
   render: function (f) {
     // f: { investorName, amount, investDate, repayDate, returnAmt, totalAmt, generatedAt }
@@ -42,10 +42,10 @@ window.HB_CONTRACT = {
       '<h2>6. Repayment Guarantee</h2>' +
       '<p>Repayment of the Principal and the 15% Return under this Agreement is <strong>not contingent on the performance of HUSTLBRK’s events business</strong>. Whether or not those events generate the revenue anticipated, HUSTLBRK is obligated to repay the Investor the full Total due set out in Section 4, on or before the date given in Section 3. HUSTLBRK bears the business risk of this arrangement; the Investor does not.</p>' +
 
-      '<h2>7. If Repayment Is Delayed <span class="ct-flag">[drafted — not yet lawyer-reviewed]</span></h2>' +
+      '<h2>7. If Repayment Is Delayed</h2>' +
       '<p>HUSTLBRK maintains a dedicated reserve fund, held separately from event operating funds, specifically to ensure the Principal and Return are repaid on the date given in Section 3 regardless of individual event performance. In the unlikely event that repayment is still delayed, HUSTLBRK will notify the Investor in writing within seven (7) days of the due date and agree a revised repayment date with the Investor.</p>' +
 
-      '<h2>8. Governing Law and Disputes <span class="ct-flag">[drafted — not yet lawyer-reviewed]</span></h2>' +
+      '<h2>8. Governing Law and Disputes</h2>' +
       '<p>This Agreement is governed by the laws of the Federal Republic of Nigeria. Any dispute arising from this Agreement will first be discussed in good faith between the Parties; if not resolved within thirty (30) days, either Party may refer it to the courts of Oyo State, Nigeria.</p>' +
 
       '<h2>9. Entire Agreement</h2>' +
