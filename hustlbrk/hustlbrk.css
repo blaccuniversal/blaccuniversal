@@ -161,6 +161,8 @@
 .inv-progress__track{height:5px;background:#1a1a1a;border-radius:3px;overflow:hidden}
 .inv-progress__fill{height:100%;background:#fff;border-radius:3px}
 .inv-progress__pct{margin:8px 0 0;font-size:12px;color:#7a7a7a}
+.inv-return-hint{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:#a8a8a8}
+.inv-return-hint strong{color:#fff;font-weight:500}
 /* event-page "Register now" CTA: the shared .mk-live grid leaves a big
    empty gap between the text and the arrow badge when, as here, the
    button spans a narrow full-width sidebar with short text. Pull them

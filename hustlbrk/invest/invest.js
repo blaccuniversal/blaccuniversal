@@ -58,6 +58,23 @@
     });
   }
 
+  // live return estimate — matches the 15% / six-month terms in section 01
+  var RETURN_RATE = 0.15;
+  var amountInput = document.getElementById('ii-amount');
+  var returnHint = document.getElementById('ii-return-hint');
+  function fmtNaira(n) { return '₦' + Math.round(n).toLocaleString('en-NG'); }
+  if (amountInput && returnHint) {
+    amountInput.addEventListener('input', function () {
+      var digits = amountInput.value.replace(/[^\d.]/g, '');
+      var amount = parseFloat(digits);
+      if (!amount || amount <= 0) { returnHint.hidden = true; return; }
+      var gain = amount * RETURN_RATE;
+      var total = amount + gain;
+      returnHint.innerHTML = 'At the 15% / six-month terms, that’s <strong>' + fmtNaira(gain) + '</strong> in returns — <strong>' + fmtNaira(total) + '</strong> back in total.';
+      returnHint.hidden = false;
+    });
+  }
+
   var iform = document.getElementById('inv-interest-form');
   if (iform) {
     iform.addEventListener('submit', function (ev) {
