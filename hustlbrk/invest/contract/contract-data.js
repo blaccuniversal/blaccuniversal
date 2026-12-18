@@ -1,9 +1,10 @@
 /* HUSTLBRK contract generator — template + fill-in logic.
    IS_REVIEWED: true once a lawyer has checked the current wording
    (confirmed 16 Dec 2026, covering sections 6, 7 and 8; the investor-
-   priority paragraph added to section 6 on 18 Dec 2026 was added under
-   the same lawyer's advisement, per Bemshima, so the flag was left
-   true). If the wording below changes again without that cover, flip
+   priority and fixed-repayment-date paragraphs added to section 6 on
+   18 Dec 2026 were added under the same lawyer's advisement, per
+   Bemshima, so the flag was left true). If the wording below changes
+   again without that cover, flip
    this back to false until the new version has been reviewed too —
    the draft warning returns automatically. */
 window.HB_CONTRACT = {
@@ -60,6 +61,7 @@ window.HB_CONTRACT = {
 
       '<h2>6. Repayment Guarantee &amp; Investor Priority</h2>' +
       '<p>Repayment of the Principal and the 15% Return under this Agreement is <strong>not contingent on the performance of HUSTLBRK’s events business</strong>. Whether or not those events generate the revenue anticipated, HUSTLBRK is obligated to repay the Investor the full Total due set out in Section 4, on or before the date given in Section 3. HUSTLBRK bears the business risk of this arrangement; the Investor does not.</p>' +
+      '<p>Repayment falls due strictly on the date given in Section 3, not before. HUSTLBRK retains sole discretion to repay the Investor ahead of that date where its events business has generated sufficient profit sooner than anticipated, but is under no obligation to do so, and the Investor may not demand repayment before the date given in Section 3.</p>' +
       '<p>Repayment of the Investor under this Agreement takes strict priority over any drawing, profit distribution or discretionary reinvestment by the Principal or BLACC Universal Collective Ltd. out of HUSTLBRK’s revenue. HUSTLBRK will not apply funds to founder drawings, profit distributions or discretionary reinvestment ahead of settling amounts owed to the Investor under this Agreement.</p>' +
 
       '<h2>7. If Repayment Is Delayed</h2>' +
