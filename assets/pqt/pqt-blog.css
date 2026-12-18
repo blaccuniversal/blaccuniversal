@@ -46,3 +46,31 @@
   .qbl-card{padding:18px}
   .qbl-art__foot{flex-direction:column;align-items:flex-start}
 }
+
+/* comments */
+.qbl-cm{margin-top:clamp(40px,6vw,64px)}
+.qbl-cm__h{display:flex;align-items:baseline;gap:10px;margin:0 0 20px;font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#cfcfcf}
+.qbl-cm__form{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #1f1f1f;border-radius:2px;transition:border-color .2s}
+.qbl-cm__form:focus-within{border-color:#3a3a3a}
+.qbl-cm__in{width:100%;padding:12px 14px;border:1px solid #222;border-radius:2px;background:#050505;color:#fff;font:inherit;font-size:16px;outline:0;transition:border-color .2s}
+.qbl-cm__in:focus{border-color:#fff}
+.qbl-cm__in::placeholder{color:#6a6a6a}
+.qbl-cm__ta{min-height:52px;resize:vertical;line-height:1.55;transition:min-height .25s,border-color .2s}
+.qbl-cm__form.is-open .qbl-cm__ta{min-height:110px}
+.qbl-cm__hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.qbl-cm__row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.qbl-cm__note{font-size:13px;color:#7a7a7a}
+.qbl-cm__note.is-bad{color:#e8a0a0}
+.qbl-cm__go{flex:none;height:42px;padding:0 22px;border:0;border-radius:2px;background:var(--o2);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s}
+.qbl-cm__go:hover{background:var(--o)}
+.qbl-cm__go:disabled{opacity:.6;cursor:default}
+.qbl-cm__list{margin:20px 0 0;padding:0;list-style:none}
+.qbl-cm__i{padding:18px 0;border-bottom:1px solid #161616}
+.qbl-cm__i.is-new{animation:qblUp .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes qblUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.qbl-cm__by{display:flex;align-items:baseline;gap:10px;margin:0 0 6px;font-size:14px}
+.qbl-cm__by b{font-weight:600;color:#fff}
+.qbl-cm__by time{font-size:12px;color:#6f6f6f}
+.qbl-cm__del{margin-left:auto;padding:0;border:0;background:none;color:#e8a0a0;font:inherit;font-size:12px;cursor:pointer}
+.qbl-cm__t{margin:0;font-size:16px;line-height:1.65;color:#cfcfcf;white-space:pre-wrap;overflow-wrap:anywhere}
+.qbl-cm__empty{margin:20px 0 0;font-size:14px;color:#7a7a7a}

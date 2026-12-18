@@ -66,7 +66,7 @@ def shell(title, desc, url, main, ogtype='website', headx=''):
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://zpdwbajmwmiafosdbttp.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>%s</title>
@@ -129,9 +129,20 @@ for i, m in enumerate(posts):
         <span class="qbl-by">Written by <b>%s</b></span>
         %s
       </footer>
+      <section class="qbl-cm" data-comments data-post="%s" aria-labelledby="cm-%s">
+        <h2 class="qbl-cm__h" id="cm-%s"><span data-cm-count>Comments</span></h2>
+        <form class="qbl-cm__form" data-cm-form novalidate>
+          <input class="qbl-cm__in" name="name" maxlength="40" autocomplete="nickname" placeholder="Your name" aria-label="Your name" required>
+          <textarea class="qbl-cm__in qbl-cm__ta" name="body" maxlength="1000" rows="3" placeholder="Join the conversation" aria-label="Your comment" required></textarea>
+          <input class="qbl-cm__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="qbl-cm__row"><span class="qbl-cm__note" data-cm-note>Be kind. No links.</span><button class="qbl-cm__go" type="submit">Post</button></div>
+        </form>
+        <ol class="qbl-cm__list" data-cm-list></ol>
+        <p class="qbl-cm__empty" data-cm-empty hidden>No comments yet. Start the conversation.</p>
+      </section>
     </article>
     %s
-  </main>''' % (BACK_ARROW, e(m['category']), e(m['title']), meta(m), stat_html(m), render_body(m['blocks']), e(m['author']), share(url, m['title']), more)
+  </main>''' % (BACK_ARROW, e(m['category']), e(m['title']), meta(m), stat_html(m), render_body(m['blocks']), e(m['author']), share(url, m['title']), m['slug'], m['slug'], m['slug'], more)
     headx = '\n<meta property="article:published_time" content="%s">\n<meta name="author" content="%s">\n<script type="application/ld+json">%s</script>' % (m['date'].isoformat(), e(m['author']), ld.replace('</', '<\\/'))
     write('pqt/blog/%s/index.html' % m['slug'], shell(m['title'] + ' · PQT Blog', m['excerpt'], url, main, 'article', headx))
 
