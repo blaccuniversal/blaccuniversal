@@ -10,7 +10,7 @@
   });
 })();
 
-/* comments (same Supabase project the main site blog uses; posts are namespaced "pqt:<slug>" so the two never mix) */
+/* comments (same Supabase project and table the main site blog uses, keyed by the post slug — unprefixed, same as the main blog) */
 (function () {
   var box = document.querySelector('[data-comments]'); if (!box) return;
   var API = 'https://zpdwbajmwmiafosdbttp.supabase.co/rest/v1/', KEY = 'sb_publishable_6Dk87prusQ4Trx6TRlI6Zw_40OLN61A';
@@ -29,7 +29,7 @@
     var c = prompt('Owner code'); if (c) ls('qbl_mod', c.trim().toUpperCase());
     history.replaceState(history.state, '', location.pathname);
   }
-  var post = 'pqt:' + box.getAttribute('data-post'), list = box.querySelector('[data-cm-list]'), empty = box.querySelector('[data-cm-empty]');
+  var post = box.getAttribute('data-post'), list = box.querySelector('[data-cm-list]'), empty = box.querySelector('[data-cm-empty]');
   var count = box.querySelector('[data-cm-count]'), form = box.querySelector('[data-cm-form]'), note = box.querySelector('[data-cm-note]');
   var name = form.elements.name, body = form.elements.body, btn = form.querySelector('button'), mod = ls('qbl_mod'), n = 0;
   name.value = ls('qbl_name') || '';
