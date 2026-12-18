@@ -75,7 +75,7 @@
         list.insertBefore(item(c, true), list.firstChild); n++; setCount();
         body.value = ''; say('Posted. Thanks for joining in.');
       })
-      .catch(function (err) { say(MSG[err.message] || 'Couldn\u2019t post that. Try again.', true); })
+      .catch(function (err) { say(MSG[err.message] || ('Couldn\u2019t post that \u2014 ' + String((err && err.message) || 'unknown error').slice(0, 180)), true); })
       .then(function () { btn.disabled = false; btn.textContent = 'Post'; });
   });
 })();
