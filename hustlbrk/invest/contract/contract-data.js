@@ -1,10 +1,12 @@
 /* HUSTLBRK contract generator — template + fill-in logic.
    IS_REVIEWED: true once a lawyer has checked the current wording
    (confirmed 16 Dec 2026, covering sections 6, 7 and 8; the investor-
-   priority and fixed-repayment-date paragraphs added to section 6 on
-   18 Dec 2026 were added under the same lawyer's advisement, per
-   Bemshima, so the flag was left true). If the wording below changes
-   again without that cover, flip
+   priority and fixed-repayment-date paragraphs added to section 6,
+   section 7 reworded to drop the delayed-repayment language in favour
+   of a flat reserve-fund guarantee, and section 8's venue widened from
+   Oyo State to any competent Nigerian court, all made 18 Dec 2026
+   under the same lawyer's advisement, per Bemshima, so the flag was
+   left true). If the wording below changes again without that cover, flip
    this back to false until the new version has been reviewed too —
    the draft warning returns automatically. */
 window.HB_CONTRACT = {
@@ -64,11 +66,11 @@ window.HB_CONTRACT = {
       '<p>Repayment falls due strictly on the date given in Section 3, not before. HUSTLBRK retains sole discretion to repay the Investor ahead of that date where its events business has generated sufficient profit sooner than anticipated, but is under no obligation to do so, and the Investor may not demand repayment before the date given in Section 3.</p>' +
       '<p>Repayment of the Investor under this Agreement takes strict priority over any drawing, profit distribution or discretionary reinvestment by the Principal or BLACC Universal Collective Ltd. out of HUSTLBRK’s revenue. HUSTLBRK will not apply funds to founder drawings, profit distributions or discretionary reinvestment ahead of settling amounts owed to the Investor under this Agreement.</p>' +
 
-      '<h2>7. If Repayment Is Delayed</h2>' +
-      '<p>HUSTLBRK maintains a dedicated reserve fund, held separately from event operating funds, specifically to ensure the Principal and Return are repaid on the date given in Section 3 regardless of individual event performance. In the unlikely event that repayment is still delayed, HUSTLBRK will notify the Investor in writing within seven (7) days of the due date and agree a revised repayment date with the Investor.</p>' +
+      '<h2>7. Reserve Fund Guarantee</h2>' +
+      '<p>HUSTLBRK maintains a dedicated reserve fund, held separately from event operating funds and earmarked specifically to ensure the Principal and Return are paid to the Investor in full on the date given in Section 3, regardless of individual event performance. This reserve exists precisely so that there is no delay in repayment.</p>' +
 
       '<h2>8. Governing Law and Disputes</h2>' +
-      '<p>This Agreement is governed by the laws of the Federal Republic of Nigeria. Any dispute arising from this Agreement will first be discussed in good faith between the Parties; if not resolved within thirty (30) days, either Party may refer it to the courts of Oyo State, Nigeria.</p>' +
+      '<p>This Agreement is governed by the laws of the Federal Republic of Nigeria. Any dispute arising from this Agreement will first be discussed in good faith between the Parties; if not resolved within thirty (30) days, either Party may refer it to a court of competent jurisdiction in Nigeria.</p>' +
 
       '<h2>9. Entire Agreement</h2>' +
       '<p>This Agreement, together with any signed amendment, is the entire agreement between the Parties regarding this investment and supersedes any prior discussion.</p>' +

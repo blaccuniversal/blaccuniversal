@@ -37,6 +37,8 @@
 @media print{
   body *{visibility:hidden}
   .ct-doc,.ct-doc *{visibility:visible}
+  .page{overflow:visible!important}
+  html,body{height:auto!important;overflow:visible!important}
   .ct-doc{position:absolute;left:0;top:0;width:100%;border:0;background:#fff;color:#111;padding:0}
   .ct-doc h1,.ct-doc h2{color:#000}
   .ct-doc p,.ct-doc .ct-sign p{color:#222}
