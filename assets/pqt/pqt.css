@@ -771,6 +771,7 @@ button.hc-status:hover{border-color:#2a2a2a;color:#cfcfcf}
 .lb-mv--up{color:#5ad18f}
 .lb-mv--dn{color:#ff6a6a}
 .lb-mv--new{color:#d4a64a;font-size:11px;letter-spacing:.08em}
+.lb-champ{display:inline-block;margin-left:10px;padding:2px 7px;border:1px solid #4a3a1a;border-radius:2px;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#d4a64a;vertical-align:middle}
 .lb-list li:not(.lb-row){display:none}
 .lb-gw{margin:0 0 14px;padding:0 0 16px;border-bottom:1px solid #2a2a2a}
 .lb-gw h2{margin:0;font-weight:700;font-size:clamp(32px,9vw,58px);letter-spacing:-.02em;line-height:1;text-transform:uppercase;color:#e9e6df}

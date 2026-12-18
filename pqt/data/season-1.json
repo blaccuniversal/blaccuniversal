@@ -353,6 +353,99 @@
           "points": 19
         }
       ]
+    },
+    {
+      "week": 10,
+      "date": "2026-12-03",
+      "results": [
+        {
+          "team": "Quiztopher Knowlan",
+          "points": 50,
+          "players": [
+            "Ben Obasa",
+            "Bunmi Oye",
+            "Darien",
+            "Israel",
+            "Joyce",
+            "Major",
+            "Marleen",
+            "Milo",
+            "Oluwaseun Oye",
+            "Sophie"
+          ]
+        },
+        {
+          "team": "Minions",
+          "points": 47
+        },
+        {
+          "team": "Sages",
+          "points": 41
+        },
+        {
+          "team": "We Just Met",
+          "points": 38
+        }
+      ]
+    },
+    {
+      "week": 11,
+      "date": "2026-12-10",
+      "results": [
+        {
+          "team": "We Just Met",
+          "points": 43,
+          "players": [
+            "Dennis",
+            "Eucharia",
+            "Lade",
+            "Oluwadamilola",
+            "Scofield"
+          ]
+        },
+        {
+          "team": "Minions",
+          "points": 41
+        },
+        {
+          "team": "Quiztopher Knowlan",
+          "points": 40
+        },
+        {
+          "team": "Sages",
+          "points": 40
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "date": "2026-12-17",
+      "results": [
+        {
+          "team": "We Just Met",
+          "points": 55,
+          "players": [
+            "Dennis",
+            "Dimma O.",
+            "Eucharia",
+            "Ibukun",
+            "Lade"
+          ]
+        },
+        {
+          "team": "Quiztopher Knowlan",
+          "points": 53
+        },
+        {
+          "team": "Sages",
+          "points": 44
+        },
+        {
+          "team": "Minions",
+          "points": 42
+        }
+      ]
     }
-  ]
+  ],
+  "ended": true
 }

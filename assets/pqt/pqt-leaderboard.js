@@ -57,8 +57,8 @@
       var body = $('[data-lb-body]');
       if (mode === 'all') {
         var w = Math.max.apply(null, C.rows.map(function (t) { return f2(t.total).length; }));
-        body.innerHTML = '<p class="lb-sub"><span>After Gameweek ' + C.after + '</span></p>' +
-          '<ol class="lb-list">' + C.rows.map(function (t, i) { return '<li class="lb-row' + (i === 0 ? ' is-top' : '') + '"><span class="lb-n">' + t.rank + '</span><span class="lb-t">' + esc(t.name) + '</span>' + moveHtml(t) + '<b class="lb-p">' + f2(t.total) + '</b></li>'; }).join('') + '</ol>' +
+        body.innerHTML = '<p class="lb-sub"><span>' + (S.ended ? 'Season complete · final standings' : 'After Gameweek ' + C.after) + '</span></p>' +
+          '<ol class="lb-list">' + C.rows.map(function (t, i) { return '<li class="lb-row' + (i === 0 ? ' is-top' : '') + '"><span class="lb-n">' + t.rank + '</span><span class="lb-t">' + esc(t.name) + (S.ended && i === 0 ? '<span class="lb-champ">Champion</span>' : '') + '</span>' + (S.ended ? '<span class="lb-mv"></span>' : moveHtml(t)) + '<b class="lb-p">' + f2(t.total) + '</b></li>'; }).join('') + '</ol>' +
           '<details class="lb-fx"><summary><i class="lb-math lb-fxl">fx</i><b class="lb-math"><var>W</var> = (<var>P</var> × <var>B</var>) + (<var>S</var> × 0.25)</b><em>How it works</em></summary><dl>' +
           '<div><dt class="lb-math"><var>P</var></dt><dd>Raw points the team earned that week.</dd></div>' +
           '<div><dt class="lb-math"><var>B</var></dt><dd>Entry boost for teams that join late: 1 + weeks missed ÷ ' + (S.length || 12) + '. Only on a team’s first week.</dd></div>' +
