@@ -186,6 +186,20 @@
 .mk-rel__c--event h3{font-size:26px;margin-top:2px}
 .mk-rel__c--event .mk-act{margin-top:6px}
 
+/* Event photo shown at the top of the popup when one's been set (falls back
+   to nothing — no placeholder — when an event has no photo yet). */
+.hb-evm__img{display:block;margin:14px calc(-1 * clamp(20px,5vw,32px)) 18px;aspect-ratio:16/10;overflow:hidden;background:#0a0a0a}
+.hb-evm__img img{width:100%;height:100%;object-fit:cover}
+
+/* Share row — same X / WhatsApp / copy-link pattern as the blog, squared
+   off (2px radius) rather than circular to match HUSTLBRK's own buttons. */
+.hb-share{position:relative;display:flex;align-items:center;gap:6px;margin-top:4px}
+.hb-share__b{width:40px;height:40px;display:grid;place-items:center;padding:0;border:1px solid #2a2a2a;border-radius:2px;background:none;color:#cfcfcf;cursor:pointer;transition:border-color .2s,color .2s}
+.hb-share__b:hover{border-color:#fff;color:#fff}
+.hb-share__b:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.hb-share__ok{position:absolute;left:0;top:calc(100% + 8px);padding:6px 10px;border-radius:2px;background:#fff;color:#000;font-size:12px;font-weight:600;white-space:nowrap}
+.hb-share__ok[hidden]{display:none}
+
 /* The 6 experience categories are a horizontal, swipeable row (scroll-snap,
    swipe/scroll either direction) instead of a stack or grid — saves
    scrolling to see them all, on any screen size. */

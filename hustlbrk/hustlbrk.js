@@ -25,6 +25,40 @@
   function statusLabel(s) { return { upcoming: "Open for registration", soldout: "Sold out", cancelled: "Cancelled", completed: "Completed" }[s] || s; }
   function fmtDate(iso) { return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
 
+  /* share row: X / WhatsApp / copy-link, same pattern used on the blog and
+     on the standalone event page — every event's canonical shareable URL
+     is its page at /hustlbrk/events/?slug=<slug>, whether opened from here
+     (a popup) or there (a real page). */
+  var SH = {
+    x: ['Share on X', '<path fill="currentColor" stroke="none" transform="translate(2.4 2.4) scale(.8)" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>'],
+    whatsapp: ['Share on WhatsApp', '<path d="M3.5 20.5l1.2-4.1a8.6 8.6 0 1 1 3.3 3.1z"/><path d="M9.2 8.6c.2 2.9 2.6 5.3 5.5 5.6l1.1-1.2-1.8-1-.8.7a4.4 4.4 0 0 1-2.4-2.4l.7-.8-1-1.8z"/>'],
+    copy: ['Copy link', '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>']
+  };
+  function eventUrl(slug) { return location.origin + "/hustlbrk/events/?slug=" + slug; }
+  function shareHtml(url, title) {
+    var u = encodeURIComponent(url), t = encodeURIComponent(title);
+    var href = { x: "https://x.com/intent/post?text=" + t + "&url=" + u, whatsapp: "https://wa.me/?text=" + t + "%20" + u };
+    var out = [];
+    Object.keys(SH).forEach(function (k) {
+      var lab = SH[k][0], path = SH[k][1];
+      var svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>";
+      out.push(k === "copy"
+        ? '<button class="hb-share__b" type="button" data-copy="' + url.replace(/"/g, "&quot;") + '" aria-label="' + lab + '">' + svg + "</button>"
+        : '<a class="hb-share__b" href="' + href[k] + '" target="_blank" rel="noopener" aria-label="' + lab + '">' + svg + "</a>");
+    });
+    return '<p class="mk-act__k">Share</p><div class="hb-share" aria-label="Share">' + out.join("") + '<span class="hb-share__ok" role="status" hidden>Link copied</span></div>';
+  }
+  function wireShare(root) {
+    Array.prototype.forEach.call(root.querySelectorAll("[data-copy]"), function (b) {
+      b.addEventListener("click", function () {
+        var ok = b.parentNode.querySelector(".hb-share__ok"), url = b.getAttribute("data-copy");
+        var done = function () { if (!ok) return; ok.hidden = false; clearTimeout(b._t); b._t = setTimeout(function () { ok.hidden = true; }, 1800); };
+        if (navigator.share && matchMedia("(hover:none)").matches) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done); else prompt("Copy this link", url);
+      });
+    });
+  }
+
   /* ---------- event popup (tapping an event opens this instead of a new page) ---------- */
   var evModal = document.getElementById("ev-modal");
   function openEventModal(slug) {
@@ -36,7 +70,9 @@
     var cta = canRegister
       ? '<a class="mk-live" href="/hustlbrk/checkout/?slug=' + e.slug + '"><span class="mk-live__dot"></span><span class="mk-live__t"><small>' + statusLabel(e.status) + '</small><b>Register now</b></span><span class="mk-live__go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>'
       : '<span class="mk-live mk-live--soon"><span class="mk-live__t"><small>' + statusLabel(e.status) + '</small><b>Registration unavailable</b></span></span>';
-    document.getElementById("evm-body").innerHTML =
+    var evmBody = document.getElementById("evm-body");
+    evmBody.innerHTML =
+      (e.img ? '<span class="hb-evm__img"><img src="' + e.img + '" alt="" loading="lazy"></span>' : '') +
       '<p style="margin:0 0 20px;font-size:15px;line-height:1.7;color:#c9c9c9">' + e.description + '</p>' +
       (e.includes && e.includes.length
         ? '<div><p class="mk-act__k" style="margin-top:0">What’s included</p><ul style="margin:10px 0 20px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14.5px;color:#cfcfcf">' + e.includes.map(function (i) { return '<li>— ' + i + "</li>"; }).join("") + '</ul></div>'
@@ -48,7 +84,9 @@
         '<p class="mk-act__k">Venue</p><p style="margin:0;color:#cfcfcf">' + e.venue + '</p>' +
         '<p class="mk-act__k">Spots left</p><p style="margin:0;color:#cfcfcf">' + (e.capacity ? e.spotsLeft + " of " + e.capacity : "—") + '</p>' +
         '<p class="mk-act__k">Registration closes</p><p style="margin:0;color:#cfcfcf">' + (e.deadline ? fmtDate(e.deadline) : "—") + '</p>' +
+        shareHtml(eventUrl(e.slug), e.title + " — HUSTLBRK") +
       '</div>';
+    wireShare(evmBody);
     evModal.hidden = false;
   }
   var evmClose = document.getElementById("evm-close");
