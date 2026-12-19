@@ -20,7 +20,10 @@
   var state = {
     qty: 1,
     attendees: [{ name: "", email: "", phone: "", food: event.food && event.food[0] ? event.food[0].id : null, drinks: [], allergies: "" }],
+    attErr: {},
+    attMsg: "",
   };
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function syncAttendeeCount() {
     while (state.attendees.length < state.qty) {
@@ -87,15 +90,17 @@
     );
   }
 
+  function fieldCls(i, f) { return "field" + (state.attErr[i + "-" + f] ? " is-no" : ""); }
+
   function renderAttendees() {
     syncAttendeeCount();
     var blocks = state.attendees.map(function (a, i) {
       return (
         '<div class="attendee-block">' +
           '<h4>Attendee ' + (i + 1) + '</h4>' +
-          '<div class="field" style="margin-bottom:12px"><label>Full name</label><input data-a="' + i + '" data-f="name" value="' + a.name + '" placeholder="Full name"></div>' +
-          '<div class="field" style="margin-bottom:12px"><label>Email address</label><input data-a="' + i + '" data-f="email" value="' + a.email + '" placeholder="you@email.com" type="email"></div>' +
-          '<div class="field"><label>Phone number</label><input data-a="' + i + '" data-f="phone" value="' + a.phone + '" placeholder="080..." type="tel"></div>' +
+          '<div class="' + fieldCls(i, "name") + '" style="margin-bottom:12px"><label>Full name</label><input data-a="' + i + '" data-f="name" value="' + a.name + '" placeholder="Full name"></div>' +
+          '<div class="' + fieldCls(i, "email") + '" style="margin-bottom:12px"><label>Email address</label><input data-a="' + i + '" data-f="email" value="' + a.email + '" placeholder="you@email.com" type="email"></div>' +
+          '<div class="' + fieldCls(i, "phone") + '"><label>Phone number</label><input data-a="' + i + '" data-f="phone" value="' + a.phone + '" placeholder="080..." type="tel"></div>' +
         '</div>'
       );
     }).join("");
@@ -103,6 +108,7 @@
       '<p class="co__eyebrow">Step 2 of ' + TOTAL_STEPS + '</p>' +
       '<h2 class="co__h">Attendee information</h2>' +
       blocks +
+      '<p id="co-err2"' + (state.attMsg ? "" : " hidden") + ' style="color:#ff6a5c;font-size:13px;margin:-4px 0 16px">' + (state.attMsg || "") + '</p>' +
       '<div class="co__nav"><button class="btn btn--ghost" id="back-2">Back</button><button type="button" class="btn" id="next-2" style="flex:1;justify-content:center">Continue</button></div>'
     );
   }
@@ -284,6 +290,19 @@
         var i = Number(inp.getAttribute("data-a"));
         var f = inp.getAttribute("data-f");
         state.attendees[i][f] = inp.value;
+        /* clear that field's red state the moment it looks valid again,
+           without a full re-render (keeps the cursor where it was) */
+        if (state.attErr[i + "-" + f]) {
+          var nowOk = f === "email" ? EMAIL_RE.test(inp.value.trim()) : !!inp.value.trim();
+          if (nowOk) {
+            delete state.attErr[i + "-" + f];
+            inp.closest(".field").classList.remove("is-no");
+            if (!Object.keys(state.attErr).length) {
+              var m = document.getElementById("co-err2");
+              if (m) m.hidden = true;
+            }
+          }
+        }
       });
       inp.addEventListener("change", function () {
         var i = Number(inp.getAttribute("data-a"));
@@ -304,10 +323,32 @@
       });
     });
 
-    var map = { "next-1": 2, "back-2": 1, "next-2": 3, "back-3": 2, "next-3": 4, "back-4": 3, "next-4": 5, "back-5": 4 };
+    var map = { "next-1": 2, "back-2": 1, "back-3": 2, "next-3": 4, "back-4": 3, "next-4": 5, "back-5": 4 };
     Object.keys(map).forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.addEventListener("click", function () { step = map[id]; render(); window.scrollTo(0, 0); });
+    });
+
+    var next2 = document.getElementById("next-2");
+    if (next2) next2.addEventListener("click", function () {
+      state.attErr = {};
+      state.attendees.forEach(function (a, i) {
+        if (!a.name.trim()) state.attErr[i + "-name"] = true;
+        if (!a.email.trim() || !EMAIL_RE.test(a.email.trim())) state.attErr[i + "-email"] = true;
+        if (!a.phone.trim()) state.attErr[i + "-phone"] = true;
+      });
+      if (Object.keys(state.attErr).length) {
+        state.attMsg = state.attendees.length > 1
+          ? "Every attendee needs a full name, a valid email and a phone number before you can continue."
+          : "Fill in your full name, a valid email and a phone number before you can continue.";
+        render();
+        window.scrollTo(0, 0);
+        var firstBad = root.querySelector(".field.is-no input");
+        if (firstBad) firstBad.focus();
+        return;
+      }
+      state.attMsg = "";
+      step = 3; render(); window.scrollTo(0, 0);
     });
 
     var next5 = document.getElementById("next-5");
