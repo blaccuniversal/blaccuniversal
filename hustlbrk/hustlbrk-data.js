@@ -70,7 +70,7 @@ window.HUSTLBRK_EVENTS = [
     price: 10000,
     capacity: 12,
     spotsLeft: 7,
-    deadline: null,
+    deadline: "2026-12-22T08:00:00+01:00",
     img: "/assets/img/hustlbrk/events/christmas-eve-games-night.webp",
     description: "A relaxed games night to kick off Christmas Eve — good company, good games, before the holiday proper gets going.",
     includes: [],

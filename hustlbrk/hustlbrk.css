@@ -200,6 +200,13 @@
 .hb-share__ok{position:absolute;left:0;top:calc(100% + 8px);padding:6px 10px;border-radius:2px;background:#fff;color:#000;font-size:12px;font-weight:600;white-space:nowrap}
 .hb-share__ok[hidden]{display:none}
 
+/* Live registration-deadline countdown */
+.hb-cd{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 4px}
+.hb-cd div{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 0 9px;border:1px solid #1a1a1a;border-radius:2px}
+.hb-cd b{font-size:clamp(19px,4.2vw,24px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff}
+.hb-cd small{font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#7a7a7a}
+.hb-cd--closed{display:block;padding:13px 0;text-align:center;border:1px dashed #2a2a2a;border-radius:2px;color:#8a8a8a}
+
 /* The 6 experience categories are a horizontal, swipeable row (scroll-snap,
    swipe/scroll either direction) instead of a stack or grid — saves
    scrolling to see them all, on any screen size. */

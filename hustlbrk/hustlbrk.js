@@ -48,6 +48,47 @@
     });
     return '<p class="mk-act__k">Share</p><div class="hb-share" aria-label="Share">' + out.join("") + '<span class="hb-share__ok" role="status" hidden>Link copied</span></div>';
   }
+  /* registration-deadline countdown — live, ticking every second. The modal
+     is reused across openEventModal() calls, so any running interval from a
+     previously-opened event is cleared before a new one starts. */
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtDeadline(iso) {
+    var d = new Date(iso);
+    return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " · " +
+      d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
+  }
+  function countdownHtml(iso) {
+    return '<div class="hb-cd" data-cd="' + Date.parse(iso) + '">' +
+      '<div><b data-cdv="d">00</b><small>Days</small></div>' +
+      '<div><b data-cdv="h">00</b><small>Hrs</small></div>' +
+      '<div><b data-cdv="m">00</b><small>Mins</small></div>' +
+      '<div><b data-cdv="s">00</b><small>Secs</small></div>' +
+    '</div>';
+  }
+  var activeCd = [];
+  function wireCountdown(root) {
+    activeCd.forEach(clearInterval); activeCd = [];
+    Array.prototype.forEach.call(root.querySelectorAll("[data-cd]"), function (box) {
+      var target = Number(box.getAttribute("data-cd"));
+      var iv = setInterval(draw, 1000);
+      activeCd.push(iv);
+      function draw() {
+        var t = target - Date.now();
+        if (t <= 0) {
+          clearInterval(iv);
+          box.className = "hb-cd hb-cd--closed";
+          box.innerHTML = '<div style="grid-column:1/-1"><b style="font-size:15px;font-weight:600">Registration has closed</b></div>';
+          return;
+        }
+        var s = Math.floor(t / 1000);
+        box.querySelector('[data-cdv="d"]').textContent = pad2(Math.floor(s / 86400));
+        box.querySelector('[data-cdv="h"]').textContent = pad2(Math.floor(s % 86400 / 3600));
+        box.querySelector('[data-cdv="m"]').textContent = pad2(Math.floor(s % 3600 / 60));
+        box.querySelector('[data-cdv="s"]').textContent = pad2(s % 60);
+      }
+      draw();
+    });
+  }
   function wireShare(root) {
     Array.prototype.forEach.call(root.querySelectorAll("[data-copy]"), function (b) {
       b.addEventListener("click", function () {
@@ -83,16 +124,21 @@
         '<p class="mk-act__k">Date &amp; time</p><p style="margin:0;color:#cfcfcf">' + fmtDate(e.date) + ' · ' + e.time + '</p>' +
         '<p class="mk-act__k">Venue</p><p style="margin:0;color:#cfcfcf">' + e.venue + '</p>' +
         '<p class="mk-act__k">Spots left</p><p style="margin:0;color:#cfcfcf">' + (e.capacity ? e.spotsLeft + " of " + e.capacity : "—") + '</p>' +
-        '<p class="mk-act__k">Registration closes</p><p style="margin:0;color:#cfcfcf">' + (e.deadline ? fmtDate(e.deadline) : "—") + '</p>' +
+        '<p class="mk-act__k">Registration closes</p>' +
+        (e.deadline
+          ? '<p style="margin:0 0 10px;color:#cfcfcf">' + fmtDeadline(e.deadline) + '</p>' + countdownHtml(e.deadline)
+          : '<p style="margin:0;color:#cfcfcf">—</p>') +
         shareHtml(eventUrl(e.slug), e.title + " — HUSTLBRK") +
       '</div>';
     wireShare(evmBody);
+    wireCountdown(evmBody);
     evModal.hidden = false;
   }
+  function closeEventModal() { evModal.hidden = true; activeCd.forEach(clearInterval); activeCd = []; }
   var evmClose = document.getElementById("evm-close");
-  if (evmClose) evmClose.addEventListener("click", function () { evModal.hidden = true; });
-  if (evModal) evModal.addEventListener("click", function (e) { if (e.target === evModal) evModal.hidden = true; });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && evModal && !evModal.hidden) evModal.hidden = true; });
+  if (evmClose) evmClose.addEventListener("click", closeEventModal);
+  if (evModal) evModal.addEventListener("click", function (e) { if (e.target === evModal) closeEventModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && evModal && !evModal.hidden) closeEventModal(); });
 
   /* ---------- category popup (tapping a category shows what it's about and,
      if any, the dates fixed for it) ---------- */
