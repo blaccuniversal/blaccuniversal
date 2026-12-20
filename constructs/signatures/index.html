@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&amp;family=Open+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/constructs/signatures/signatures.css?v=5">
+<link rel="stylesheet" href="/constructs/signatures/signatures.css?v=6">
 </head>
 <body>
 
@@ -39,13 +39,40 @@
 <header class="nav" data-nav>
   <a class="nav__brand" href="#top" aria-label="Signatures by Eds Luxe, back to top">Signatures</a>
   <nav class="nav__links" aria-label="Sections">
-    <a href="#rooms">Rooms</a><a href="#amenities">Property</a><a href="#dine">Dine</a><a href="#offers">Offers</a><a href="#visit">Visit</a>
+    <div class="nav__drop">
+      <a href="#rooms">Rooms<svg viewBox="0 0 24 24"><use href="#i-down"/></svg></a>
+      <div class="nav__drop-menu">
+        <a href="#room-classic">Classic Room</a>
+        <a href="#room-superior">Superior Room</a>
+        <a href="#room-deluxe">Deluxe Room</a>
+        <a href="#room-2bed">2-Bedroom Apartment</a>
+        <a href="#room-3bed">3-Bedroom Apartment</a>
+      </div>
+    </div>
+    <a href="#amenities">Property</a>
+    <div class="nav__drop">
+      <a href="#dine">Dine<svg viewBox="0 0 24 24"><use href="#i-down"/></svg></a>
+      <div class="nav__drop-menu">
+        <a href="#dine-restaurant">Restaurant</a>
+        <a href="#dine-rooftop">Rooftop Lounge &amp; Bar</a>
+      </div>
+    </div>
+    <a href="#offers">Offers</a><a href="#visit">Visit</a>
   </nav>
   <a class="pill pill--w nav__cta" href="#book">Book now</a>
   <button class="nav__burger" type="button" data-burger aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
 </header>
 <div class="drawer" data-drawer hidden>
-  <nav aria-label="Sections"><a href="#rooms">Rooms</a><a href="#amenities">Property</a><a href="#dine">Dine</a><a href="#offers">Offers</a><a href="#visit">Visit</a></nav>
+  <nav aria-label="Sections">
+    <a href="#rooms">Rooms</a>
+    <div class="drawer__sub">
+      <a href="#room-classic">Classic Room</a><a href="#room-superior">Superior Room</a><a href="#room-deluxe">Deluxe Room</a><a href="#room-2bed">2-Bedroom Apartment</a><a href="#room-3bed">3-Bedroom Apartment</a>
+    </div>
+    <a href="#amenities">Property</a>
+    <a href="#dine">Dine</a>
+    <div class="drawer__sub"><a href="#dine-restaurant">Restaurant</a><a href="#dine-rooftop">Rooftop Lounge &amp; Bar</a></div>
+    <a href="#offers">Offers</a><a href="#visit">Visit</a>
+  </nav>
   <a class="drawer__wa" href="https://wa.me/2349110368888" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Chat on WhatsApp</a>
 </div>
 
@@ -125,7 +152,7 @@
     <div class="wrap">
       <div class="head reveal"><div><p class="eyebrow">Dine &amp; unwind</p><h2 class="h2">Restaurant. Rooftop bar.</h2></div></div>
       <div class="dgrid">
-        <article class="venue reveal">
+        <article class="venue reveal" id="dine-restaurant">
           <div class="venue__art"><img src="/constructs/signatures/img/dine-restaurant-1.jpg" alt="Restaurant interior" loading="lazy"></div>
           <div class="venue__b">
             <p class="eyebrow">Restaurant</p>
@@ -134,7 +161,7 @@
             <div class="venue__btns"><a class="pill pill--w" href="https://wa.me/2349110368888?text=Hi%2C%20I%27d%20like%20to%20ask%20about%20a%20table%20at%20the%20restaurant." target="_blank" rel="noopener">Ask about a table</a></div>
           </div>
         </article>
-        <article class="venue reveal">
+        <article class="venue reveal" id="dine-rooftop">
           <div class="venue__art"><img src="/constructs/signatures/img/dine-rooftop-1.jpg" alt="Rooftop lounge and bar" loading="lazy"></div>
           <div class="venue__b">
             <p class="eyebrow">Rooftop</p>
@@ -208,6 +235,6 @@
 </div>
 <div class="toast" data-toast hidden></div>
 
-<script src="/constructs/signatures/signatures.js?v=2" defer></script>
+<script src="/constructs/signatures/signatures.js?v=3" defer></script>
 </body>
 </html>

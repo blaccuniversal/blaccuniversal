@@ -47,7 +47,7 @@
   function byId(id) { for (var i = 0; i < ROOMS.length; i++) if (ROOMS[i].id === id) return ROOMS[i]; return ROOMS[0]; }
 
   $('[data-rooms]').innerHTML = ROOMS.map(function (r, i) {
-    return '<button class="room reveal" type="button" data-open="' + r.id + '" style="transition-delay:' + ((i % 3) * .08) + 's">' +
+    return '<button class="room reveal" type="button" id="room-' + r.id + '" data-open="' + r.id + '" style="transition-delay:' + ((i % 3) * .08) + 's">' +
       '<div class="room__art">' + art(r) + '</div>' +
       '<div class="room__b"><span class="room__k">' + r.kind + '</span><h3 class="room__t">' + r.name + '</h3><p class="room__d">' + r.desc + '</p>' +
       '<ul class="room__f"><li>' + ic('i-bed') + r.bed + '</li><li>' + ic('i-bell') + r.cap + '</li></ul>' +
