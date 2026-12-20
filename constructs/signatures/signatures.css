@@ -7,7 +7,7 @@
   --tx:var(--ink); --tx2:rgba(28,24,18,.72); --tx3:rgba(28,24,18,.52);
   --amb:var(--gold); --amb2:var(--wine); --r:2px;
 }
-.nav,.drawer,.hero,.bk__bar,.toast,.sheet__card,.mdl__card{
+.nav,.drawer,.hero,.bk__bar,.bk__direct,.bkmodal__card,.toast,.sheet__card,.mdl__card{
   --bg:var(--black); --bg2:var(--panel);
   --tx:var(--cream); --tx2:rgba(247,243,234,.76); --tx3:rgba(247,243,234,.54);
   --ln:rgba(247,243,234,.14); --ln2:rgba(247,243,234,.26);
