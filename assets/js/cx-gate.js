@@ -1,14 +1,14 @@
 /* Constructs gate · BLACC Universal
    Usage (in <head>, not deferred, after cx-codes.js):
    <script src="/assets/js/cx-gate.js" data-id="asa" data-name="ÀṢÀ Bar & Kitchen"></script>
-   - First visit: a free preview of 1:23, then the page locks.
+   - First visit: a free preview of 12:34, then the page locks.
    - Unlock with an access code for this construct, or the owner code (any construct).
    - A floating dock offers "Make an offer" and "Build yours". */
 (function () {
   'use strict';
   var me = document.currentScript;
   var ID = me.getAttribute('data-id'), NAME = me.getAttribute('data-name') || 'This construct';
-  var PREVIEW = 83, DAYS = 30;
+  var PREVIEW = 754, DAYS = 30;
   var FORM_KEY = 'c45f617c-f3f2-4caa-93cf-5d49e2cece46';
   var K_START = 'cx_t_' + ID, K_UNLOCK = 'cx_u_' + ID;
   var root = document.documentElement;
