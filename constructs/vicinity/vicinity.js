@@ -4,6 +4,9 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 
+  // footer year
+  var yr = $('[data-year]'); if (yr) yr.textContent = new Date().getFullYear();
+
   // header goes solid on scroll
   var hd = $('[data-hd]');
   function onScroll() { hd.classList.toggle('is-solid', window.scrollY > 40); }
