@@ -76,6 +76,23 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
 
+  /* ---------- real-time booking modal ---------- */
+  var BOOK_URL = 'https://signatures-by-eds-luxe.public.staycore.io/p/main/embed/book';
+  var bkModal = $('[data-bkmodal]'), bkFrame = $('[data-bkframe]'), bkLastFocus = null;
+  function openBooking(e) {
+    if (e) e.preventDefault();
+    bkLastFocus = document.activeElement;
+    if (!bkFrame.src) bkFrame.src = BOOK_URL;
+    bkModal.hidden = false; document.body.style.overflow = 'hidden';
+    setTimeout(function () { $('[data-bkclose]').focus(); }, 50);
+  }
+  function closeBooking() { bkModal.hidden = true; document.body.style.overflow = ''; if (bkLastFocus) try { bkLastFocus.focus(); } catch (e) {} }
+  $$('[data-bkopen]').forEach(function (b) { b.addEventListener('click', openBooking); });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-bkclose]') || e.target === bkModal) closeBooking();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !bkModal.hidden) closeBooking(); });
+
   /* ---------- offers ---------- */
   var OFFERS = [
     { k: 'Family', t: 'Family Fun Package', d: '15% off family suites, with free kids\u2019 meals.' },

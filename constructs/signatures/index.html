@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&amp;family=Open+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/constructs/signatures/signatures.css?v=6">
+<link rel="stylesheet" href="/constructs/signatures/signatures.css?v=7">
 </head>
 <body>
 
@@ -59,7 +59,7 @@
     </div>
     <a href="#offers">Offers</a><a href="#visit">Visit</a>
   </nav>
-  <a class="pill pill--w nav__cta" href="#book">Book now</a>
+  <a class="pill pill--w nav__cta" href="#book" data-bkopen>Book now</a>
   <button class="nav__burger" type="button" data-burger aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
 </header>
 <div class="drawer" data-drawer hidden>
@@ -86,7 +86,7 @@
       <h1 class="hero__t rise" style="--d:2">Signature stays,<br>lasting impressions.</h1>
       <p class="hero__p rise" style="--d:3">A boutique hotel and apartments five minutes from both Lagos airports.</p>
       <div class="hero__btns rise" style="--d:4">
-        <a class="pill pill--w pill--lg" href="#book">Check availability</a>
+        <a class="pill pill--w pill--lg" href="#book" data-bkopen>Check availability</a>
         <a class="pill pill--ghost pill--lg" href="#rooms">See the rooms</a>
       </div>
     </div>
@@ -95,6 +95,14 @@
 
   <!-- BOOKING BAR -->
   <section class="bk" id="book" aria-label="Check availability">
+    <div class="bk__direct reveal">
+      <div>
+        <p class="eyebrow">Real-time booking</p>
+        <h2 class="h2" style="font-size:clamp(22px,3vw,30px)">See live rates and book instantly.</h2>
+      </div>
+      <button class="pill pill--w pill--lg" type="button" data-bkopen>Open booking<svg><use href="#i-arrow"/></svg></button>
+    </div>
+    <p class="bk__or">or check with us directly</p>
     <form class="bk__bar reveal" data-bk novalidate>
       <label class="bk__f"><span>Check-in</span><input type="date" data-in></label>
       <label class="bk__f"><span>Check-out</span><input type="date" data-out></label>
@@ -217,6 +225,14 @@
   <small>&copy; <span data-year>2026</span> Signatures by Eds Luxe Hotel <br><a href="https://blaccuniversal.com" target="_blank" rel="noopener">Redesign concept by BLACC Universal</a></small>
 </div></footer>
 
+<!-- REAL-TIME BOOKING MODAL -->
+<div class="bkmodal" data-bkmodal hidden>
+  <div class="bkmodal__card" role="dialog" aria-modal="true" aria-label="Book your stay">
+    <button class="bkmodal__x" type="button" data-bkclose aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    <iframe data-bkframe title="Book your stay at Signatures by Eds Luxe Hotel" loading="lazy"></iframe>
+  </div>
+</div>
+
 <!-- ROOM SHEET -->
 <div class="sheet" data-sheet hidden>
   <div class="sheet__card" role="dialog" aria-modal="true" aria-labelledby="sheetT">
@@ -235,6 +251,6 @@
 </div>
 <div class="toast" data-toast hidden></div>
 
-<script src="/constructs/signatures/signatures.js?v=3" defer></script>
+<script src="/constructs/signatures/signatures.js?v=4" defer></script>
 </body>
 </html>
