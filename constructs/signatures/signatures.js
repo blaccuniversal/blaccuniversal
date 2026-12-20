@@ -19,25 +19,31 @@
   $$('a', drawer).forEach(function (a) { a.addEventListener('click', function () { drawer.hidden = true; burger.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; }); });
 
   /* ---------- rooms ---------- */
+  var IMG = '/constructs/signatures/img/';
   var ROOMS = [
     { id: 'classic', kind: 'Classic', name: 'Classic Room', price: 155000, cap: '2 guests', bed: '1 king bed',
       desc: 'Warm tones and refined details, for a solo trip, a work stay or a quiet couple\u2019s night.',
+      img: IMG + 'room-classic.jpg', imgs: [],
       feats: [['i-bed', '1 king bed'], ['i-wifi', 'High-speed Wi-Fi'], ['i-tv', 'Smart TV'], ['i-fridge', 'Refrigerator'], ['i-ac', 'Air conditioning'], ['i-bell', '24/7 room service']] },
     { id: 'superior', kind: 'Superior', name: 'Superior Room', price: 152000, was: 180000, cap: '2 guests', bed: '1 king bed',
       desc: 'Extra space and comfort over the Classic, for solo travellers, couples and business guests.',
+      img: IMG + 'room-superior.jpg', imgs: [],
       feats: [['i-bed', '1 king bed'], ['i-wifi', 'High-speed Wi-Fi'], ['i-tv', 'Smart TV'], ['i-fridge', 'Refrigerator'], ['i-ac', 'Air conditioning'], ['i-bell', '24/7 room service']] },
     { id: 'deluxe', kind: 'Deluxe', name: 'Deluxe Room', price: 225000, cap: '2 adults + 1 child', bed: '1 king bed',
       desc: 'A grander escape with a bathtub for a cool soak, suited to families, executives and couples.',
+      img: IMG + 'room-deluxe-1.jpg', imgs: [IMG + 'room-deluxe-2.jpg', IMG + 'room-deluxe-3.jpg'],
       feats: [['i-bed', '1 king bed'], ['i-bath', 'Bathtub'], ['i-wifi', 'High-speed Wi-Fi'], ['i-tv', 'Smart TV'], ['i-ac', 'Air conditioning'], ['i-bell', '24/7 room service']] },
     { id: '2bed', kind: 'Apartment', name: '2-Bedroom Apartment', price: 395000, cap: 'Sleeps 6', bed: 'King-sized beds',
       desc: 'En-suite rooms off an expansive living room &mdash; a kitchenette, dining table and balcony view. Extends to 3 bedrooms on request.',
+      img: IMG + 'room-2bd-1.jpg', imgs: [IMG + 'room-2bd-2.jpg', IMG + 'room-2bd-3.jpg', IMG + 'room-2bd-4.jpg'],
       feats: [['i-bed', 'King-sized beds'], ['i-tv', 'Smart TV &amp; room control'], ['i-fridge', 'Kitchenette'], ['i-wifi', 'High-speed Wi-Fi'], ['i-ac', 'Air conditioning'], ['i-bell', '24/7 room service']] },
     { id: '3bed', kind: 'Apartment', name: '3-Bedroom Apartment', price: 550000, cap: 'Sleeps 6', bed: 'King-sized beds',
       desc: 'Three en-suite bedrooms around a shared living room, for celebrants, families and small groups.',
+      img: IMG + 'room-3bd-1.jpg', imgs: [IMG + 'room-3bd-2.jpg', IMG + 'room-3bd-3.jpg'],
       feats: [['i-bed', 'King-sized beds'], ['i-tv', 'Smart TV &amp; room control'], ['i-fridge', 'Kitchenette'], ['i-wifi', 'High-speed Wi-Fi'], ['i-ac', 'Air conditioning'], ['i-bell', '24/7 room service']] }
   ];
   function money(n) { return '\u20a6' + n.toLocaleString('en-NG'); }
-  function art(r) { return '<div class="art" aria-hidden="true"></div>'; }
+  function art(r) { return r.img ? '<img src="' + r.img + '" alt="' + r.name + '" loading="lazy">' : '<div class="art" aria-hidden="true"></div>'; }
   function byId(id) { for (var i = 0; i < ROOMS.length; i++) if (ROOMS[i].id === id) return ROOMS[i]; return ROOMS[0]; }
 
   $('[data-rooms]').innerHTML = ROOMS.map(function (r, i) {
@@ -52,6 +58,7 @@
   function openRoom(id) {
     var r = byId(id); lastFocus = document.activeElement;
     $('[data-sart]').innerHTML = art(r);
+    $('[data-sthumbs]').innerHTML = (r.imgs && r.imgs.length) ? r.imgs.map(function (src) { return '<img src="' + src + '" alt="' + r.name + '" loading="lazy">'; }).join('') : '';
     $('[data-skind]').textContent = r.kind;
     $('[data-st]').textContent = r.name;
     $('[data-sprice]').innerHTML = money(r.price) + (r.was ? ' <small style="text-decoration:line-through">' + money(r.was) + '</small>' : '') + ' <small>/ night</small>';

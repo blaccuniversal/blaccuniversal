@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&amp;family=Open+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/constructs/signatures/signatures.css?v=3">
+<link rel="stylesheet" href="/constructs/signatures/signatures.css?v=4">
 </head>
 <body>
 
@@ -39,19 +39,20 @@
 <header class="nav" data-nav>
   <a class="nav__brand" href="#top" aria-label="Signatures by Eds Luxe, back to top">Signatures</a>
   <nav class="nav__links" aria-label="Sections">
-    <a href="#rooms">Rooms</a><a href="#dine">Dine</a><a href="#offers">Offers</a><a href="#visit">Visit</a>
+    <a href="#rooms">Rooms</a><a href="#amenities">Property</a><a href="#dine">Dine</a><a href="#offers">Offers</a><a href="#visit">Visit</a>
   </nav>
   <a class="pill pill--w nav__cta" href="#book">Book now</a>
   <button class="nav__burger" type="button" data-burger aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
 </header>
 <div class="drawer" data-drawer hidden>
-  <nav aria-label="Sections"><a href="#rooms">Rooms</a><a href="#dine">Dine</a><a href="#offers">Offers</a><a href="#visit">Visit</a></nav>
+  <nav aria-label="Sections"><a href="#rooms">Rooms</a><a href="#amenities">Property</a><a href="#dine">Dine</a><a href="#offers">Offers</a><a href="#visit">Visit</a></nav>
   <a class="drawer__wa" href="https://wa.me/2349110368888" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Chat on WhatsApp</a>
 </div>
 
 <main id="top">
   <!-- HERO -->
   <section class="hero">
+    <div class="hero__bg" style="background-image:url(/constructs/signatures/img/exterior-hero.jpg)" aria-hidden="true"></div>
     <div class="hero__glow" aria-hidden="true"></div>
     <div class="hero__in">
       <p class="chip rise" style="--d:1"><span class="dot"></span>Ikeja · Lagos</p>
@@ -99,8 +100,23 @@
   <!-- ROOMS -->
   <section class="rooms" id="rooms">
     <div class="wrap">
-      <div class="head reveal"><div><p class="eyebrow">Rooms &amp; apartments</p><h2 class="h2">Five ways to stay.</h2></div><p class="note">Concept design &mdash; swap in real photography.</p></div>
+      <div class="head reveal"><div><p class="eyebrow">Rooms &amp; apartments</p><h2 class="h2">Five ways to stay.</h2></div></div>
       <div class="rgrid" data-rooms></div>
+    </div>
+  </section>
+
+  <!-- AMENITIES / PROPERTY GALLERY -->
+  <section class="amn" id="amenities">
+    <div class="wrap">
+      <div class="head reveal"><div><p class="eyebrow">The property</p><h2 class="h2">A closer look around.</h2></div></div>
+      <div class="agrid">
+        <figure class="amn__card reveal"><img src="/constructs/signatures/img/exterior-day.jpg" alt="Signatures entrance" loading="lazy"><figcaption>Entrance</figcaption></figure>
+        <figure class="amn__card reveal"><img src="/constructs/signatures/img/amenity-lobby.jpg" alt="Reception desk" loading="lazy"><figcaption>Reception</figcaption></figure>
+        <figure class="amn__card reveal"><img src="/constructs/signatures/img/amenity-lounge.jpg" alt="Lobby lounge" loading="lazy"><figcaption>Lounge</figcaption></figure>
+        <figure class="amn__card reveal"><img src="/constructs/signatures/img/amenity-pool.jpg" alt="Rooftop pool" loading="lazy"><figcaption>Rooftop pool</figcaption></figure>
+        <figure class="amn__card reveal"><img src="/constructs/signatures/img/amenity-gym.jpg" alt="Fitness centre" loading="lazy"><figcaption>Fitness centre</figcaption></figure>
+        <figure class="amn__card reveal"><img src="/constructs/signatures/img/amenity-staircase.jpg" alt="Interior staircase" loading="lazy"><figcaption>Interiors</figcaption></figure>
+      </div>
     </div>
   </section>
 
@@ -110,7 +126,7 @@
       <div class="head reveal"><div><p class="eyebrow">Dine &amp; unwind</p><h2 class="h2">Restaurant. Rooftop bar.</h2></div></div>
       <div class="dgrid">
         <article class="venue reveal">
-          <div class="venue__art"><span>Eat</span></div>
+          <div class="venue__art"><img src="/constructs/signatures/img/dine-restaurant-1.jpg" alt="Restaurant interior" loading="lazy"></div>
           <div class="venue__b">
             <p class="eyebrow">Restaurant</p>
             <h3>Continental &amp; Nigerian</h3>
@@ -119,7 +135,7 @@
           </div>
         </article>
         <article class="venue reveal">
-          <div class="venue__art"><span>Lounge</span></div>
+          <div class="venue__art"><img src="/constructs/signatures/img/dine-rooftop-1.jpg" alt="Rooftop lounge and bar" loading="lazy"></div>
           <div class="venue__b">
             <p class="eyebrow">Rooftop</p>
             <h3>Rooftop lounge &amp; bar</h3>
@@ -179,6 +195,7 @@
   <div class="sheet__card" role="dialog" aria-modal="true" aria-labelledby="sheetT">
     <button class="sheet__x" type="button" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
     <div class="sheet__art" data-sart></div>
+    <div class="sheet__thumbs" data-sthumbs></div>
     <div class="sheet__b">
       <p class="eyebrow" data-skind>Room</p>
       <h3 id="sheetT" data-st>Room</h3>
@@ -191,6 +208,6 @@
 </div>
 <div class="toast" data-toast hidden></div>
 
-<script src="/constructs/signatures/signatures.js?v=1" defer></script>
+<script src="/constructs/signatures/signatures.js?v=2" defer></script>
 </body>
 </html>
