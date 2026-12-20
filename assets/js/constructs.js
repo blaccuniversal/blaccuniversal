@@ -16,7 +16,8 @@
     { name: 'KleanSound', tag: 'Pro audio', path: '/constructs/kleansound/', img: '/constructs/kleansound/img/cover.webp', logo: '/constructs/kleansound/img/logo.png?v=2', ar: '4/3', lw: '56%' },
     { name: 'Aaronaldo Tech Enterprises', tag: 'Tech store · Ibadan', path: '/constructs/aaronaldo/', img: '/constructs/aaronaldo/img/cover.webp', logo: '/constructs/aaronaldo/img/logo-full-white.png', ar: '951/500', lw: '52%' },
     { name: 'Drey Star', tag: 'Artist · Afrosoul', path: '/constructs/dreystar/', img: '/constructs/dreystar/img/cover.webp' },
-    { name: 'Vicinity Lounge & Bar', tag: 'Lounge & bar · Bodija, Ibadan', path: '/constructs/vicinity/', img: '/constructs/vicinity/img/hero-s.webp', logo: '/constructs/vicinity/img/logo-mark.png', ar: '542/454', lw: '26%' }
+    { name: 'Vicinity Lounge & Bar', tag: 'Lounge & bar · Bodija, Ibadan', path: '/constructs/vicinity/', img: '/constructs/vicinity/img/hero-s.webp', logo: '/constructs/vicinity/img/logo-mark.png', ar: '542/454', lw: '26%' },
+    { name: 'Signatures by Eds Luxe Hotel', tag: 'Boutique hotel · Ikeja, Lagos', path: '/constructs/signatures/', img: '/constructs/signatures/img/cover.webp', logo: '/constructs/signatures/img/logo-mark.png', ar: '1/1', lw: '22%' }
   ];
 
   // tool rotation
