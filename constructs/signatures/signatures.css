@@ -77,10 +77,14 @@ img{max-width:100%;display:block}
 @media (max-width:860px){.nav__links,.nav__cta{display:none}.nav__burger{display:block}.nav{width:calc(100vw - 24px);justify-content:space-between}}
 
 /* hero */
-.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;background:linear-gradient(175deg,#0c0a08 0%,#1a140d 45%,#2b1d12 72%,#1a140d 100%)}
-.hero__bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.34;filter:saturate(.9)}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(175deg,rgba(12,10,8,.72) 0%,rgba(16,12,8,.55) 45%,rgba(16,12,8,.78) 100%);pointer-events:none}
-.hero__glow{position:absolute;left:50%;top:38%;width:min(90vw,1100px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(210,172,110,.18),transparent 62%);pointer-events:none}
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;background:
+  radial-gradient(55% 46% at 50% 2%,rgba(214,176,112,.16),transparent 65%),
+  radial-gradient(145% 105% at 4% 106%,rgba(122,34,30,.7),transparent 58%),
+  radial-gradient(130% 100% at 103% -6%,rgba(122,34,30,.55),transparent 56%),
+  linear-gradient(175deg,#0a0607 0%,#160a0a 45%,#280f0f 100%)}
+.hero__bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.22;filter:saturate(.6) sepia(.15)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(175deg,rgba(7,5,5,.8) 0%,rgba(14,7,7,.58) 45%,rgba(22,9,9,.84) 100%);pointer-events:none}
+.hero__glow{position:absolute;left:50%;top:32%;width:min(90vw,1100px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(214,176,112,.26),transparent 62%);pointer-events:none}
 .hero__in{position:relative;z-index:2;max-width:840px;padding:120px 20px 140px;text-align:center}
 .chip{display:inline-flex;align-items:center;gap:9px;margin:0 0 26px;padding:7px 14px;border:1px solid var(--ln);border-radius:999px;background:rgba(16,13,10,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:12px;font-weight:600;color:#f7f3ea}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--gold2)}
