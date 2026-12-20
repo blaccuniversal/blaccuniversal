@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,500;0,600;0,700;1,500&amp;family=Work+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/constructs/thatfurnituregirl/tfg.css?v=2">
+<link rel="stylesheet" href="/constructs/thatfurnituregirl/tfg.css?v=3">
 </head>
 <body>
 
@@ -68,6 +68,19 @@
       <span><i style="background:#a9784f"></i>Natural wood</span>
     </div>
     <a class="scroll" href="#order" aria-label="Scroll down"><span>Scroll</span><svg><use href="#i-down"/></svg></a>
+  </section>
+
+  <!-- REAL SHOWROOM FEATURE -->
+  <section class="feat">
+    <div class="feat__art reveal">
+      <img src="/constructs/thatfurnituregirl/img/blush-1.webp" alt="The Blush Sectional, light grey and white bouclé, in the Ibadan showroom" loading="lazy">
+    </div>
+    <div class="wrap feat__in reveal">
+      <p class="eyebrow">From the showroom, not a catalogue</p>
+      <h2 class="h2" style="font-size:clamp(24px,3vw,34px)">The Blush Sectional, shot where it&rsquo;s built.</h2>
+      <p class="lead" style="margin-top:12px">Every photo on this site is the real piece, in the real workshop &mdash; no stock photography. This is the showroom favourite, in light grey and white bouclé.</p>
+      <button class="pill pill--w" type="button" data-open="blush-grey">See this piece<svg><use href="#i-arrow"/></svg></button>
+    </div>
   </section>
 
   <!-- ORDER BAR -->
@@ -185,6 +198,7 @@
   <div class="sheet__card" role="dialog" aria-modal="true" aria-labelledby="sheetT">
     <button class="sheet__x" type="button" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
     <div class="sheet__art" data-sart></div>
+    <div class="sheet__thumbs" data-sthumbs></div>
     <div class="sheet__b">
       <p class="eyebrow" data-skind>Sofas</p>
       <h3 id="sheetT" data-st>Piece</h3>
@@ -197,6 +211,6 @@
 </div>
 <div class="toast" data-toast hidden></div>
 
-<script src="/constructs/thatfurnituregirl/tfg.js?v=1" defer></script>
+<script src="/constructs/thatfurnituregirl/tfg.js?v=2" defer></script>
 </body>
 </html>

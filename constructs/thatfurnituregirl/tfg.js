@@ -35,6 +35,7 @@
     if (hits.length === 1) hits.push(hits[0]);
     return hits;
   }
+  var IMG = '/constructs/thatfurnituregirl/img/';
   function money(n) { return '\u20a6' + n.toLocaleString('en-NG'); }
   function priceText(p) {
     if (p.priceLabel) return p.priceLabel;
@@ -47,7 +48,7 @@
   /* ---------- catalogue data (faithful to the live catalogue) ---------- */
   var CATS = [['sofas', 'Sofas'], ['sets', 'Sets'], ['tables', 'Tables'], ['storage', 'Storage'], ['beds', 'Beds'], ['dining', 'Dining']];
   var P = [
-    { cat: 'sofas', name: 'Blush Sectional', color: 'Light grey + white', fabric: 'Boucl\u00e9', price: 500000, sb: 1, note: 'Also cream + chocolate, navy + white, chocolate + white, custom light ash + orange \u00b7 single chair \u20a6170,000' },
+    { id: 'blush-grey', cat: 'sofas', name: 'Blush Sectional', color: 'Light grey + white', fabric: 'Boucl\u00e9', price: 500000, sb: 1, note: 'Also cream + chocolate, navy + white, chocolate + white, custom light ash + orange \u00b7 single chair \u20a6170,000', img: IMG + 'blush-1.webp', imgs: [IMG + 'blush-2.webp', IMG + 'blush-3.webp', IMG + 'blush-4.webp'] },
     { cat: 'sofas', name: 'Jewel L-Shaped Sectional', color: 'Chocolate brown', fabric: 'Corduroy', price: 370000, sb: 1 },
     { cat: 'sofas', name: 'Plush 3-Seater', color: 'Chocolate brown + cream', fabric: '', price: 250000, note: 'Also cream + brown' },
     { cat: 'sofas', name: 'Jewel Balloon Sectional', color: 'Black', fabric: 'Velvet', price: 350000, sb: 1, note: 'Throw pillows \u20a65,000 each' },
@@ -122,13 +123,14 @@
     { cat: 'dining', name: 'Rovans 6-Chairs Dining Set', color: 'Light ash', fabric: 'Velvet', price: 500000 },
     { cat: 'dining', name: 'Chesterfield 6-Chairs Dining Set', color: 'Light grey', fabric: 'Matte', price: 400000, sb: 1 }
   ];
-  P.forEach(function (p, i) { p.id = 'p' + i; });
+  P.forEach(function (p, i) { if (!p.id) p.id = 'p' + i; });
 
   function waMsg(p) {
     var t = p.price == null && !p.priceLabel ? 'Price on request' : priceText(p);
     return encodeURIComponent('Hi, I\u2019d like to order the ' + p.name + ' (' + p.color + (t ? ', ' + t : '') + ').');
   }
   function cardArt(p) {
+    if (p.img) return '<img class="pc__swatch" src="' + p.img + '" alt="' + p.name + ', ' + p.color + '" loading="lazy">';
     var sw = swatchFor(p.color);
     return '<div class="pc__swatch" style="background:linear-gradient(135deg,' + sw[0] + ',' + sw[1] + ')"></div>';
   }
@@ -161,7 +163,8 @@
   function openProduct(id) {
     var p = byId(id); lastFocus = document.activeElement;
     var sw = swatchFor(p.color);
-    $('[data-sart]').innerHTML = '<div style="position:absolute;inset:0;background:linear-gradient(135deg,' + sw[0] + ',' + sw[1] + ')"></div>';
+    $('[data-sart]').innerHTML = p.img ? '<img src="' + p.img + '" alt="' + p.name + ', ' + p.color + '" loading="lazy">' : '<div style="position:absolute;inset:0;background:linear-gradient(135deg,' + sw[0] + ',' + sw[1] + ')"></div>';
+    $('[data-sthumbs]').innerHTML = (p.imgs && p.imgs.length) ? p.imgs.map(function (src) { return '<img src="' + src + '" alt="' + p.name + '" loading="lazy">'; }).join('') : '';
     $('[data-skind]').textContent = p.cat.charAt(0).toUpperCase() + p.cat.slice(1) + (p.sb ? ' \u00b7 Showroom, ready now' : ' \u00b7 Made to order');
     $('[data-st]').textContent = p.name;
     $('[data-sprice]').textContent = priceText(p);
