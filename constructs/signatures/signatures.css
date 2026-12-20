@@ -49,7 +49,7 @@ img{max-width:100%;display:block}
 .nav{position:fixed;z-index:50;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 24px);padding:6px 6px 6px 16px;border:1px solid var(--ln);border-radius:999px;background:rgba(16,13,10,.68);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 12px 40px rgba(0,0,0,.35);transition:background .3s,box-shadow .3s}
 .nav.is-scrolled{background:rgba(12,10,8,.9);box-shadow:0 14px 44px rgba(0,0,0,.6)}
 .nav__brand{display:inline-flex;align-items:center;gap:9px;margin-right:10px;font-family:"Marcellus",serif;font-weight:400;font-size:17px;text-decoration:none}
-.nav__brand::before{content:"";display:block;width:20px;aspect-ratio:1/1;background:var(--cream);-webkit-mask:url(/constructs/signatures/img/logo-mark.png) center/contain no-repeat;mask:url(/constructs/signatures/img/logo-mark.png) center/contain no-repeat}
+.nav__brand::before{content:"";display:block;width:20px;aspect-ratio:1/1;background:var(--cream);-webkit-mask:url(/constructs/signatures/img/logo-mark.png?v=2) center/contain no-repeat;mask:url(/constructs/signatures/img/logo-mark.png?v=2) center/contain no-repeat}
 .nav__links{display:flex;gap:2px}
 .nav__links a{padding:8px 13px;border-radius:999px;font-size:13px;color:var(--tx2);text-decoration:none;transition:color .2s,background .2s}
 .nav__links a:hover{color:var(--tx);background:color-mix(in srgb,var(--tx) 10%,transparent)}
@@ -193,7 +193,7 @@ img{max-width:100%;display:block}
 .ft{padding:56px 0 calc(40px + env(safe-area-inset-bottom));border-top:1px solid var(--ln);text-align:center}
 .ft__in{display:flex;flex-direction:column;align-items:center;gap:12px}
 .ft__brand{margin:0;display:inline-flex;align-items:center;gap:9px;font-family:"Marcellus",serif;font-size:19px;text-decoration:none}
-.ft__brand::before{content:"";display:block;width:18px;aspect-ratio:1/1;background:var(--tx);-webkit-mask:url(/constructs/signatures/img/logo-mark.png) center/contain no-repeat;mask:url(/constructs/signatures/img/logo-mark.png) center/contain no-repeat}
+.ft__brand::before{content:"";display:block;width:18px;aspect-ratio:1/1;background:var(--tx);-webkit-mask:url(/constructs/signatures/img/logo-mark.png?v=2) center/contain no-repeat;mask:url(/constructs/signatures/img/logo-mark.png?v=2) center/contain no-repeat}
 .ft p{margin:0;color:var(--tx2);font-size:14px}
 .ft .soc{margin:0}
 .ft small{color:var(--tx3);font-size:12px}
