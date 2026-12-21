@@ -1,11 +1,11 @@
 /* That Furniture Girl · a BLACC Universal construct — redesign concept, workshop/atelier identity */
 :root{
   --ink:#17140f; --panel:#201a14; --panel2:#2a231c;
-  --linen:#f2ece0; --linen2:#e9e0ce;
-  --rust:#b1512e; --rust2:#d98f5b; --moss:#5c6b4e;
+  --linen:#f9f7f2; --linen2:#f0ebe0;
+  --rust:#8a5a3a; --rust2:#c08f5e; --moss:#5c6b4e;
   --bg:var(--ink); --bg2:var(--panel);
-  --ln:rgba(242,236,224,.13); --ln2:rgba(242,236,224,.24);
-  --tx:var(--linen); --tx2:rgba(242,236,224,.74); --tx3:rgba(242,236,224,.52);
+  --ln:rgba(249,247,242,.13); --ln2:rgba(249,247,242,.24);
+  --tx:var(--linen); --tx2:rgba(249,247,242,.74); --tx3:rgba(249,247,242,.52);
   --amb:var(--rust2); --amb2:var(--rust); --r:2px;
 }
 .light,.cat,.fabric,.proof{
@@ -51,10 +51,10 @@ img{max-width:100%;display:block}
 .nav__brand{display:inline-flex;align-items:center;gap:9px;margin-right:10px;font-family:"Bitter",serif;font-weight:500;font-size:17px;text-decoration:none}
 .nav__brand svg{width:20px;height:20px;color:var(--rust2)}
 .nav__links{display:flex;gap:2px}
-.nav__links a{padding:8px 13px;border-radius:var(--r);font-size:13px;color:rgba(242,236,224,.78);text-decoration:none;transition:color .2s,background .2s}
-.nav__links a:hover{color:var(--linen);background:rgba(242,236,224,.1)}
+.nav__links a{padding:8px 13px;border-radius:var(--r);font-size:13px;color:rgba(249,247,242,.78);text-decoration:none;transition:color .2s,background .2s}
+.nav__links a:hover{color:var(--linen);background:rgba(249,247,242,.1)}
 .nav__cta{min-height:38px;padding:0 16px;font-size:12.5px;margin-left:6px}
-.nav__burger{display:none;width:40px;height:40px;border:0;border-radius:var(--r);background:rgba(242,236,224,.1);position:relative}
+.nav__burger{display:none;width:40px;height:40px;border:0;border-radius:var(--r);background:rgba(249,247,242,.1);position:relative}
 .nav__burger i{position:absolute;left:12px;right:12px;height:1.6px;background:var(--linen);transition:transform .3s,top .3s}
 .nav__burger i:first-child{top:16px}.nav__burger i:last-child{top:22px}
 .nav__burger[aria-expanded=true] i:first-child{top:19px;transform:rotate(45deg)}
@@ -62,7 +62,7 @@ img{max-width:100%;display:block}
 .drawer{position:fixed;z-index:49;inset:0;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:100px 28px calc(40px + env(safe-area-inset-bottom));background:rgba(15,13,10,.97);color:var(--linen)}
 .drawer nav{display:flex;flex-direction:column}
 .drawer nav a{padding:12px 0;border-bottom:1px solid var(--ln);font-family:"Bitter",serif;font-size:27px;text-decoration:none}
-.drawer__wa{display:inline-flex;align-items:center;gap:10px;color:rgba(242,236,224,.78);font-size:14px;text-decoration:none}
+.drawer__wa{display:inline-flex;align-items:center;gap:10px;color:rgba(249,247,242,.78);font-size:14px;text-decoration:none}
 .drawer__wa svg{width:18px;height:18px;color:#3ddc84}
 @media (max-width:900px){.nav__links,.nav__cta{display:none}.nav__burger{display:block}.nav{width:calc(100vw - 24px);justify-content:space-between}}
 
@@ -78,12 +78,12 @@ img{max-width:100%;display:block}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--rust2)}
 .hero__t{margin:0;font-family:"Bitter",serif;font-weight:500;font-size:clamp(40px,7.4vw,80px);letter-spacing:-.01em;line-height:1.04;text-shadow:0 10px 50px rgba(0,0,0,.5)}
 .hero__t em{font-style:italic;color:var(--rust2)}
-.hero__p{margin:18px auto 0;max-width:520px;font-size:clamp(15px,1.5vw,18px);color:rgba(242,236,224,.86);line-height:1.6}
+.hero__p{margin:18px auto 0;max-width:520px;font-size:clamp(15px,1.5vw,18px);color:rgba(249,247,242,.86);line-height:1.6}
 .hero__btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:32px}
 .hero__swatchline{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:7px 10px;max-width:640px;margin:34px auto 0;padding:0 20px 46px}
-.hero__swatchline span{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.08em;color:rgba(242,236,224,.68)}
+.hero__swatchline span{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.08em;color:rgba(249,247,242,.68)}
 .hero__swatchline i{width:9px;height:9px;border-radius:2px;display:block}
-.scroll{position:absolute;z-index:2;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--ln);border-radius:999px;background:rgba(255,255,255,.05);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgba(242,236,224,.7);text-decoration:none}
+.scroll{position:absolute;z-index:2;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--ln);border-radius:999px;background:rgba(255,255,255,.05);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgba(249,247,242,.7);text-decoration:none}
 .scroll svg{width:13px;height:13px}
 .rise{opacity:0;animation:rise 1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d)*.12s + .3s)}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
@@ -101,7 +101,7 @@ img{max-width:100%;display:block}
 .ob__in{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:22px 26px;border:1px solid var(--ln);border-radius:var(--r);background:rgba(23,20,15,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 30px 80px rgba(0,0,0,.5);color:var(--linen)}
 .ob__in .eyebrow{margin:0 0 4px}
 .ob__in .h2{margin:0;color:var(--linen);font-size:clamp(20px,2.6vw,27px)}
-.ob__in p.lead{margin:6px 0 0;color:rgba(242,236,224,.74);font-size:14px;max-width:480px}
+.ob__in p.lead{margin:6px 0 0;color:rgba(249,247,242,.74);font-size:14px;max-width:480px}
 
 /* intro / facts */
 .intro{padding:clamp(80px,12vw,150px) clamp(18px,5vw,40px) clamp(50px,7vw,90px);text-align:center}
