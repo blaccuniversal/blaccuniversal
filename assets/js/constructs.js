@@ -18,7 +18,8 @@
     { name: 'Drey Star', tag: 'Artist · Afrosoul', path: '/constructs/dreystar/', img: '/constructs/dreystar/img/cover.webp' },
     { name: 'Vicinity Lounge & Bar', tag: 'Lounge & bar · Bodija, Ibadan', path: '/constructs/vicinity/', img: '/constructs/vicinity/img/hero-s.webp', logo: '/constructs/vicinity/img/logo-mark.png', ar: '542/454', lw: '26%' },
     { name: 'Signatures by Eds Luxe Hotel', tag: 'Boutique hotel · Ikeja, Lagos', path: '/constructs/signatures/', img: '/constructs/signatures/img/cover.webp?v=2', logo: '/constructs/signatures/img/logo-mark.png?v=2', ar: '1/1', lw: '22%' },
-    { name: 'That Furniture Girl', tag: 'Furniture store · Ibadan', path: '/constructs/thatfurnituregirl/', img: '/constructs/thatfurnituregirl/img/cover.webp', ar: '5/3', lw: '42%' }
+    { name: 'That Furniture Girl', tag: 'Furniture store · Ibadan', path: '/constructs/thatfurnituregirl/', img: '/constructs/thatfurnituregirl/img/cover.webp', ar: '5/3', lw: '42%' },
+    { name: 'Fobath Woodwork & Interior', tag: 'Woodwork & interiors · Lagos', path: '/constructs/fobath/', img: '/constructs/fobath/img/cover.webp', logo: '/constructs/fobath/img/logo-mark.png', ar: '4/3', lw: '40%' }
   ];
 
   // tool rotation
