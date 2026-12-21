@@ -203,14 +203,6 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-open]')) { e.preventDefault(); openProduct(e.target.getAttribute('data-open')); }
   });
 
-  /* ---------- hero materials board (from real fabric/material facts) ---------- */
-  var SWATCHES = ['#4a2f20', '#efe9df', '#b1512e', '#8d8578', '#2a4a7a', '#c9a227', '#5b3a28', '#d9c7ad',
-    '#1b1816', '#a9784f', '#55524c', '#cdbfae', '#6b4a34', '#9a6b73', '#8a5a34', '#c56a35',
-    '#f1e8d6', '#28386e', '#b7ab9a', '#332e2a', '#d4b25a', '#6d4b31', '#b1703a', '#c7c7c7',
-    '#4a2f20', '#efe9df', '#b1512e', '#8d8578', '#2a4a7a', '#c9a227', '#5b3a28', '#d9c7ad',
-    '#1b1816', '#a9784f', '#55524c', '#cdbfae', '#6b4a34', '#9a6b73', '#8a5a34', '#c56a35'];
-  $('[data-matboard]').innerHTML = SWATCHES.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('');
-
   /* ---------- fabric & material guide (real content) ---------- */
   var FABRICS = [
     { n: 'Boucl\u00e9', c: '16 builds', d: 'Hides creases and small marks well. Keep claws away \u2014 loops can snag.' },
