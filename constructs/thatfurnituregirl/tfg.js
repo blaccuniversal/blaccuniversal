@@ -84,9 +84,7 @@
     { cat: 'sets', name: 'Rovans Classy Set', color: 'Beige + brown', fabric: 'Matte fabric', price: 600000 , img: IMG + 'rovans-classy-set.webp' },
     { cat: 'sets', name: 'Verona Classy Set', color: 'Chocolate brown + carton brown', fabric: 'Velvet', price: 600000 , img: IMG + 'verona-classy-set.webp' },
     { cat: 'sets', name: 'Ogaranya Classy Set', color: 'Black + natural wood paint', fabric: 'Matte fabric', price: 650000 , img: IMG + 'ogaranya-classy-set.webp' },
-    { cat: 'sets', name: 'Oloye Set', color: 'Dark grey, marble print', fabric: 'Thick leather cloth', price: 650000, sb: 1 },
     { cat: 'sets', name: 'Carving Side', color: 'Grey + black', fabric: 'Leather cloth', price: 500000, sb: 1 , img: IMG + 'carving-grey-black.webp' },
-    { cat: 'sets', name: 'Oloye Set', color: 'Chocolate brown, marble print', fabric: 'Thick leather cloth', price: 650000, sb: 1 },
 
     { cat: 'tables', name: 'Centre Table', color: 'Swiss + cider', fabric: 'HDF', price: 100000 , img: IMG + 'centre-table.webp' },
     { cat: 'tables', name: 'Centre Table', color: 'White, oval, 5mm glass top', fabric: 'MDF or HDF', price: 150000, priceMax: 200000, sb: 1 , img: IMG + 'centre-table-oval-white.webp' },
@@ -164,7 +162,7 @@
     $('[data-colortext]', card).textContent = list[idx];
   });
   var chipsEl = $('[data-chips]');
-  chipsEl.innerHTML = '<button class="chip-f is-on" type="button" data-f="all">All 69</button>' + CATS.map(function (c) {
+  chipsEl.innerHTML = '<button class="chip-f is-on" type="button" data-f="all">All 67</button>' + CATS.map(function (c) {
     var n = P.filter(function (p) { return p.cat === c[0]; }).length;
     return '<button class="chip-f" type="button" data-f="' + c[0] + '">' + c[1] + ' ' + n + '</button>';
   }).join('');
