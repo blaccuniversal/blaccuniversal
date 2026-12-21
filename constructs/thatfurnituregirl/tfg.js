@@ -142,7 +142,7 @@
     }).join('') + '</div>';
   }
 
-  var PAGE_SIZE = 10;
+  var PAGE_SIZE = 9;
   var catState = { filter: 'all', page: 1 };
   function catList() { return catState.filter === 'all' ? P : P.filter(function (p) { return p.cat === catState.filter; }); }
   function renderCat(filter) {
