@@ -142,15 +142,50 @@
     }).join('') + '</div>';
   }
 
+  var PAGE_SIZE = 10;
+  var catState = { filter: 'all', page: 1 };
+  function catList() { return catState.filter === 'all' ? P : P.filter(function (p) { return p.cat === catState.filter; }); }
   function renderCat(filter) {
-    var list = filter === 'all' ? P : P.filter(function (p) { return p.cat === filter; });
-    $('[data-cgrid]').innerHTML = list.map(function (p, i) {
+    catState.filter = filter;
+    catState.page = 1;
+    renderCatGrid();
+  }
+  function renderCatGrid() {
+    var list = catList();
+    var totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (catState.page > totalPages) catState.page = totalPages;
+    var start = (catState.page - 1) * PAGE_SIZE;
+    var pageList = list.slice(start, start + PAGE_SIZE);
+    $('[data-cgrid]').innerHTML = pageList.map(function (p, i) {
       return '<div class="pc reveal is-in" role="button" tabindex="0" data-open="' + p.id + '" style="transition-delay:' + ((i % 3) * .06) + 's">' +
         '<div class="pc__art">' + cardArt(p) + (p.sb ? '<span class="pc__sb">Showroom</span>' : '') + '</div>' +
         '<div class="pc__b"><span class="pc__k">' + (p.fabric || 'Made to order') + '</span><h3 class="pc__t">' + p.name + '</h3><p class="pc__d" data-colortext>' + p.color + '</p>' + colorDots(p) +
         '<div class="pc__foot"><span class="pc__p">' + priceText(p) + '</span><span class="pc__go">Order<svg><use href="#i-arrow"/></svg></span></div></div></div>';
     }).join('');
+    renderPager(totalPages);
   }
+  function renderPager(totalPages) {
+    var pagerEl = $('[data-pager]');
+    if (!pagerEl) return;
+    if (totalPages <= 1) { pagerEl.innerHTML = ''; return; }
+    var html = '<button class="pager__btn" type="button" data-pg="prev"' + (catState.page === 1 ? ' disabled' : '') + '>Prev</button>';
+    for (var i = 1; i <= totalPages; i++) {
+      html += '<button class="pager__n' + (i === catState.page ? ' is-on' : '') + '" type="button" data-pg="' + i + '">' + i + '</button>';
+    }
+    html += '<button class="pager__btn" type="button" data-pg="next"' + (catState.page === totalPages ? ' disabled' : '') + '>Next</button>';
+    pagerEl.innerHTML = html;
+  }
+  var pagerElRef = $('[data-pager]');
+  if (pagerElRef) pagerElRef.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pg]'); if (!b) return;
+    var pg = b.getAttribute('data-pg');
+    if (pg === 'prev') catState.page--;
+    else if (pg === 'next') catState.page++;
+    else catState.page = +pg;
+    renderCatGrid();
+    var cat = document.getElementById('catalogue');
+    if (cat) cat.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   $('[data-cgrid]').addEventListener('click', function (e) {
     var dot = e.target.closest('[data-dot]'); if (!dot) return;
     e.preventDefault(); e.stopPropagation();
