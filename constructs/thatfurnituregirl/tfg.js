@@ -48,16 +48,16 @@
   /* ---------- catalogue data (faithful to the live catalogue) ---------- */
   var CATS = [['sofas', 'Sofas'], ['sets', 'Sets'], ['tables', 'Tables'], ['storage', 'Storage'], ['beds', 'Beds'], ['dining', 'Dining']];
   var P = [
-    { id: 'blush-grey', cat: 'sofas', name: 'Blush Sectional', color: 'Light grey + white', fabric: 'Boucl\u00e9', price: 500000, sb: 1, note: 'Also cream + chocolate, navy + white, chocolate + white, custom light ash + orange \u00b7 single chair \u20a6170,000', img: IMG + 'blush-1.webp', imgs: [IMG + 'blush-2.webp', IMG + 'blush-3.webp', IMG + 'blush-4.webp'] },
+    { id: 'blush-grey', cat: 'sofas', name: 'Blush Sectional', color: 'Light grey + white', fabric: 'Boucl\u00e9', price: 500000, sb: 1, note: 'Also cream + chocolate, navy + white, chocolate + white, custom light ash + orange \u00b7 single chair \u20a6170,000', img: IMG + 'blush-1.webp', imgs: [IMG + 'blush-2.webp', IMG + 'blush-3.webp', IMG + 'blush-4.webp'], alts: ['Cream + chocolate', 'Navy + white', 'Chocolate + white', 'Light ash + orange (custom)'] },
     { cat: 'sofas', name: 'Jewel L-Shaped Sectional', color: 'Chocolate brown', fabric: 'Corduroy', price: 370000, sb: 1 },
-    { cat: 'sofas', name: 'Plush 3-Seater', color: 'Chocolate brown + cream', fabric: '', price: 250000, note: 'Also cream + brown' },
+    { cat: 'sofas', name: 'Plush 3-Seater', color: 'Chocolate brown + cream', fabric: '', price: 250000, note: 'Also cream + brown', alts: ['Cream + brown'] },
     { cat: 'sofas', name: 'Jewel Balloon Sectional', color: 'Black', fabric: 'Velvet', price: 350000, sb: 1, note: 'Throw pillows \u20a65,000 each' },
     { cat: 'sofas', name: 'Blush Sectional', color: 'Off white', fabric: 'Boucl\u00e9', price: 400000, sb: 1 },
     { cat: 'sofas', name: 'Jewel L-Shaped Sectional', color: 'Off white', fabric: 'Corduroy', price: 350000, sb: 1 },
     { cat: 'sofas', name: 'The Yaks Buttoned Design', color: 'Grey', fabric: 'Velvet', price: 550000, sb: 1 },
     { cat: 'sofas', name: 'The Vine Design', color: 'Chocolate brown + carton', fabric: 'Leather & fabric mix, marble print', price: 400000, sb: 1 },
     { cat: 'sofas', name: 'Yems L-Shaped Sectional', color: 'Brown + off white', fabric: 'Corduroy', price: 350000, sb: 1 },
-    { cat: 'sofas', name: 'Bubble Single + Mini Footstool', color: 'Chocolate brown', fabric: 'Boucl\u00e9', price: 200000, note: 'Single alone \u20a6170,000 \u00b7 also orange, cream, light ash, brown or custom' },
+    { cat: 'sofas', name: 'Bubble Single + Mini Footstool', color: 'Chocolate brown', fabric: 'Boucl\u00e9', price: 200000, note: 'Single alone \u20a6170,000 \u00b7 also orange, cream, light ash, brown or custom', alts: ['Orange', 'Cream', 'Light ash', 'Brown (custom)'] },
     { cat: 'sofas', name: 'Jewel L-Shaped Sectional + Single Extension', color: 'Chocolate brown + off white', fabric: 'Corduroy', price: 450000, sb: 1 },
     { cat: 'sofas', name: 'Blush Sectional', color: 'Burnt orange + white', fabric: 'Boucl\u00e9', price: 500000, sb: 1 },
     { cat: 'sofas', name: 'Plush Arc Sofa', color: 'Cream', fabric: 'Matte', price: 250000, sb: 1 },
@@ -129,22 +129,40 @@
     var t = p.price == null && !p.priceLabel ? 'Price on request' : priceText(p);
     return encodeURIComponent('Hi, I\u2019d like to order the ' + p.name + ' (' + p.color + (t ? ', ' + t : '') + ').');
   }
-  function cardArt(p) {
-    if (p.img) return '<img class="pc__swatch" src="' + p.img + '" alt="' + p.name + ', ' + p.color + '" loading="lazy">';
-    var sw = swatchFor(p.color);
+  function cardArt(p, swOverride) {
+    if (!swOverride && p.img) return '<img class="pc__swatch" src="' + p.img + '" alt="' + p.name + ', ' + p.color + '" loading="lazy">';
+    var sw = swOverride || swatchFor(p.color);
     return '<div class="pc__swatch" style="background:linear-gradient(135deg,' + sw[0] + ',' + sw[1] + ')"></div>';
   }
   function byId(id) { for (var i = 0; i < P.length; i++) if (P[i].id === id) return P[i]; return P[0]; }
+  function colorDots(p) {
+    if (!p.alts || !p.alts.length) return '';
+    var list = [p.color].concat(p.alts);
+    return '<div class="pc__dots" role="group" aria-label="Preview colours">' + list.map(function (c, i) {
+      var sw = swatchFor(c);
+      return '<button class="pc__dot' + (i === 0 ? ' is-on' : '') + '" type="button" data-dot="' + i + '" style="background:' + sw[0] + '" title="' + c + '" aria-label="Preview ' + c + '"></button>';
+    }).join('') + '</div>';
+  }
 
   function renderCat(filter) {
     var list = filter === 'all' ? P : P.filter(function (p) { return p.cat === filter; });
     $('[data-cgrid]').innerHTML = list.map(function (p, i) {
-      return '<button class="pc reveal is-in" type="button" data-open="' + p.id + '" style="transition-delay:' + ((i % 3) * .06) + 's">' +
+      return '<div class="pc reveal is-in" role="button" tabindex="0" data-open="' + p.id + '" style="transition-delay:' + ((i % 3) * .06) + 's">' +
         '<div class="pc__art">' + cardArt(p) + (p.sb ? '<span class="pc__sb">Showroom</span>' : '') + '</div>' +
-        '<div class="pc__b"><span class="pc__k">' + (p.fabric || 'Made to order') + '</span><h3 class="pc__t">' + p.name + '</h3><p class="pc__d">' + p.color + '</p>' +
-        '<div class="pc__foot"><span class="pc__p">' + priceText(p) + '</span><span class="pc__go">Order<svg><use href="#i-arrow"/></svg></span></div></div></button>';
+        '<div class="pc__b"><span class="pc__k">' + (p.fabric || 'Made to order') + '</span><h3 class="pc__t">' + p.name + '</h3><p class="pc__d" data-colortext>' + p.color + '</p>' + colorDots(p) +
+        '<div class="pc__foot"><span class="pc__p">' + priceText(p) + '</span><span class="pc__go">Order<svg><use href="#i-arrow"/></svg></span></div></div></div>';
     }).join('');
   }
+  $('[data-cgrid]').addEventListener('click', function (e) {
+    var dot = e.target.closest('[data-dot]'); if (!dot) return;
+    e.preventDefault(); e.stopPropagation();
+    var card = dot.closest('.pc'), p = byId(card.getAttribute('data-open'));
+    var idx = +dot.getAttribute('data-dot'), list = [p.color].concat(p.alts);
+    $$('.pc__dot', card).forEach(function (d) { d.classList.remove('is-on'); });
+    dot.classList.add('is-on');
+    $('.pc__art', card).innerHTML = cardArt(p, idx === 0 ? null : swatchFor(list[idx])) + (p.sb ? '<span class="pc__sb">Showroom</span>' : '');
+    $('[data-colortext]', card).textContent = list[idx];
+  });
   var chipsEl = $('[data-chips]');
   chipsEl.innerHTML = '<button class="chip-f is-on" type="button" data-f="all">All 69</button>' + CATS.map(function (c) {
     var n = P.filter(function (p) { return p.cat === c[0]; }).length;
@@ -181,6 +199,9 @@
     if (e.target.closest('[data-close]') || e.target === sheet) closeSheet();
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+  $('[data-cgrid]').addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-open]')) { e.preventDefault(); openProduct(e.target.getAttribute('data-open')); }
+  });
 
   /* ---------- hero materials board (from real fabric/material facts) ---------- */
   var SWATCHES = ['#4a2f20', '#efe9df', '#b1512e', '#8d8578', '#2a4a7a', '#c9a227', '#5b3a28', '#d9c7ad',
