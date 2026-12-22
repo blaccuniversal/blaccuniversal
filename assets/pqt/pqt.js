@@ -61,7 +61,7 @@ function pqtMain() {
   var qbk = new URLSearchParams(location.search).get('broker');
   if (qbk && /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(qbk)) BROKERS = [qbk];
   var TOPIC = 'blaccuniversal/pqt/v1/';
-  var BUILD = 2612162244, PLAY_BUILD = 12;   // bump on every deploy (PLAY_BUILD must match pqt-play.js)
+  var BUILD = 2612222115, PLAY_BUILD = 12;   // bump on every deploy (PLAY_BUILD must match pqt-play.js)
   // When the host runs a newer build, screens and phones reload themselves to match it.
   function follow(b, mine) {
     if (!b || b <= mine) return;
@@ -831,8 +831,9 @@ function pqtMain() {
     o.count = {}; Object.keys(P.ans).forEach(function (k) { o.count[k] = Object.keys(P.ans[k]).filter(function (x) { return P.ans[k][x]; }).length; });
     if (o.phase === 'reveal') {
       o.rev = []; o.res = {};
-      for (var r = 0; r <= rel && r < sqN(); r++) o.rev.push(list[s0 + r].a);
-      phTeams().forEach(function (tm) { o.res[tm] = []; for (var r2 = 0; r2 <= rel && r2 < sqN(); r2++) o.res[tm].push(phMark(tm, r2) ? 1 : 0); });
+      var shown = qaRv() - s0;   // phones only get answers the host has revealed
+      for (var r = 0; r <= shown && r < sqN(); r++) o.rev.push(list[s0 + r].a);
+      phTeams().forEach(function (tm) { o.res[tm] = []; for (var r2 = 0; r2 <= shown && r2 < sqN(); r2++) o.res[tm].push(phMark(tm, r2) ? 1 : 0); });
     }
     return o;
   }
@@ -1404,10 +1405,15 @@ function pqtMain() {
     var i = q.idx + d; if (i < 0) i = 0;
     if (SEQ[q.type]) { if (i < sq0()) i = sq0(); n = sq0() + sqN(); }
     if (i >= n) { if (SEQ[q.type] && q.phase === 'ask') { if ((q.type === 'written' || q.type === 'roulette') && !q.rc) { q.rc = true; qaShow(sq0(), true); splash('Recap', 'Every question again, before the answers'); return; } qaPhase('reveal'); return; } goNext(); return; }
-    if (SEQ[q.type] && q.phase === 'reveal') { snap(); q.idx = i; q.revealed = true; q.mode = 'q'; H.view = 'qa'; push(); renderAll(); return; }
+    if (SEQ[q.type] && q.phase === 'reveal') { if (d > 0 && Date.now() - qaRvAt < 600) return; snap(); q.rv = qaRv(); q.idx = i; q.revealed = i <= q.rv; q.mode = 'q'; H.view = 'qa'; push(); renderAll(); return; }
     qaShow(i, true);
   }
-  function qaPhase(ph) { snap(); var q = H.qa; q.phase = ph; if (ph !== 'reveal') q.rc = false; q.idx = SEQ[q.type] ? sq0() : 0; q.mode = 'q'; q.revealed = ph === 'reveal'; H.timer.running = false; H.view = 'qa'; push(); renderAll(); if (ph === 'reveal') { phFill(); splash('Answer reveal', GNAME[q.type]); } }
+  // Answer reveal (Written, Roulette, AlphaSum): each question goes up on its own first; the host reads it, then reveals its answer.
+  // q.rv = the last question whose answer has been shown, so going back never hides an answer again.
+  var qaRvAt = 0;   // a double tap on "Reveal answer" must not also skip to the next question
+  function qaRv() { var q = H.qa; return q.rv != null ? q.rv : q.revealed ? q.idx : sq0() - 1; }
+  function qaShowAnswer() { var q = H.qa; if (q.revealed) return; snap(); q.rv = Math.max(qaRv(), q.idx); q.revealed = true; qaRvAt = Date.now(); fx('ding'); push(); renderAll(); }
+  function qaPhase(ph) { snap(); var q = H.qa; q.phase = ph; if (ph !== 'reveal') q.rc = false; q.idx = SEQ[q.type] ? sq0() : 0; q.mode = 'q'; q.revealed = false; q.rv = q.idx - 1; H.timer.running = false; H.view = 'qa'; push(); renderAll(); if (ph === 'reveal') { phFill(); splash('Answer reveal', GNAME[q.type]); } }
   function qaReveal() { snap(); H.qa.revealed = !H.qa.revealed; if (H.qa.revealed) { H.timer.running = false; H.timer.remaining = timerLeft(); fx('ding'); } push(); renderAll(); }
   function qaClue(d) { var it = qaItem(); if (!it) return; snap(); H.qa.clue = Math.max(1, Math.min(it.clues.length, H.qa.clue + d)); push(); renderAll(); }
   function qaMark(kind, ti) {
@@ -1658,6 +1664,7 @@ function pqtMain() {
       out += '<p class="hc-sub">Number board · <b class="hc-pick" style="color:' + (H.teams[turnTeam()] || {}).color + '">' + esc(tn(turnTeam())) + '</b> picks · <label class="hc-pickch">change <select data-qturn>' + teamOpts(turnTeam()) + '</select></label></p><div class="hc-board">' + list.map(function (qi, i) { return '<button class="hc-num' + (qi && qi.bb ? ' has-box' : '') + (used.indexOf(i) > -1 ? ' is-used' : '') + (q.mode === 'q' && q.idx === i ? ' is-cur' : '') + '" data-qgo="' + i + '">' + (i + 1) + '</button>'; }).join('') + '</div>';
       if (H.view === 'qa' && (q.mode === 'board' || used.length >= list.length)) out += (used.length >= list.length ? '<p class="hc-note" style="margin:0 0 8px">Every number has been played.</p>' : '') + fin;
     }
+    var ansSt = SEQ[type] && q.phase === 'reveal' ? (q.revealed ? ' · on screen' : ' · not on screen yet') : '';
     if (q.mode === 'q' && it && H.view === 'qa') {
       if (type === 'names') {
         out += '<div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">' + (q.idx + 1) + ' of ' + list.length + ' · answer</p><div class="wcard__word">' + esc(it.a) + '</div></div>';
@@ -1666,15 +1673,15 @@ function pqtMain() {
       } else if (type === 'spell') {
         out += '<div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">Word ' + (q.idx + 1) + ' · say it aloud</p><div class="wcard__word">' + esc(it.w) + '</div><p class="hc-qdef">' + esc(it.d) + '</p><p class="hc-qex">' + esc(it.e) + '</p></div>';
       } else if (type === 'alpha') {
-        out += '<div class="hc-qtext"><p class="hc-qlabel">' + (q.phase === 'reveal' ? 'Answer reveal · ' : '') + 'Puzzle ' + (rel + 1) + ' of ' + tot + (it.hard ? ' · hard' : '') + '</p><p class="hc-asf"><b>' + it.f + '</b> [ <b>' + it.t + '</b>' + (it.hard ? '' : ' · <b>' + it.n + '</b>') + ' ] <b>' + it.l + '</b></p><p>' + esc(it.q) + '</p></div><div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">Answer</p><div class="wcard__word hc-qans">' + esc(it.a) + '</div></div>';
+        out += '<div class="hc-qtext"><p class="hc-qlabel">' + (q.phase === 'reveal' ? 'Answer reveal · ' : '') + 'Puzzle ' + (rel + 1) + ' of ' + tot + (it.hard ? ' · hard' : '') + '</p><p class="hc-asf"><b>' + it.f + '</b> [ <b>' + it.t + '</b>' + (it.hard ? '' : ' · <b>' + it.n + '</b>') + ' ] <b>' + it.l + '</b></p><p>' + esc(it.q) + '</p></div><div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">Answer' + ansSt + '</p><div class="wcard__word hc-qans">' + esc(it.a) + '</div></div>';
       } else if (type === 'talk') {
         out += '<div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">Topic ' + (q.idx + 1) + ' of ' + list.length + '</p><div class="hc-qtopic">' + esc(it) + '</div></div>';
       } else {
-        out += '<div class="hc-qtext"><p class="hc-qlabel">' + (SEQ[type] && q.phase === 'reveal' ? 'Answer reveal · ' : q.rc ? 'Recap · ' : '') + 'Question ' + (rel + 1) + ' of ' + tot + '</p>' + qHtml(it.q, '', it.a) + (it.img ? '<img class="hc-qimg" src="' + esc(it.img) + '" alt="">' : '') + '</div><div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">Answer</p><div class="wcard__word hc-qans">' + esc(it.a) + '</div></div>';
+        out += '<div class="hc-qtext"><p class="hc-qlabel">' + (SEQ[type] && q.phase === 'reveal' ? 'Answer reveal · ' : q.rc ? 'Recap · ' : '') + 'Question ' + (rel + 1) + ' of ' + tot + '</p>' + qHtml(it.q, '', it.a) + (it.img ? '<img class="hc-qimg" src="' + esc(it.img) + '" alt="">' : '') + '</div><div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">Answer' + ansSt + '</p><div class="wcard__word hc-qans">' + esc(it.a) + '</div></div>';
       }
       if (type === 'talk') out += '<div class="w-actions" style="grid-template-columns:1fr 1fr"><button class="pbtn pbtn--lg" data-qnext="-1">← Previous</button><button class="pbtn pbtn--lg pbtn--white" data-qnext="1">' + (last ? finLbl : 'Next topic →') + '</button></div>';
       else if (SEQ[type] && q.phase === 'ask') out += '<div class="w-actions" style="grid-template-columns:1fr 2fr"><button class="pbtn pbtn--lg" data-qnext="-1">← Back</button><button class="pbtn pbtn--lg pbtn--white" data-qnext="1">' + (!last ? (type === 'alpha' ? 'Next puzzle →' : 'Next question →') : (type === 'written' || type === 'roulette') && !q.rc ? 'Recap this round →' : 'Start answer reveal →') + '</button></div>' + ((type === 'written' || type === 'roulette') && QA_TIME[type] ? '<div class="hc-row" style="margin:10px 0"><button class="pbtn pbtn--o pbtn--block" data-qtime>' + (H.timer.running ? 'Pause timer' : 'Start ' + fmtT(QA_TIME[type]) + 's timer') + '</button></div>' : '') + '<p class="hc-note">Each ' + (type === 'alpha' ? 'puzzle' : 'question') + ' gets ' + fmtT(QA_TIME[type]) + ' seconds' + ((type === 'written' || type === 'roulette') ? ' — read it out, then start the timer' : '') + '. The answer stays hidden until the reveal.</p>' + (phOn() ? phHostAsk() : '');
-      else if (SEQ[type]) out += '<div class="w-actions" style="grid-template-columns:1fr 2fr"><button class="pbtn pbtn--lg" data-qnext="-1">← Back</button><button class="pbtn pbtn--lg pbtn--white" data-qnext="1">' + (last ? finLbl : 'Next answer →') + '</button></div>' + phHostReveal(it) + '<p class="hc-sub" style="margin-top:16px">Score the round</p><p class="hc-note" style="margin:0 0 8px">' + (phTeams().length ? 'Phone teams are counted for you. For answer sheets, count each team’s correct answers and set them here.' : 'Count each team’s correct answers, set them here, then add them all at once.') + '</p><div class="hc-wd">' + H.teams.map(function (t, i) { var v = (H.qa.wd || {})[i] || 0; return '<div class="hc-wd__r"><i style="background:' + t.color + '"></i><span class="hc-wd__n">' + esc(t.name) + '<em>' + t.score + ' now</em></span><button class="pbtn" data-wd="' + i + ':-1" type="button" aria-label="Less">−</button><b class="hc-wd__v' + (v ? ' is-set' : '') + '">' + (v > 0 ? '+' : '') + v + '</b><button class="pbtn" data-wd="' + i + ':1" type="button" aria-label="More">+</button></div>'; }).join('') + '</div><button class="pbtn pbtn--white pbtn--lg pbtn--block" data-wd-go type="button"' + (H.teams.some(function (_, i) { return (H.qa.wd || {})[i]; }) ? '' : ' disabled') + '>Add points to all teams</button>';
+      else if (SEQ[type]) out += '<div class="w-actions" style="grid-template-columns:1fr 2fr"><button class="pbtn pbtn--lg" data-qnext="-1">← Back</button>' + (q.revealed ? '<button class="pbtn pbtn--lg pbtn--white" data-qnext="1">' + (last ? finLbl : type === 'alpha' ? 'Next puzzle →' : 'Next question →') + '</button>' : '<button class="pbtn pbtn--lg pbtn--o" data-qanswer type="button">Reveal answer</button>') + '</div>' + phHostReveal(it) + '<p class="hc-sub" style="margin-top:16px">Score the round</p><p class="hc-note" style="margin:0 0 8px">' + (phTeams().length ? 'Phone teams are counted for you. For answer sheets, count each team’s correct answers and set them here.' : 'Count each team’s correct answers, set them here, then add them all at once.') + '</p><div class="hc-wd">' + H.teams.map(function (t, i) { var v = (H.qa.wd || {})[i] || 0; return '<div class="hc-wd__r"><i style="background:' + t.color + '"></i><span class="hc-wd__n">' + esc(t.name) + '<em>' + t.score + ' now</em></span><button class="pbtn" data-wd="' + i + ':-1" type="button" aria-label="Less">−</button><b class="hc-wd__v' + (v ? ' is-set' : '') + '">' + (v > 0 ? '+' : '') + v + '</b><button class="pbtn" data-wd="' + i + ':1" type="button" aria-label="More">+</button></div>'; }).join('') + '</div><button class="pbtn pbtn--white pbtn--lg pbtn--block" data-wd-go type="button"' + (H.teams.some(function (_, i) { return (H.qa.wd || {})[i]; }) ? '' : ' disabled') + '>Add points to all teams</button>';
       else {
         out += '<div class="hc-row" style="margin:10px 0"><button class="pbtn" data-qreveal>' + (q.revealed ? 'Hide answer' : 'Reveal answer') + '</button>' + (QA_TIME[type] ? '<button class="pbtn" data-qtime>' + (H.timer.running ? 'Pause timer' : 'Start ' + fmtT(QA_TIME[type]) + 's timer') + '</button>' : '') + '</div>';
         if (QA_BOARD[type] && q.bd) {
@@ -1789,6 +1796,7 @@ function pqtMain() {
     else if (b.hasAttribute('data-qboard')) qaBoard();
     else if (d.qnext) qaNext(+d.qnext);
     else if (b.hasAttribute('data-qreveal')) qaReveal();
+    else if (b.hasAttribute('data-qanswer')) qaShowAnswer();
     else if (d.qclue) qaClue(+d.qclue);
     else if (d.fm) { var fa = d.fm; if (fa === 'reveal') fmReveal(); else if (fa === 'start') fmStartTeam(); else if (fa === 'nextq') fmNextQ(); else if (fa === 'recap') fmRecapNext(); else if (fa === 'afterrecap') fmAfterRecap(); else if (fa === 'finalnext') fmFinalNext(); else if (fa === 'back') { clearTimeout(fmAutoT); snap(); H.fm.last = null; if (H.fm.qi > 0) H.fm.qi--; push(); renderAll(); } }
     else if (d.fmp != null) fmPick(+d.fmp);
