@@ -11,8 +11,8 @@
 <script src="/assets/js/cx-gate.js?v=2" data-id="fobath" data-name="Fobath Woodwork &amp; Interior"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@100;200;300;400&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/constructs/fobath/fb.css?v=10">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/constructs/fobath/fb.css?v=7">
 </head>
 <body>
 
@@ -32,19 +32,13 @@
   <symbol id="i-press" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M7.5 9.5h4v4h-4zM13.5 9.5h3M13.5 12h3M7.5 15.5h9"/></g></symbol>
 </svg>
 
-<div class="ubar"><div class="wrap ubar__in">
-  <span>Free delivery, nationwide &mdash; <a href="#visit">see how it works</a></span>
-  <a class="ubar__phone" href="tel:+2349032030340">0903 203 0340</a>
-</div></div>
 <header class="nav" data-nav>
-  <div class="wrap nav__in">
-    <a class="nav__brand" href="#top" aria-label="Fobath Woodwork and Interior, back to top"><svg><use href="#i-fw"/></svg>Fobath</a>
-    <nav class="nav__links" aria-label="Sections">
-      <a href="#catalogue">Showroom</a><a href="#craft">Craft</a><a href="#process">Process</a><a href="#story">Story</a><a href="#visit">Visit</a>
-    </nav>
-    <a class="pill pill--k nav__cta" href="#" data-waorder>Order on WhatsApp</a>
-    <button class="nav__burger" type="button" data-burger aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
-  </div>
+  <a class="nav__brand" href="#top" aria-label="Fobath Woodwork and Interior, back to top"><svg><use href="#i-fw"/></svg>Fobath</a>
+  <nav class="nav__links" aria-label="Sections">
+    <a href="#catalogue">Showroom</a><a href="#craft">Craft</a><a href="#process">Process</a><a href="#story">Story</a><a href="#visit">Visit</a>
+  </nav>
+  <a class="pill pill--w nav__cta" href="#" data-waorder>Order on WhatsApp</a>
+  <button class="nav__burger" type="button" data-burger aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
 </header>
 <div class="drawer" data-drawer hidden>
   <nav aria-label="Sections">
@@ -92,31 +86,6 @@
     </ul>
   </section>
 
-  <!-- COLLECTIONS (browse by room) -->
-  <section class="tiles wrap" id="collections">
-    <div class="tiles__head">
-      <p class="eyebrow">Browse by room</p>
-      <h2 class="h2">Our collections</h2>
-      <p class="lead">Eight collections, each made to order &mdash; pick a starting point, then change the wood, finish and size to fit your space.</p>
-    </div>
-    <div class="tilegrid">
-      <a class="tile" href="#catalogue" data-tile="sofas"><img src="/constructs/fobath/img/channel-tufted-daybed.webp" alt="Sofas and seating by Fobath" loading="lazy"><span class="tile__lbl">Sofas &amp; Seating<svg><use href="#i-arrow"/></svg></span></a>
-      <a class="tile" href="#catalogue" data-tile="wardrobes"><img src="/constructs/fobath/img/wardrobe-black-brass.webp" alt="Wardrobes and storage by Fobath" loading="lazy"><span class="tile__lbl">Wardrobes &amp; Storage<svg><use href="#i-arrow"/></svg></span></a>
-      <a class="tile" href="#catalogue" data-tile="consoles"><img src="/constructs/fobath/img/tv-console-marble-wood.webp" alt="Consoles and tables by Fobath" loading="lazy"><span class="tile__lbl">Consoles &amp; Tables<svg><use href="#i-arrow"/></svg></span></a>
-    </div>
-  </section>
-
-  <!-- LIFESTYLE MOMENT -->
-  <section class="lifestyle">
-    <img class="lifestyle__bg" src="/constructs/fobath/img/sectional-marble-floor.webp" alt="" loading="lazy">
-    <div class="lifestyle__scrim" aria-hidden="true"></div>
-    <div class="lifestyle__in wrap">
-      <p class="lifestyle__tag">Built to be lived in, not just looked at.</p>
-      <a class="lifestyle__link" href="#process">See how it&rsquo;s made<svg><use href="#i-arrow"/></svg></a>
-      <div class="lifestyle__card"><img src="/constructs/fobath/img/tv-console-marble-wood.webp" alt="Marble and walnut TV console by Fobath" loading="lazy"></div>
-    </div>
-  </section>
-
   <!-- PROCESS -->
   <section class="process" id="process">
     <div class="wrap">
@@ -127,19 +96,6 @@
         <div class="pstep"><span class="pstep__n">03</span><h3>Built in the workshop</h3><p>Every piece is cut, joined, finished and fitted with hardware by hand in Lagos.</p></div>
         <div class="pstep"><span class="pstep__n">04</span><h3>Delivery &amp; installation</h3><p>Delivered and set up nationwide, ready to use from day one.</p></div>
       </div>
-    </div>
-  </section>
-
-  <!-- FEATURED PIECES (carousel) -->
-  <section class="featured" id="featured">
-    <div class="wrap">
-      <div class="featured__head"><div><p class="eyebrow">Fresh from the workshop</p><h2 class="h2" style="font-size:clamp(26px,3.4vw,40px)">Featured pieces</h2></div></div>
-      <div class="fcar">
-        <button class="fcar__arrow fcar__arrow--prev" type="button" data-fprev aria-label="Previous"><svg><use href="#i-arrow"/></svg></button>
-        <div class="fcar__track" data-ftrack></div>
-        <button class="fcar__arrow fcar__arrow--next" type="button" data-fnext aria-label="Next"><svg><use href="#i-arrow"/></svg></button>
-      </div>
-      <div class="fprog"><div class="fprog__bar" data-fprog></div></div>
     </div>
   </section>
 
@@ -188,7 +144,7 @@
           <div><dt>Delivery</dt><dd>Nationwide, by dispatch</dd></div>
         </dl>
         <div class="vbtns">
-          <a class="pill pill--k" href="#" data-waorder><svg><use href="#i-wa"/></svg>Chat on WhatsApp</a>
+          <a class="pill pill--w" href="#" data-waorder><svg><use href="#i-wa"/></svg>Chat on WhatsApp</a>
           <a class="pill pill--ghost" href="https://www.google.com/maps/search/?api=1&amp;query=23+Iwaya+Rd,+Iwaya,+Lagos" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>Directions</a>
         </div>
         <div class="soc">
@@ -208,48 +164,14 @@
   </section>
 </main>
 
-<!-- ENQUIRY BAND -->
-<section class="enquiry">
-  <div class="wrap enquiry__in">
-    <h2 class="enquiry__h">Tell us what you want built</h2>
-    <form class="enquiry__form" data-enquiry>
-      <input type="text" name="brief" placeholder="e.g. A walnut TV console, 2.1m wide" aria-label="Describe the piece you want" required>
-      <button type="submit" aria-label="Send on WhatsApp"><svg><use href="#i-arrow"/></svg></button>
-    </form>
+<footer class="ft"><div class="wrap ft__in">
+  <a class="ft__brand" href="#top"><svg><use href="#i-fw"/></svg>Fobath Woodwork &amp; Interior</a>
+  <p>Lagos, Nigeria &middot; Nationwide delivery</p>
+  <div class="soc">
+    <a href="https://www.instagram.com/fobath_woodworkandinterior/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8" fill="currentColor" stroke="none"/></svg></a>
   </div>
-</section>
-
-<footer class="ft">
-  <div class="wrap ft__cols">
-    <div>
-      <h4>Showroom</h4>
-      <a href="#catalogue" data-tile="sofas">Sofas &amp; Seating</a>
-      <a href="#catalogue" data-tile="beds">Beds</a>
-      <a href="#catalogue" data-tile="wardrobes">Wardrobes</a>
-      <a href="#catalogue">All pieces</a>
-    </div>
-    <div>
-      <h4>Visit</h4>
-      <a href="tel:+2349032030340">0903 203 0340</a>
-      <a href="https://wa.me/2349032030340" target="_blank" rel="noopener">WhatsApp</a>
-      <span>23 Iwaya Rd, Iwaya, Lagos Mainland</span>
-    </div>
-    <div>
-      <h4>About</h4>
-      <a href="#story">Our story</a>
-      <a href="#craft">Craft</a>
-      <a href="#process">Process</a>
-    </div>
-    <div>
-      <h4>Follow</h4>
-      <a href="https://www.instagram.com/fobath_woodworkandinterior/" target="_blank" rel="noopener">Instagram</a>
-    </div>
-  </div>
-  <div class="wrap ft__bottom">
-    <small>&copy; <span data-year>2026</span> Fobath Woodwork &amp; Interior &middot; <a href="https://blaccuniversal.com" target="_blank" rel="noopener">Redesign concept by BLACC Universal</a></small>
-  </div>
-  <div class="ft__word" aria-hidden="true">fobath</div>
-</footer>
+  <small>&copy; <span data-year>2026</span> Fobath Woodwork &amp; Interior<br><a href="https://blaccuniversal.com" target="_blank" rel="noopener">Redesign concept by BLACC Universal</a></small>
+</div></footer>
 
 <!-- PRODUCT SHEET -->
 <div class="sheet" data-sheet hidden>
@@ -263,12 +185,12 @@
       <p class="sheet__price" data-sprice></p>
       <p data-sdesc></p>
       <ul class="feats" data-sfeats></ul>
-      <a class="pill pill--k pill--lg pill--full" data-sbook href="#" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Order on WhatsApp</a>
+      <a class="pill pill--w pill--lg pill--full" data-sbook href="#" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Order on WhatsApp</a>
     </div>
   </div>
 </div>
 <div class="toast" data-toast hidden></div>
 
-<script src="/constructs/fobath/fb.js?v=2" defer></script>
+<script src="/constructs/fobath/fb.js?v=1" defer></script>
 </body>
 </html>

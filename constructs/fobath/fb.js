@@ -167,55 +167,6 @@
   });
   renderCat('all');
 
-  /* ---------- collection tiles / footer links: filter the showroom by category ---------- */
-  $$('[data-tile]').forEach(function (t) {
-    t.addEventListener('click', function (e) {
-      e.preventDefault();
-      var cat = t.getAttribute('data-tile');
-      var chipBtn = $('.chip-f[data-f="' + cat + '"]');
-      if (chipBtn) chipBtn.click();
-      var catSec = document.getElementById('catalogue');
-      if (catSec) catSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
-
-  /* ---------- featured pieces carousel ---------- */
-  (function () {
-    var track = $('[data-ftrack]'); if (!track) return;
-    var featured = P.filter(function (p) { return p.sb; });
-    track.innerHTML = featured.map(function (p) {
-      return '<button class="fcard2" type="button" data-open="' + p.id + '">' +
-        '<div class="fcard2__art"><img src="' + p.img + '" alt="' + p.name.replace(/&amp;/g, '&') + '" loading="lazy">' +
-        '<span class="fcard2__sb">Reference build</span></div>' +
-        '<h3>' + p.name + '</h3><p>' + p.color + (p.fabric ? ' &middot; ' + p.fabric : '') + '</p>' +
-        '<span class="go">Enquire</span></button>';
-    }).join('');
-    var prev = $('[data-fprev]'), next = $('[data-fnext]'), prog = $('[data-fprog]');
-    function step() { var c = $('.fcard2', track); return c ? c.getBoundingClientRect().width + 20 : 270; }
-    function updateProg() {
-      var max = track.scrollWidth - track.clientWidth;
-      var pct = max > 0 ? (track.scrollLeft / max) * 80 + 20 : 100;
-      if (prog) prog.style.width = Math.min(100, pct) + '%';
-      if (prev) prev.disabled = track.scrollLeft < 4;
-      if (next) next.disabled = track.scrollLeft > max - 4;
-    }
-    if (prev) prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
-    if (next) next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
-    track.addEventListener('scroll', updateProg, { passive: true });
-    updateProg();
-  })();
-
-  /* ---------- enquiry band: free-text brief straight to WhatsApp ---------- */
-  var enquiryForm = $('[data-enquiry]');
-  if (enquiryForm) enquiryForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var v = (this.brief.value || '').trim();
-    if (!v) return;
-    var msg = encodeURIComponent('Hi, I\u2019d like to build: ' + v);
-    window.open('https://wa.me/' + WA + '?text=' + msg, '_blank', 'noopener');
-    this.reset();
-  });
-
   /* ---------- product sheet ---------- */
   var sheet = $('[data-sheet]'), lastFocus = null;
   function openProduct(id) {
