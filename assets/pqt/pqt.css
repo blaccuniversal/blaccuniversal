@@ -1162,25 +1162,25 @@ button.hc-status:hover{border-color:#2a2a2a;color:#cfcfcf}
 .hc-racepts b{font-variant-numeric:tabular-nums}
 .hc-racepts i{font-style:normal;color:#7a7a7a;font-size:12px;margin-left:6px}
 
-/* Written + Rapid Fire questions and answers: Myriad Pro Bold Condensed */
+/* Written, Rapid Fire, Roulette + AlphaSum questions and answers (not the AlphaSum formula): Myriad Pro Bold Condensed */
 @font-face{font-family:"PQT Cond";src:url("/assets/pqt/fonts/pqt-cond-bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
-.sc-qa--written .sc-qa__q,.sc-qa--rapid .sc-qa__q,
-.sc-qa--written .q-opts span,.sc-qa--rapid .q-opts span,
-.sc-qa--written .sc-qa__ans b,.sc-qa--rapid .sc-qa__ans b{font-family:"PQT Cond","Open Sans",sans-serif;font-weight:700;letter-spacing:0}
+.sc-qa--written .sc-qa__q,.sc-qa--rapid .sc-qa__q,.sc-qa--roulette .sc-qa__q,.sc-qa--alpha .sc-qa__q,
+.sc-qa--written .q-opts span,.sc-qa--rapid .q-opts span,.sc-qa--roulette .q-opts span,.sc-qa--alpha .q-opts span,
+.sc-qa--written .sc-qa__ans b,.sc-qa--rapid .sc-qa__ans b,.sc-qa--roulette .sc-qa__ans b,.sc-qa--alpha .sc-qa__ans b{font-family:"PQT Cond","Open Sans",sans-serif;font-weight:700;letter-spacing:0}
 /* +10% for the condensed Written / Rapid Fire text */
-.sc-qa--written .sc-qa__q,.sc-qa--rapid .sc-qa__q{font-size:min(6.93vh,3.74vw)}
-.sc-qa--written .q-opts li,.sc-qa--rapid .q-opts li{font-size:4.4vh}
-.sc-qa--written .sc-qa__ans b,.sc-qa--rapid .sc-qa__ans b{font-size:9.9vh}
-.sc-qa--written .sc-qa__q,.sc-qa--rapid .sc-qa__q{font-size:min(7.62vh,4.11vw)}
-.sc-qa--written .q-opts li,.sc-qa--rapid .q-opts li{font-size:4.84vh}
-.sc-qa--written .sc-qa__ans b,.sc-qa--rapid .sc-qa__ans b{font-size:10.9vh}
-.sc-qa--written .sc-qa__q,.sc-qa--rapid .sc-qa__q{font-size:min(8.76vh,4.73vw)}
-.sc-qa--written .q-opts li,.sc-qa--rapid .q-opts li{font-size:5.57vh}
-.sc-qa--written .sc-qa__ans b,.sc-qa--rapid .sc-qa__ans b{font-size:12.5vh}
+.sc-qa--written .sc-qa__q,.sc-qa--rapid .sc-qa__q,.sc-qa--roulette .sc-qa__q,.sc-qa--alpha .sc-qa__q{font-size:min(6.93vh,3.74vw)}
+.sc-qa--written .q-opts li,.sc-qa--rapid .q-opts li,.sc-qa--roulette .q-opts li,.sc-qa--alpha .q-opts li{font-size:4.4vh}
+.sc-qa--written .sc-qa__ans b,.sc-qa--rapid .sc-qa__ans b,.sc-qa--roulette .sc-qa__ans b,.sc-qa--alpha .sc-qa__ans b{font-size:9.9vh}
+.sc-qa--written .sc-qa__q,.sc-qa--rapid .sc-qa__q,.sc-qa--roulette .sc-qa__q,.sc-qa--alpha .sc-qa__q{font-size:min(7.62vh,4.11vw)}
+.sc-qa--written .q-opts li,.sc-qa--rapid .q-opts li,.sc-qa--roulette .q-opts li,.sc-qa--alpha .q-opts li{font-size:4.84vh}
+.sc-qa--written .sc-qa__ans b,.sc-qa--rapid .sc-qa__ans b,.sc-qa--roulette .sc-qa__ans b,.sc-qa--alpha .sc-qa__ans b{font-size:10.9vh}
+.sc-qa--written .sc-qa__q,.sc-qa--rapid .sc-qa__q,.sc-qa--roulette .sc-qa__q,.sc-qa--alpha .sc-qa__q{font-size:min(8.76vh,4.73vw)}
+.sc-qa--written .q-opts li,.sc-qa--rapid .q-opts li,.sc-qa--roulette .q-opts li,.sc-qa--alpha .q-opts li{font-size:5.57vh}
+.sc-qa--written .sc-qa__ans b,.sc-qa--rapid .sc-qa__ans b,.sc-qa--roulette .sc-qa__ans b,.sc-qa--alpha .sc-qa__ans b{font-size:12.5vh}
 /* +15% more for the Written / Rapid Fire text on the screen */
-.sc-qa--written .sc-qa__q,.sc-qa--rapid .sc-qa__q{font-size:min(10.07vh,5.44vw)}
-.sc-qa--written .q-opts li,.sc-qa--rapid .q-opts li{font-size:6.41vh}
-.sc-qa--written .sc-qa__ans b,.sc-qa--rapid .sc-qa__ans b{font-size:14.4vh}
+.sc-qa--written .sc-qa__q,.sc-qa--rapid .sc-qa__q,.sc-qa--roulette .sc-qa__q,.sc-qa--alpha .sc-qa__q{font-size:min(10.07vh,5.44vw)}
+.sc-qa--written .q-opts li,.sc-qa--rapid .q-opts li,.sc-qa--roulette .q-opts li,.sc-qa--alpha .q-opts li{font-size:6.41vh}
+.sc-qa--written .sc-qa__ans b,.sc-qa--rapid .sc-qa__ans b,.sc-qa--roulette .sc-qa__ans b,.sc-qa--alpha .sc-qa__ans b{font-size:14.4vh}
 /* PQT mark on the screen: a little bigger */
 .sc-top{height:7.4vh}
 .sc-mark{height:6.8vh}
