@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&amp;family=Open+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/pqt/pqt.css?v=2612230145">
+<link rel="stylesheet" href="/assets/pqt/pqt.css?v=2612230300">
 <link rel="stylesheet" href="/assets/pqt/bemaamoo/bmo-pqt.css?v=1">
 </head>
 <body data-mode="host">
@@ -39,7 +39,11 @@
   <details class="card hc-sec hc-collapse">
     <summary><h2>On the screen now</h2></summary>
     <div class="hc-collapse__body">
-    <div class="hc-views" style="grid-template-columns:repeat(4,1fr)"><button class="pbtn" data-view="lobby" type="button">Lobby</button><button class="pbtn" data-view="rounds" type="button">Rounds</button><button class="pbtn" data-view="scores" type="button">Scores</button><button class="pbtn" data-view="ranking" type="button">Ranking</button></div>
+    <div class="hc-views" style="grid-template-columns:repeat(5,1fr)"><button class="pbtn" data-view="lobby" type="button">Lobby</button><button class="pbtn" data-view="rounds" type="button">Rounds</button><button class="pbtn" data-view="scores" type="button">Scores</button><button class="pbtn" data-view="ranking" type="button">Ranking</button><button class="pbtn" data-view="agenda" type="button">Agenda</button></div>
+    <div class="hc-agenda" data-agenda-ctrl hidden style="margin-top:8px">
+      <div class="hc-row"><button class="pbtn pbtn--sm" data-agenda="prev" type="button">← Prev</button><b data-agenda-pos style="font-size:12px;color:#888;white-space:nowrap">1 of 1</b><button class="pbtn pbtn--sm" data-agenda="next" type="button">Next →</button></div>
+      <p class="hc-note" data-agenda-title style="margin:6px 0 0"></p>
+    </div>
     <div class="hc-views" data-game-row style="margin-top:6px;grid-template-columns:1fr"><button class="pbtn" data-view="game" data-view-game type="button">Game</button></div>
     <div class="hc-views" data-race-views hidden style="margin-top:6px;grid-template-columns:repeat(4,1fr)"><button class="pbtn" data-race="scene-rules" type="button">Rules</button><button class="pbtn" data-race="scene-battle" type="button">Battle</button><button class="pbtn" data-race="scene-bracket" type="button">Bracket</button><button class="pbtn" data-race="scene-standings" type="button">Standings</button></div>
     <div class="hc-views" data-nrace-views hidden style="margin-top:6px;grid-template-columns:repeat(4,1fr)"><button class="pbtn" data-nrace="scene-rules" type="button">Rules</button><button class="pbtn" data-nrace="scene-battle" type="button">Battle</button><button class="pbtn" data-nrace="scene-bracket" type="button">Bracket</button><button class="pbtn" data-nrace="scene-standings" type="button">Standings</button></div>
@@ -74,6 +78,7 @@
     <details class="hc-cset"><summary><b>AlphaSum</b><span data-cc="alpha"></span></summary><p class="hc-note">One per line: <b>ANSWER | clue</b>. Add <b>| hard</b> to hide the word length. The numbers (A = 1 … Z = 26) are worked out for you.</p><textarea class="hc-input" data-qtxt="alpha" spellcheck="false" rows="10"></textarea></details>
     <details class="hc-cset"><summary><b>Bemaamoo</b></summary><p class="hc-note">One word per turn, from Bemaamoo’s own category lists and scoring (Maverick, Concord, Regen, Keystone). Teams answer on their phones.</p><div class="hc-row"><select class="hc-input hc-grow" data-bmocat></select></div><div class="hc-row" style="margin-top:8px"><label class="hc-note" style="margin:0 8px 0 0">Turns per team</label><input class="hc-input" type="number" min="1" max="12" data-bmoturns style="max-width:90px"></div></details>
     <details class="hc-cset"><summary><b>Discussion</b><span data-cc="talk"></span></summary><p class="hc-note">One topic per line.</p><textarea class="hc-input" data-qtxt="talk" spellcheck="false"></textarea></details>
+    <details class="hc-cset"><summary><b>Agenda</b><span data-cc="agenda"></span></summary><p class="hc-note">For the Agenda view on screen — not a round. Title (and optional time) on the first line, like <b>ARRIVAL — 10:00AM-10:10AM</b>, then one detail per line. Empty line between items. Toggle to it anytime from “On the screen now”, step through with Prev/Next.</p><textarea class="hc-input" data-qtxt="agenda" spellcheck="false" rows="10"></textarea></details>
     <details class="hc-cset"><summary><b>Hi, My Name Is…</b><span data-cc="names"></span></summary><p class="hc-note">The answer on the first line, then one clue per line. Several clues? They show one at a time and earn fewer points as more are shown. Empty line between people.</p><textarea class="hc-input" data-qtxt="names" spellcheck="false"></textarea></details>
     <details class="hc-cset"><summary><b>Password</b><span data-cc="pw"></span></summary><p class="hc-note">One word per line, up to 10 per question. Empty line between questions. The letters are taken from the first letter of each word and sorted A to Z for you.</p><textarea class="hc-input" data-qtxt="pw" spellcheck="false" rows="10"></textarea></details>
     <details class="hc-cset"><summary><b>Quests Feud</b><span data-cc="boards"></span></summary><p class="hc-note">The question on one line, then each answer with its points (<b>Answer, 30</b>). Leave an empty line between questions. The samples are made up: replace them with your own survey results.</p><textarea class="hc-input" data-btxt spellcheck="false"></textarea></details>
@@ -209,7 +214,7 @@
 <script src="/assets/bemaamoo/bmo-engine.js?v=19"></script>
 <script src="/assets/pqt/pqt-import.js?v=2612101200"></script>
 <script src="/assets/pqt/pqt-vault.js?v=2"></script>
-<script src="/assets/pqt/pqt.js?v=2612230145"></script>
+<script src="/assets/pqt/pqt.js?v=2612230300"></script>
 <script src="/assets/pqt/pqt-bottomnav.js?v=1"></script>
 <script src="/assets/pqt/pqt-offline.js?v=261112171"></script>
 </body>

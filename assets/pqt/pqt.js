@@ -124,6 +124,7 @@ function pqtMain() {
   function parsePw(txt) { return blocks(txt).map(function (b) { var ws = []; b.forEach(function (l) { l.split(',').forEach(function (w) { w = w.trim(); if (/[A-Za-z]/.test(w)) ws.push(w); }); }); ws = ws.slice(0, 10).map(function (w) { return { w: w, l: w.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase() }; }); ws.sort(function (a, c) { return a.l < c.l ? -1 : a.l > c.l ? 1 : 0; }); return ws; }).filter(function (x) { return x.length; }); }
   var PW_TIME = 10000;
   function parseTalk(txt) { return String(txt || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean); }
+  function parseAgenda(txt) { return blocks(txt).map(function (b) { var m = b[0].match(/^(.*?)\s+[-\u2013\u2014]\s+(.*)$/); return { title: (m ? m[1] : b[0]).trim(), time: (m ? m[2] : '').trim(), lines: b.slice(1) }; }).filter(function (x) { return x.title; }); }
   function qSplit(s) {
     s = String(s || ''); var o = { stem: s, opts: [], tf: false };
     var m = s.match(/\s*True or false\??\s*$/i); if (m) { o.tf = true; s = s.slice(0, m.index); o.stem = s; }
@@ -345,6 +346,13 @@ function pqtMain() {
             if (r.t.score !== last) { rank = k + 1; last = r.t.score; }
             return '<div class="sc-lb__row" style="--c:' + r.t.color + ';animation-delay:' + (k * 0.08) + 's"><span class="sc-lb__rank">#' + rank + '</span><span class="sc-lb__team"><i></i><span>' + esc(r.t.name) + '</span></span><span class="sc-lb__pts">' + r.t.score + '</span></div>';
           }).join('') + '</div>';
+      },
+      agenda: function () {
+        var a = S.agenda;
+        if (!a || !a.n) return '<div class="sc-intro"><p class="sc-intro__r">Agenda</p><h1 class="sc-intro__t" style="font-size:6vh">No items yet</h1></div>';
+        return '<div class="sc-intro sc-agenda"><p class="sc-intro__r">Agenda · ' + (a.idx + 1) + ' of ' + a.n + '</p><h1 class="sc-intro__t sc-agenda__t">' + esc(a.title || '') + '</h1>' +
+          (a.time ? '<p class="sc-agenda__time">' + esc(a.time) + '</p>' : '') +
+          (a.lines && a.lines.length ? '<ul class="sc-intro__rules sc-agenda__list">' + a.lines.map(function (l) { return '<li><span>' + esc(l) + '</span></li>'; }).join('') + '</ul>' : '') + '</div>';
       },
       words: function () {
         var w = S.words, t = S.teams[w.team] || { name: 'Team', color: '#fff' };
@@ -590,7 +598,7 @@ function pqtMain() {
     feud: { qi: 0, out: {}, strikes: 0, awardedTo: null, awardedPts: 0 },
     wordsTxt: window.PQT_SAMPLE_WORDS || '', boardsTxt: window.PQT_SAMPLE_BOARDS || '',
     round: 0, roundType: '', paused: false, ledger: [], plan: ['words', 'answers', 'words'],
-    namesTxt: window.PQT_SAMPLE_NAMES || '', spellTxt: window.PQT_SAMPLE_SPELL || '', writtenTxt: window.PQT_SAMPLE_WRITTEN || '', rouletteTxt: window.PQT_SAMPLE_ROULETTE || '', rapidTxt: window.PQT_SAMPLE_RAPID || '', talkTxt: window.PQT_SAMPLE_TALK || '', alphaTxt: window.PQT_SAMPLE_ALPHA || '',
+    namesTxt: window.PQT_SAMPLE_NAMES || '', spellTxt: window.PQT_SAMPLE_SPELL || '', writtenTxt: window.PQT_SAMPLE_WRITTEN || '', rouletteTxt: window.PQT_SAMPLE_ROULETTE || '', rapidTxt: window.PQT_SAMPLE_RAPID || '', talkTxt: window.PQT_SAMPLE_TALK || '', alphaTxt: window.PQT_SAMPLE_ALPHA || '', agendaTxt: window.PQT_SAMPLE_AGENDA || '', agendaIdx: 0,
     bmoCat: 'words_en', bmoTurns: 4,
     star: { team: 0, preset: 'late-night', bpm: 80, level: 'beginner', bars: 16, seed: 0, phase: 'idle', done: [], score: null, startedAt: 0 },
     qa: { type: '', mode: 'board', idx: 0, clue: 1, revealed: false, mark: '', phase: 'ask' }, qaUsed: {}, qaPos: {},
@@ -604,7 +612,8 @@ function pqtMain() {
   var WORDS = parseWords(H.wordsTxt), BOARDS = parseBoards(H.boardsTxt);
   var QA = {};
   var PW = [];
-  function loadQA() { PW = parsePw(H.pwTxt); QA = { names: parseNames(H.namesTxt), spell: parseSpell(H.spellTxt), written: parseQA(H.writtenTxt), roulette: parseQA(H.rouletteTxt), rapid: parseQA(H.rapidTxt), talk: parseTalk(H.talkTxt), alpha: parseAlpha(H.alphaTxt) }; }
+  var AGENDA = [];
+  function loadQA() { PW = parsePw(H.pwTxt); QA = { names: parseNames(H.namesTxt), spell: parseSpell(H.spellTxt), written: parseQA(H.writtenTxt), roulette: parseQA(H.rouletteTxt), rapid: parseQA(H.rapidTxt), talk: parseTalk(H.talkTxt), alpha: parseAlpha(H.alphaTxt) }; AGENDA = parseAgenda(H.agendaTxt); if (!AGENDA.length) H.agendaIdx = 0; else if (H.agendaIdx >= AGENDA.length) H.agendaIdx = AGENDA.length - 1; }
   loadQA();
   if (H.pw && H.pw.phase === 'count') setTimeout(function () { pwBegin(); }, 600);
   if (H.qa && H.qa.bx && H.qa.bx.stage === 'spin') setTimeout(function () { bxLand(); }, Math.max(150, H.qa.bx.at + H.qa.bx.dur + 250 - Date.now()));
@@ -632,7 +641,8 @@ function pqtMain() {
       words: { team: w.team, correct: w.correct, skipped: w.skipped, buzzed: w.buzzed, stream: w.stream.slice(-14), pts: w.correct - (w.buzzCost ? w.buzzed : 0), why: w.why || 'time' },
       lyr: H.roundType === 'lyrics' && H.lyr && H.teams[H.lyr.cur] ? { team: tn(H.lyr.cur), color: H.teams[H.lyr.cur].color, bonus: H.lyr.cur !== H.lyr.owner, res: H.lyr.res == null ? null : H.lyr.res < 0 ? '' : tn(H.lyr.res), pv: H.lyr.pv, no: H.lyr.no } : null, qa: qaPub(), star: starPub(), pw: pwPub(), race: H.race && H.roundType === 'race' ? { room: H.race.room } : null, nrace: H.nrace && H.roundType === 'nrace' ? { room: H.nrace.room } : null, catchphrase: H.catchphrase && H.roundType === 'catchphrase' ? { room: H.catchphrase.room } : null, bmo: bmoPub(),
       fm: fmPub(),
-      feud: b ? { key: H.feud.qi + ':' + b.q, q: b.q, n: b.a.length, out: out, strikes: f.strikes, bank: f.awardedTo != null ? 0 : bank, awardedTo: f.awardedTo, awardedPts: f.awardedPts } : null
+      feud: b ? { key: H.feud.qi + ':' + b.q, q: b.q, n: b.a.length, out: out, strikes: f.strikes, bank: f.awardedTo != null ? 0 : bank, awardedTo: f.awardedTo, awardedPts: f.awardedPts } : null,
+      agenda: AGENDA.length ? { idx: H.agendaIdx || 0, n: AGENDA.length, title: AGENDA[H.agendaIdx || 0].title, time: AGENDA[H.agendaIdx || 0].time, lines: AGENDA[H.agendaIdx || 0].lines } : null
     };
   }
   var hmq = null, mqScreen = false, seqN = 0; var scrOn = {};
@@ -1514,7 +1524,8 @@ function pqtMain() {
   function feudRevealAll() { snap(); var b = BOARDS[H.feud.qi]; if (!b) return; b.a.forEach(function (_, i) { if (!H.feud.out[i]) H.feud.out[i] = 's'; }); fx('ding'); push(); renderTab(); }
   function feudGo(qi) { snap(); H.feud = { qi: (qi + BOARDS.length) % Math.max(1, BOARDS.length), out: {}, strikes: 0, awardedTo: null, awardedPts: 0 }; H.view = 'answers'; push(); renderAll(); }
   function setView(v) { H.view = v; push(); renderViews(); paintNow(); }
-  var VIEWNAME = { pw: 'Password', race: 'Word Race', nrace: 'Number Race', star: 'Superstar', fm: 'Quests Feud', qa: 'Question on screen', lobby: 'Lobby', rounds: 'Rounds', scores: 'Scores', ranking: 'Ranking', winner: 'Winner', words: 'All Except These Ones · playing', answers: 'Quests Feud board', intro: 'Round intro', turn: 'Up next', turnend: 'Time’s up' };
+  var VIEWNAME = { pw: 'Password', race: 'Word Race', nrace: 'Number Race', star: 'Superstar', fm: 'Quests Feud', qa: 'Question on screen', lobby: 'Lobby', rounds: 'Rounds', scores: 'Scores', ranking: 'Ranking', agenda: 'Agenda', winner: 'Winner', words: 'All Except These Ones · playing', answers: 'Quests Feud board', intro: 'Round intro', turn: 'Up next', turnend: 'Time’s up' };
+  function agendaGo(i) { if (!AGENDA.length) return; H.agendaIdx = ((i % AGENDA.length) + AGENDA.length) % AGENDA.length; H.view = 'agenda'; push(); renderViews(); paintNow(); }
   function paintNow() {
     var v = $('[data-now-view]'); if (!v) return;
     var ms = $('[data-mscores]');
@@ -1535,6 +1546,7 @@ function pqtMain() {
   document.addEventListener('visibilitychange', keepAwake); document.addEventListener('pointerdown', keepAwake, { passive: true });
   function renderAll() { renderViews(); renderTabs(); renderTab(); renderTeams(); paintTimer(); paintLink(); paintNow(); paintMenu(); renderPlan(); }
   function renderViews() { var gameV = ['words', 'answers', 'qa', 'intro', 'turn', 'turnend', 'star', 'fm', 'race', 'nrace', 'pw'].indexOf(H.view) > -1; $$('[data-view]').forEach(function (b) { var v = b.getAttribute('data-view'); b.classList.toggle('is-on', v === 'game' ? gameV : v === H.view); }); var gb = $('[data-view-game]'); if (gb) gb.textContent = H.roundType ? 'Game · ' + GNAME[H.roundType] : 'Game'; var isRace = H.roundType === 'race' && H.race && !H.ended, gr = $('[data-game-row]'), rv = $('[data-race-views]'); if (gr) gr.hidden = isRace; if (rv) { rv.hidden = !isRace; $$('[data-race^="scene-"]', rv).forEach(function (b) { var v = b.getAttribute('data-race').slice(6); b.classList.toggle('is-on', isRace && (v === 'rules' ? H.view === 'intro' : H.view === 'race' && (H.race.scene || 'battle') === v)); }); }
+    var ap = $('[data-agenda-ctrl]'); if (ap) { ap.hidden = H.view !== 'agenda'; if (!ap.hidden) { var ai = H.agendaIdx || 0, it = AGENDA[ai]; var pos = $('[data-agenda-pos]', ap); if (pos) pos.textContent = AGENDA.length ? (ai + 1) + ' of ' + AGENDA.length : 'No items yet'; var ttl = $('[data-agenda-title]', ap); if (ttl) ttl.textContent = it ? it.title + (it.time ? ' · ' + it.time : '') : 'Add items in Cards → Agenda'; var pv = $('[data-agenda="prev"]', ap), nx = $('[data-agenda="next"]', ap); if (pv) pv.disabled = AGENDA.length < 2; if (nx) nx.disabled = AGENDA.length < 2; } }
     var isNRace = H.roundType === 'nrace' && H.nrace && !H.ended, nrv = $('[data-nrace-views]'); if (gr && isNRace) gr.hidden = true; if (nrv) { nrv.hidden = !isNRace; $$('[data-nrace^="scene-"]', nrv).forEach(function (b) { var v = b.getAttribute('data-nrace').slice(6); b.classList.toggle('is-on', isNRace && (v === 'rules' ? H.view === 'intro' : H.view === 'nrace' && (H.nrace.scene || 'battle') === v)); }); } }
   function paneOf() { if (H.ended && H.tab === 'quiz') return 'quiz'; return H.tab === 'quiz' && (H.roundType === 'words' || H.roundType === 'answers') ? H.roundType : H.tab; }
   function renderTabs() { var pn = paneOf(); $$('[data-tab]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-tab') === H.tab); }); $$('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== pn; }); }
@@ -1736,8 +1748,8 @@ function pqtMain() {
       var wa = $('[data-wtxt]'), ba = $('[data-btxt]');
       if (document.activeElement !== wa) wa.value = H.wordsTxt;
       if (document.activeElement !== ba) ba.value = H.boardsTxt;
-      ['names', 'spell', 'written', 'roulette', 'rapid', 'talk', 'alpha', 'pw'].forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el && document.activeElement !== el) el.value = H[k + 'Txt'] || ''; }); var wl = $('[data-qtxt="wheel"]'); if (wl && document.activeElement !== wl) wl.value = H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt;
-      var CC = { words: pl(WORDS.length, 'word'), boards: pl(BOARDS.length, 'question'), names: pl(QA.names.length, 'person', 'people'), spell: pl(QA.spell.length, 'word'), written: pl(QA.written.length, 'question'), roulette: pl(QA.roulette.length, 'question'), rapid: pl(QA.rapid.length, 'question'), talk: pl(QA.talk.length, 'topic'), alpha: pl(QA.alpha.length, 'puzzle'), pw: pl(PW.length, 'question') }; $$('[data-cc]').forEach(function (el) { el.textContent = CC[el.getAttribute('data-cc')] || ''; });
+      ['names', 'spell', 'written', 'roulette', 'rapid', 'talk', 'alpha', 'pw', 'agenda'].forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el && document.activeElement !== el) el.value = H[k + 'Txt'] || ''; }); var wl = $('[data-qtxt="wheel"]'); if (wl && document.activeElement !== wl) wl.value = H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt;
+      var CC = { words: pl(WORDS.length, 'word'), boards: pl(BOARDS.length, 'question'), names: pl(QA.names.length, 'person', 'people'), spell: pl(QA.spell.length, 'word'), written: pl(QA.written.length, 'question'), roulette: pl(QA.roulette.length, 'question'), rapid: pl(QA.rapid.length, 'question'), talk: pl(QA.talk.length, 'topic'), alpha: pl(QA.alpha.length, 'puzzle'), pw: pl(PW.length, 'question'), agenda: pl(AGENDA.length, 'item') }; $$('[data-cc]').forEach(function (el) { el.textContent = CC[el.getAttribute('data-cc')] || ''; });
       var bc = $('[data-bmocat]');
       if (bc) { if (!bc.options.length && BMO_CATS.length) bc.innerHTML = BMO_CATS.map(function (g) { return '<optgroup label="' + esc(g.g) + '">' + g.c.map(function (c) { return '<option value="' + esc(c[0]) + '">' + esc(c[1]) + '</option>'; }).join('') + '</optgroup>'; }).join(''); if (document.activeElement !== bc) bc.value = H.bmoCat; bmoPrefetch(bc.value); }
       var bt = $('[data-bmoturns]'); if (bt && document.activeElement !== bt) bt.value = H.bmoTurns;
@@ -1753,6 +1765,8 @@ function pqtMain() {
     else if (d.lyr != null || d.lyrTeam != null) lyrAct(d);
     else if (d.view === 'game') { var gv = H.roundType === 'words' ? 'words' : H.roundType === 'answers' ? 'fm' : H.roundType === 'star' ? 'star' : H.roundType === 'race' ? 'race' : H.roundType === 'nrace' ? 'nrace' : H.roundType === 'pw' ? 'pw' : H.roundType === 'lyrics' ? 'intro' : QA_TYPES[H.roundType] ? 'qa' : ''; if (!gv) toast('No round yet. Start one from the Game tab.'); else { setView(gv); H.tab = 'quiz'; save(); renderTabs(); renderTab(); } }
     else if (d.view) setView(d.view);
+    else if (d.agenda === 'prev') agendaGo((H.agendaIdx || 0) - 1);
+    else if (d.agenda === 'next') agendaGo((H.agendaIdx || 0) + 1);
     else if (d.sc) { var p = d.sc.split(':'); addScore(+p[0], +p[1]); }
     else if (d.w) wordAct(d.w);
     else if (b.hasAttribute('data-newturn')) newTurn(H.words.team);
@@ -1829,7 +1843,7 @@ function pqtMain() {
     else if (b.hasAttribute('data-change')) { closeSheets(); var cs = $('[data-connect-sec]'); if (!cs.hidden && (linked() || H.round > 0)) { delete cs.dataset.force; cs.hidden = true; } else { cs.dataset.force = '1'; cs.hidden = false; if ('open' in cs) cs.open = true; window.scrollTo(0, 0); $('[data-codein]').focus(); } }
     else if (b.hasAttribute('data-setup-edit')) openSetup(H.ended || H.round === 0);
     else if (b.hasAttribute('data-opensc')) { var w = window.open('/pqt/screen/', 'pqtscreen'); if (!w) location.href = '/pqt/screen/'; }
-    else if (b.hasAttribute('data-savecards')) { H.wordsTxt = $('[data-wtxt]').value; H.boardsTxt = $('[data-btxt]').value; ['names', 'spell', 'written', 'roulette', 'rapid', 'talk', 'alpha', 'pw'].forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el) H[k + 'Txt'] = el.value; }); var wl2 = $('[data-qtxt="wheel"]'); if (wl2 && wl2.value !== (H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt)) { H.wheelTxt = wl2.value; H.wheelLeft = null; } var bc2 = $('[data-bmocat]'); if (bc2 && bc2.value) H.bmoCat = bc2.value; var bt2 = $('[data-bmoturns]'); if (bt2 && +bt2.value) H.bmoTurns = Math.max(1, Math.min(12, +bt2.value)); loadQA(); reloadBanks(); b.textContent = 'Saved'; setTimeout(function () { b.textContent = 'Save cards'; }, 1500); }
+    else if (b.hasAttribute('data-savecards')) { H.wordsTxt = $('[data-wtxt]').value; H.boardsTxt = $('[data-btxt]').value; ['names', 'spell', 'written', 'roulette', 'rapid', 'talk', 'alpha', 'pw', 'agenda'].forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el) H[k + 'Txt'] = el.value; }); var wl2 = $('[data-qtxt="wheel"]'); if (wl2 && wl2.value !== (H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt)) { H.wheelTxt = wl2.value; H.wheelLeft = null; } var bc2 = $('[data-bmocat]'); if (bc2 && bc2.value) H.bmoCat = bc2.value; var bt2 = $('[data-bmoturns]'); if (bt2 && +bt2.value) H.bmoTurns = Math.max(1, Math.min(12, +bt2.value)); loadQA(); reloadBanks(); b.textContent = 'Saved'; setTimeout(function () { b.textContent = 'Save cards'; }, 1500); }
     else if (b.hasAttribute('data-samples')) { if (confirmTwice(b)) { setBank(window.PQT_BANK || {}); toast('Your saved bank is back.'); } }
     else if (b.hasAttribute('data-bank-export')) exportBank();
     else if (b.hasAttribute('data-doc-import')) { var df = $('[data-doc-file]'); if (df) { df.value = ''; df.click(); } }
@@ -1871,7 +1885,7 @@ function pqtMain() {
   /* ---- setup + end sheets ---- */
   var SU = null;
   /* ---------- saved games: every visit starts fresh; games can be saved, resumed or reused ---------- */
-  var KEEP = { code: 1, tab: 1, qaPos: 1, wordsTxt: 1, boardsTxt: 1, namesTxt: 1, spellTxt: 1, writtenTxt: 1, rouletteTxt: 1, rapidTxt: 1, talkTxt: 1, alphaTxt: 1, pwTxt: 1, wheelTxt: 1, bmoCat: 1, bmoTurns: 1 };
+  var KEEP = { code: 1, tab: 1, qaPos: 1, wordsTxt: 1, boardsTxt: 1, namesTxt: 1, spellTxt: 1, writtenTxt: 1, rouletteTxt: 1, rapidTxt: 1, talkTxt: 1, alphaTxt: 1, pwTxt: 1, wheelTxt: 1, bmoCat: 1, bmoTurns: 1, agendaTxt: 1, agendaIdx: 1 };
   function gameSnap() { var o = {}; Object.keys(H).forEach(function (k) { if (!KEEP[k]) o[k] = H[k]; }); return JSON.parse(JSON.stringify(o)); }
   function hasGame(h) { h = h || H; return !!(h.round > 0 || (h.teams || []).some(function (t) { return t.score; })); }
   function saves() { return store('pqt_saves') || []; }

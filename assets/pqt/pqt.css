@@ -169,6 +169,11 @@ textarea.hc-input{min-height:160px;padding:12px 14px;font-size:14px;line-height:
 .sc-rounds__item:last-child{padding-bottom:0}
 .sc-rounds__no{flex:none;width:5vh;font-family:var(--dot);font-weight:900;font-size:2.2vh;letter-spacing:.06em;color:var(--o2)}
 .sc-rounds__name{font-size:2.6vh;font-weight:600;color:#e9e9e9}
+.sc-agenda__t{font-size:8vh;max-width:130vh}
+.sc-agenda__time{margin:1.6vh 0 0;font-family:var(--dot);font-weight:900;font-size:2.4vh;letter-spacing:.06em;color:var(--o2)}
+.sc-agenda__list{margin-top:4.4vh}
+.sc-agenda__list li{font-size:2.6vh;color:#d6d6d6}
+.sc-agenda__list li span{display:block}
 .sc-lobby__name{margin:2.4vh 0 0;font-size:2.4vh;letter-spacing:.3em;text-transform:uppercase;color:#bdbdbd}
 .sc-chips{display:flex;flex-wrap:wrap;gap:1.4vh;justify-content:center;margin:6vh 0 0;max-width:90%}
 .sc-chip{display:flex;align-items:center;gap:1.2vh;padding:1.4vh 2.4vh;border-radius:99px;border:1px solid var(--line2);background:var(--glass);font-size:2.6vh;font-weight:600}
@@ -1009,6 +1014,9 @@ button.hc-status:hover{border-color:#2a2a2a;color:#cfcfcf}
   .sc-intro__t{font-size:min(11vw,96px)}
   .sc-intro__rules li{font-size:min(4.2vw,30px)}
   .sc-intro__teams{font-size:min(3.6vw,26px)}
+  .sc-agenda__t{font-size:min(10vw,72px)}
+  .sc-agenda__time{font-size:min(3.4vw,22px)}
+  .sc-agenda__list li{font-size:min(4vw,26px)}
   .sc-qa__h{font-size:min(7vw,56px)}
   .sc-numboard{grid-template-columns:repeat(4,1fr)}
   .sc-numboard span{font-size:min(9vw,64px)}
