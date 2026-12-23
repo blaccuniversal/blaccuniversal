@@ -61,7 +61,7 @@ function pqtMain() {
   var qbk = new URLSearchParams(location.search).get('broker');
   if (qbk && /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(qbk)) BROKERS = [qbk];
   var TOPIC = 'blaccuniversal/pqt/v1/';
-  var BUILD = 2612230130, PLAY_BUILD = 12;   // bump on every deploy (PLAY_BUILD must match pqt-play.js)
+  var BUILD = 2612230145, PLAY_BUILD = 12;   // bump on every deploy (PLAY_BUILD must match pqt-play.js)
   // When the host runs a newer build, screens and phones reload themselves to match it.
   function follow(b, mine) {
     if (!b || b <= mine) return;
@@ -1775,6 +1775,7 @@ function pqtMain() {
     else if (d.planN) { var n = Math.max(Math.max(1, H.round), Math.min(12, H.plan.length + +d.planN)); var cyc = ['words', 'answers', 'names', 'spell', 'written', 'rapid']; while (H.plan.length < n) H.plan.push(cyc[H.plan.length % cyc.length]); H.plan.length = n; push(); renderPlan(); paintMenu(); paintNow(); }
     else if (d.suPh != null) { e.preventDefault(); SU.ph = SU.ph || []; SU.ph[+d.suPh] = !SU.ph[+d.suPh]; paintSetup(); }
     else if (d.svGo) { resumeGame(d.svGo); }
+    else if (d.svSort) { store('pqt_svsort', d.svSort); renderSaves(); }
     else if (d.svReuse) { reuseGame(d.svReuse); }
     else if (d.svCopy) { var cg = saves().filter(function (x) { return x.id === d.svCopy; })[0]; if (cg) { var tx = svText(cg); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () { toast('Results copied'); }, function () { window.prompt('Copy the results', tx); }); } }
     else if (d.svDel) { if (!confirmTwice(b)) return; store('pqt_saves', saves().filter(function (g) { return g.id !== d.svDel; })); var dl = store('pqt_savedel') || {}; dl[d.svDel] = Date.now(); store('pqt_savedel', dl); renderSaves(); toast('Deleted'); vaultSoon(); }
@@ -1896,9 +1897,12 @@ function pqtMain() {
     Object.keys(keep).forEach(function (k) { H[k] = keep[k]; });
     H.ready = false; H.gameId = Date.now().toString(36); H.ended = false; H.byRound = {}; H.planPh = []; H.devs = {}; H.ph = null; ensureDeck();
   }
+  // When each game was last opened on this device (kept apart from the save time, which decides which copy wins when devices sync)
+  function svOpened(id) { var o = store('pqt_svopen') || {}, n = {}; o[id] = Date.now(); saves().forEach(function (g) { if (o[g.id]) n[g.id] = o[g.id]; }); store('pqt_svopen', n); }
   function resumeGame(id) {
     var g = saves().filter(function (x) { return x.id === id; })[0]; if (!g) return;
     if (hasGame() && H.gameId !== id) saveGame(H.title, true);
+    svOpened(id);
     var keep = {}; Object.keys(KEEP).forEach(function (k) { if (H[k] !== undefined) keep[k] = H[k]; });
     Object.keys(H).forEach(function (k) { delete H[k]; });
     var d = JSON.parse(JSON.stringify(DEF)); Object.keys(d).forEach(function (k) { H[k] = d[k]; });
@@ -1929,10 +1933,14 @@ function pqtMain() {
   }
   function renderSaves() {
     var list = saves(), box = $('[data-saves-list]'); if (!box) return;
+    var op = store('pqt_svopen') || {}, az = store('pqt_svsort') === 'az', bar = $('[data-saves-sort]');
+    function last(g) { return Math.max(g.at || 0, op[g.id] || 0); }
+    list.sort(function (a, b) { return (az ? String(a.name).localeCompare(String(b.name), undefined, { numeric: true, sensitivity: 'base' }) : 0) || last(b) - last(a); });
+    if (bar) { bar.hidden = list.length < 2; $$('[data-sv-sort]', bar).forEach(function (x) { var on = (x.getAttribute('data-sv-sort') === 'az') === az; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on); }); }
     box.innerHTML = list.length ? list.map(function (g) {
       var lead = g.teams.slice().sort(function (a, b) { return b.score - a.score; })[0];
       var st = g.ended ? 'Finished' : g.round ? 'Round ' + g.round + ' of ' + g.rounds : 'Not started';
-      return '<li class="hc-sv"><div class="hc-sv__t"><b>' + esc(g.name) + '</b><span>' + (g.auto ? 'Autosaved · ' : '') + st + ' · ' + g.teams.length + ' teams · ' + ago(g.at) + '</span>' +
+      return '<li class="hc-sv"><div class="hc-sv__t"><b>' + esc(g.name) + (g.id === H.gameId && !isFresh() ? '<small>Open now</small>' : '') + '</b><span>' + st + ' · ' + g.teams.length + ' teams</span><span>' + (g.auto ? 'Autosaved ' : 'Saved ') + ago(g.at) + (op[g.id] ? ' · Opened ' + ago(op[g.id]) : '') + '</span>' +
         (lead && lead.score ? '<em><i style="background:' + lead.color + '"></i>' + esc(lead.name) + ' leads with ' + lead.score + '</em>' : '') + '</div>' +
         svWins(g) +
         '<div class="hc-sv__a">' + (g.ended ? '' : '<button class="pbtn pbtn--white pbtn--sm" type="button" data-sv-go="' + g.id + '">Resume</button>') +
