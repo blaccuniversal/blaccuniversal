@@ -184,6 +184,87 @@ function pqtMain() {
       help: 'One question per line, starting "Truth or drink: \u2026".' }
   ];
   var PARTY = {}; PARTY_ROUNDS.forEach(function (r) { PARTY[r.key] = 1; QA_TYPES[r.key] = 1; });
+  // Impostor: a secret-role deduction round, not a card round — it gets its own bespoke state
+  // (H.imp) and screen view, the same way Bemaamoo does, rather than going through the generic
+  // "qa" card engine. One device (the host's) is passed hand to hand for the reveal and the vote,
+  // exactly like a physical party game; the shared screen only ever shows what's safe for everyone
+  // to see (the category + a countdown during discussion, the full reveal only once it's over).
+  var IMPOSTOR_WORDS = {
+    'Afrobeats':        { word: 'Burna Boy',        impostor: 'Wizkid' },
+    'Nollywood':        { word: 'Living in Bondage', impostor: 'King of Boys' },
+    'Nigerian Food':    { word: 'Jollof Rice',       impostor: 'Fried Rice' },
+    'Street Food':      { word: 'Suya',              impostor: 'Kebab' },
+    'Soft Drinks':      { word: 'Fanta',             impostor: 'Sprite' },
+    'Lagos Landmarks':  { word: 'Third Mainland',    impostor: 'Lekki-Ikoyi' },
+    'Social Apps':      { word: 'Instagram',         impostor: 'Snapchat' },
+    'Dating Apps':      { word: 'Tinder',            impostor: 'Hinge' },
+    'Streaming':        { word: 'Netflix',           impostor: 'Showmax' },
+    'Phones':           { word: 'iPhone',            impostor: 'Samsung' },
+    'Sports':           { word: 'Football',          impostor: 'Basketball' },
+    'Football Clubs':   { word: 'Arsenal',           impostor: 'Chelsea' },
+    'Athletes':         { word: 'Messi',             impostor: 'Ronaldo' },
+    'Fast Food':        { word: 'Pizza',              impostor: 'Burger' },
+    'Travel':           { word: 'Airport',           impostor: 'Train Station' },
+    'Beach vs Bush':    { word: 'Beach',              impostor: 'Waterfall' },
+    'Music Genres':     { word: 'Afrobeats',         impostor: 'Amapiano' },
+    'Instruments':      { word: 'Guitar',            impostor: 'Keyboard' },
+    'Animals':          { word: 'Elephant',          impostor: 'Rhino' },
+    'Big Cats':         { word: 'Lion',              impostor: 'Tiger' },
+    'Drinks':           { word: 'Palm Wine',         impostor: 'Zobo' },
+    'Cocktails':        { word: 'Margarita',         impostor: 'Mojito' },
+    'Celebrities':      { word: 'Beyoncé',           impostor: 'Rihanna' },
+    'Comedians':        { word: 'Basketmouth',       impostor: 'AY' },
+    'Reality TV':       { word: 'Big Brother',       impostor: 'Love Island' },
+    'Superheroes':      { word: 'Spider-Man',        impostor: 'Batman' },
+    'Weddings':         { word: 'Traditional',       impostor: 'White Wedding' },
+    'House Party':      { word: 'Owambe',            impostor: 'Afterparty' },
+    'Professions':      { word: 'Doctor',             impostor: 'Nurse' },
+    'Tech Giants':       { word: 'Google',            impostor: 'Microsoft' },
+    'Cars':             { word: 'Toyota',             impostor: 'Honda' },
+    'Fashion':          { word: 'Agbada',             impostor: 'Kaftan' },
+    'Hair':             { word: 'Braids',             impostor: 'Locs' },
+    'Board Games':      { word: 'Ludo',               impostor: 'Whot' },
+    'Religions':        { word: 'Church',             impostor: 'Mosque' },
+    'School Subjects':  { word: 'Mathematics',        impostor: 'Further Maths' },
+    'Universities':     { word: 'UI',                 impostor: 'UNILAG' },
+    'Candy':            { word: 'Chin Chin',          impostor: 'Puff Puff' },
+    'Weather':          { word: 'Harmattan',          impostor: 'Rainy Season' },
+    'Public Transport': { word: 'Keke',               impostor: 'Okada' }
+  };
+  var IMPOSTOR_CATS = Object.keys(IMPOSTOR_WORDS);
+  // Menu metadata for the Game-tab quick-start grid: one short tag + one-line description per
+  // round, in each mode's own GNAME. Adult's party rounds already carry a noun; everything else
+  // (standard rounds, Impostor) gets its tag/desc here. Missing an entry just means a plainer card.
+  var ROUND_META = {
+    impostor:  { tag: 'Deduction', desc: 'Everyone gets the same word \u2014 except the Impostor. Find them before they blend in.', icon: '\uD83D\uDD75\uFE0F' },
+    nhie:      { tag: 'Social',   desc: 'Confess what you\u2019ve never done \u2014 or find out who has.', icon: '\uD83D\uDE4B' },
+    mostlikely:{ tag: 'Social',   desc: 'A scenario goes up. Everyone points at who fits.', icon: '\uD83D\uDC49' },
+    wyr:       { tag: 'Social',   desc: 'Two options, no escaping. Pick one and defend it.', icon: '\uD83E\uDD37' },
+    ttal:      { tag: 'Bluffing', desc: 'Three statements, one lie. The room has to guess which.', icon: '\uD83E\uDD2B' },
+    kmk:       { tag: 'Social',   desc: 'Three names. Kiss one, marry one, kill one.', icon: '\uD83D\uDC8B' },
+    confess:   { tag: 'Social',   desc: 'Anonymous-feeling confessions, read straight off the card.', icon: '\uD83D\uDD2E' },
+    flags:     { tag: 'Social',   desc: 'A behaviour goes up. Red flag, green flag \u2014 the room decides.', icon: '\uD83D\uDEA9' },
+    ratedate:  { tag: 'Social',   desc: 'A date scenario goes up. Rate it out of 10.', icon: '\u2B50' },
+    tord:      { tag: 'Classic',  desc: 'Answer honestly, or do the dare. No backing out.', icon: '\uD83D\uDD25' },
+    yourtype:  { tag: 'Guessing', desc: 'Describe someone without naming them \u2014 everyone guesses who.', icon: '\uD83C\uDFAD' },
+    truthdrink:{ tag: 'Classic',  desc: 'Answer honestly, or take a drink. Drinking is always optional.', icon: '\uD83E\uDD43' },
+    talk:      { tag: 'Social',   desc: 'One topic at a time. Share your thoughts, hear each other out.', icon: '\uD83D\uDCAC' },
+    names:     { tag: 'Guessing', desc: 'A clue goes up. "Hi, my name is\u2026" \u2014 answer fast for more points.', icon: '\uD83D\uDC64' },
+    spell:     { tag: 'Word',     desc: 'Hear it, spell it. One shot, no retries.', icon: '\uD83D\uDC1D' },
+    written:   { tag: 'Trivia',   desc: 'Ten questions, written down, revealed at the end.', icon: '\uD83D\uDCDD' },
+    roulette:  { tag: 'Trivia',   desc: 'Ten questions, any topic, same rules as Written Round.', icon: '\uD83C\uDFB2' },
+    rapid:     { tag: 'Trivia',   desc: 'Quickfire questions, one at a time, straight answers.', icon: '\u26A1' },
+    alpha:     { tag: 'Puzzle',   desc: 'First letter, last letter, total \u2014 work out the word.', icon: '\uD83D\uDD24' },
+    words:     { tag: 'Word',     desc: 'Name anything in the category \u2014 except the banned words.', icon: '\u26D4' },
+    answers:   { tag: 'Survey',   desc: 'Survey says! Guess the board\u2019s most popular answers.', icon: '\uD83C\uDFAF' },
+    pw:        { tag: 'Word',     desc: 'One word clue, one guess. Make them say the password.', icon: '\uD83D\uDD11' },
+    bmo:       { tag: 'Word',     desc: 'Build words on a shared board, turn by turn, on your phones.', icon: '\uD83E\uDDE9' },
+    star:      { tag: 'Performance', desc: 'Freestyle on the beat. The judges score every turn.', icon: '\uD83C\uDFA4' },
+    race:      { tag: 'Live',     desc: 'Two letters, first team to call a real word wins the battle.', icon: '\uD83C\uDFC1' },
+    nrace:     { tag: 'Live',     desc: 'Two numbers, first team with the right answer wins.', icon: '\uD83D\uDD22' },
+    catchphrase:{tag: 'Live',    desc: 'Describe it before the buzzer \u2014 don\u2019t get caught holding it.', icon: '\uD83D\uDCE3' },
+    lyrics:    { tag: 'Music',   desc: 'Finish the line before the beat drops.', icon: '\uD83C\uDFB5' }
+  };
   var ADULT_DEFAULTS_V1 = {
     nhie: [
       "Never have I ever stalked an ex’s new partner online.",
@@ -832,6 +913,15 @@ function pqtMain() {
         var turnLine = b.done ? '<span class="bmo-turn">Round finished</span>' : '<span class="bmo-turn" style="--c:' + esc(t.color || '#999') + '"><i></i>' + esc(t.name || '') + '’s turn</span>';
         return '<div class="sc-bmo"><p class="sc-bmo-cat">' + esc(b.catName || '') + '</p><div class="bmo-head">' + turnLine + '</div><div class="bmo-wrap">' + bmoBoardHTML(b.R, function (p) { return (S.teams[p] || {}).color || '#999'; }, function (p) { return (S.teams[p] || {}).name || ''; }) + '</div></div>';
       },
+      impostor: function () {
+        var im = S.imp;
+        if (!im) return '<div class="sc-intro"><p class="sc-intro__r">Impostor</p><h1 class="sc-intro__t">Loading…</h1></div>';
+        if (im.phase === 'reveal') return '<div class="sc-intro"><p class="sc-intro__r">Impostor \u00b7 ' + esc(im.cat) + '</p><h1 class="sc-intro__t">Passing the phone\u2026</h1><p class="sc-intro__sub">Shh \u2014 everyone\u2019s seeing their role. Nothing to see here yet.</p></div>';
+        if (im.phase === 'discuss') return '<div class="sc-imp"><p class="sc-intro__r">Impostor \u00b7 ' + esc(im.cat) + '</p><h1 class="sc-imp__h">DISCUSS</h1><p class="sc-intro__sub">Share words related to the category.<br>The Impostor is hiding among you.</p><div class="sc-imp__timer" data-ringnum></div></div>';
+        if (im.phase === 'vote') return '<div class="sc-intro"><p class="sc-intro__r">Impostor \u00b7 ' + esc(im.cat) + '</p><h1 class="sc-intro__t">VOTE</h1><p class="sc-intro__sub">The room is voting, one at a time, on the host\u2019s device.</p></div>';
+        // result
+        return '<div class="sc-imp sc-imp--result"><p class="sc-intro__r">Impostor \u00b7 ' + esc(im.cat) + '</p><h1 class="sc-imp__h">' + (im.caught ? 'CAUGHT!' : 'GOT AWAY WITH IT') + '</h1><p class="sc-intro__sub">The room voted out <b>' + esc(im.elimName || 'nobody') + '</b>. The Impostor was <b>' + esc(im.impName) + '</b>.</p><div class="sc-imp__words"><span>Word</span><b>' + esc(im.word) + '</b><span>Impostor had</span><b>' + esc(im.impWord) + '</b></div></div>';
+      },
       join: function () {
         return '<div class="sc-join"><div class="card card--white sc-join__card"><p class="eyebrow" style="color:#555">Screen code</p><div class="sc-join__code" data-code>' + esc(code) + '</div></div>' +
           '<div><p class="sc-join__lead">On your phone or laptop, open</p><p class="sc-join__url">blaccuniversal.com/pqt/host</p>' +
@@ -1193,7 +1283,7 @@ function pqtMain() {
       teams: H.teams.map(function (x, i) { var rp = roundPts(i); return { name: x.name, color: x.color, score: x.score, rounds: rp.rounds, pen: rp.pen, strikes: x.strikes || 0 }; }),
       timer: { total: t.total, remaining: left, running: t.running },
       words: { team: w.team, correct: w.correct, skipped: w.skipped, buzzed: w.buzzed, stream: w.stream.slice(-14), pts: w.correct - (w.buzzCost ? w.buzzed : 0), why: w.why || 'time' },
-      lyr: H.roundType === 'lyrics' && H.lyr && H.teams[H.lyr.cur] ? { team: tn(H.lyr.cur), color: H.teams[H.lyr.cur].color, bonus: H.lyr.cur !== H.lyr.owner, res: H.lyr.res == null ? null : H.lyr.res < 0 ? '' : tn(H.lyr.res), pv: H.lyr.pv, no: H.lyr.no } : null, qa: qaPub(), star: starPub(), pw: pwPub(), race: H.race && H.roundType === 'race' ? { room: H.race.room } : null, nrace: H.nrace && H.roundType === 'nrace' ? { room: H.nrace.room } : null, catchphrase: H.catchphrase && H.roundType === 'catchphrase' ? { room: H.catchphrase.room } : null, bmo: bmoPub(),
+      lyr: H.roundType === 'lyrics' && H.lyr && H.teams[H.lyr.cur] ? { team: tn(H.lyr.cur), color: H.teams[H.lyr.cur].color, bonus: H.lyr.cur !== H.lyr.owner, res: H.lyr.res == null ? null : H.lyr.res < 0 ? '' : tn(H.lyr.res), pv: H.lyr.pv, no: H.lyr.no } : null, qa: qaPub(), star: starPub(), pw: pwPub(), race: H.race && H.roundType === 'race' ? { room: H.race.room } : null, nrace: H.nrace && H.roundType === 'nrace' ? { room: H.nrace.room } : null, catchphrase: H.catchphrase && H.roundType === 'catchphrase' ? { room: H.catchphrase.room } : null, bmo: bmoPub(), imp: impPub(),
       fm: fmPub(),
       feud: b ? { key: H.feud.qi + ':' + b.q, q: b.q, n: b.a.length, out: out, strikes: f.strikes, bank: f.awardedTo != null ? 0 : bank, awardedTo: f.awardedTo, awardedPts: f.awardedPts } : null,
       agenda: AGENDA.length ? { idx: H.agendaIdx || 0, n: AGENDA.length, title: AGENDA[H.agendaIdx || 0].title, time: AGENDA[H.agendaIdx || 0].time, lines: AGENDA[H.agendaIdx || 0].lines } : null
@@ -1302,6 +1392,7 @@ function pqtMain() {
         setTimeout(function () { if (H.view !== 'qa' || H.qa.type !== 'alpha' || H.qa.phase === 'reveal' || H.qa.idx !== at || H.timer.running) return; if (at + 1 < sq0() + sqN()) qaNext(1); else { toast('Last puzzle done · start the answer reveal'); renderAll(); } }, 1800);
       }
       else if (H.roundType === 'bmo' && H.bmo && !H.bmo.done) { bmoSkip(); }
+      else if (H.roundType === 'impostor' && H.imp && H.imp.phase === 'discuss') { impStartVote(); }
       push(); fx('end'); }
     paintTimer();
   }, 200);
@@ -1431,6 +1522,7 @@ function pqtMain() {
     if (type === 'nrace') nraceNew();
     if (type === 'catchphrase') catchphraseNew();
     if (type === 'bmo') bmoNew();
+    if (type === 'impostor') impNew();
     if (type === 'pw') pwReset();
     if (type === 'lyrics') { H.lyr = null; lyrState(); }
     if (SEQ[type]) H.ph = null;
@@ -1439,13 +1531,14 @@ function pqtMain() {
     if (H.round > H.plan.length) H.plan.push(type); else H.plan[H.round - 1] = type;
     H.view = 'intro'; H.tab = 'quiz'; push(); renderAll(); toast('Round ' + H.round + ' of ' + H.plan.length + ' · ' + GNAME[type]);
   }
-  var GNAME = { lyrics: 'Finish The Lyrics', pw: 'Password', race: 'Word Race', nrace: 'Number Race', catchphrase: 'Catchphrase', words: 'All Except These Ones', answers: 'Quests Feud', names: 'Hi, My Name Is…', spell: 'Spelling Bee', written: 'Written Round', roulette: 'Roulette', rapid: 'Rapid Fire', talk: 'Discussion', alpha: 'AlphaSum', star: 'Superstar', bmo: 'Bemaamoo' };
+  var GNAME = { lyrics: 'Finish The Lyrics', pw: 'Password', race: 'Word Race', nrace: 'Number Race', catchphrase: 'Catchphrase', words: 'All Except These Ones', answers: 'Quests Feud', names: 'Hi, My Name Is…', spell: 'Spelling Bee', written: 'Written Round', roulette: 'Roulette', rapid: 'Rapid Fire', talk: 'Discussion', alpha: 'AlphaSum', star: 'Superstar', bmo: 'Bemaamoo', impostor: 'Impostor' };
   PARTY_ROUNDS.forEach(function (r) { GNAME[r.key] = r.label; });
   // Adult 18+'s round picker is just its own party-game rounds — Bemaamoo, Spelling Bee and the
   // rest of the standard list don't belong in an 18+ game night. Regular and Kids are unaffected.
+  // Impostor is bespoke (not a PARTY_ROUNDS card round) but belongs in Adult's list alongside them.
   var GORDER = H.mode === 'adult'
-    ? PARTY_ROUNDS.map(function (r) { return r.key; }).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); })
-    : Object.keys(GNAME).filter(function (k) { return !PARTY[k]; }).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); });
+    ? PARTY_ROUNDS.map(function (r) { return r.key; }).concat(['impostor']).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); })
+    : Object.keys(GNAME).filter(function (k) { return !PARTY[k] && k !== 'impostor'; }).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); });
   function nextPlanned() { return H.round < H.plan.length ? H.plan[H.round] : null; }
   // Written Round / AlphaSum: counts set on the score sheet (and phone results) are added when the round is left, even if "Add" wasn't tapped
   function addPending() {
@@ -1781,6 +1874,89 @@ function pqtMain() {
     return { phase: s.phase, team: tn(s.team), preset: s.preset, beatName: b[1], bpm: s.bpm, level: s.level, levelName: lv[1].replace(/ \(.*\)/, ''), bars: s.bars, seed: s.seed, score: s.score };
   }
   function starReset() { var o = H.star || {}; H.star = { team: 0, preset: o.preset || 'late-night', bpm: o.bpm || 80, level: o.level || 'beginner', bars: o.bars || 16, seed: 0, phase: 'idle', done: [], score: null, startedAt: 0 }; }
+  var IMP_DISCUSS_MS = 90000;
+  function impNew() {
+    var o = H.imp || {};
+    H.imp = { cat: o.cat || IMPOSTOR_CATS[0], phase: 'setup', players: [], impIdx: null, viewIdx: 0, shown: false, voteIdx: 0, votes: {}, elim: null };
+  }
+  function impDeal() {
+    var r = H.imp; if (!r) return;
+    r.players = H.teams.slice(0, 16).map(function (t) { return t.name; });
+    if (r.players.length < 3) { toast('Add at least 3 players (teams) first'); return; }
+    r.impIdx = Math.floor(Math.random() * r.players.length);
+    r.phase = 'reveal'; r.viewIdx = 0; r.shown = false;
+    H.timer.running = false; H.timer.remaining = 0;
+    save(); push(); renderAll();
+  }
+  function impReveal() { var r = H.imp; if (!r) return; r.shown = true; save(); push(); renderAll(); }
+  function impNextReveal() {
+    var r = H.imp; if (!r) return;
+    r.shown = false;
+    if (r.viewIdx < r.players.length - 1) { r.viewIdx++; }
+    else { r.phase = 'discuss'; H.timer.total = IMP_DISCUSS_MS; H.timer.remaining = IMP_DISCUSS_MS; H.timer.running = false; H.view = 'impostor'; timerStart(); }
+    save(); push(); renderAll();
+  }
+  function impStartVote() { var r = H.imp; if (!r) return; timerPause(); r.phase = 'vote'; r.voteIdx = 0; r.votes = {}; save(); push(); renderAll(); }
+  function impCastVote(target) {
+    var r = H.imp; if (!r || r.phase !== 'vote') return;
+    r.votes[r.voteIdx] = target;
+    if (r.voteIdx < r.players.length - 1) r.voteIdx++;
+    else {
+      var counts = {}; Object.keys(r.votes).forEach(function (k) { var v = r.votes[k]; counts[v] = (counts[v] || 0) + 1; });
+      var top = null, topN = -1; Object.keys(counts).forEach(function (k) { if (counts[k] > topN) { topN = counts[k]; top = +k; } });
+      r.elim = top; r.phase = 'result';
+    }
+    save(); push(); renderAll();
+  }
+  function impPub() {
+    var r = H.imp; if (!r || H.roundType !== 'impostor') return null;
+    // Never send the word, the impostor's identity, or anyone's vote before the result phase —
+    // the shared screen only shows what's safe for the whole room to see at each stage.
+    var out = { phase: r.phase, cat: r.cat, playerN: r.players.length };
+    if (r.phase === 'result') { out.impName = r.players[r.impIdx]; out.elimName = r.elim != null ? r.players[r.elim] : null; out.caught = r.elim === r.impIdx; out.word = IMPOSTOR_WORDS[r.cat].word; out.impWord = IMPOSTOR_WORDS[r.cat].impostor; }
+    return out;
+  }
+  function renderImp() {
+    var r = H.imp; if (!r) return '<p class="hc-note hc-lead">Impostor did not start. Restart the round.</p>';
+    var nx = nextPlanned(), finLbl = nx ? 'Start round ' + (H.round + 1) + ' →' : 'Finish game · show winner';
+    var fin = '<button class="pbtn pbtn--o pbtn--lg pbtn--block hc-fin" data-gonext type="button">' + finLbl + '</button>';
+    if (r.phase === 'setup') {
+      return '<p class="hc-note">One device gets passed hand to hand for the reveal \u2014 nothing shows on the big screen until everyone\u2019s seen their role.</p>' +
+        '<p class="hc-sub">Category</p><div class="hc-impcats">' + IMPOSTOR_CATS.map(function (c) { return '<button class="hc-impcat' + (r.cat === c ? ' is-on' : '') + '" type="button" data-impcat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
+        '<div class="hc-row" style="margin-top:14px"><button class="pbtn pbtn--o pbtn--lg pbtn--block" type="button" data-imp="deal">Deal roles (' + H.teams.length + ' players)</button></div>';
+    }
+    if (r.phase === 'reveal') {
+      var vi = r.viewIdx, isImp = vi === r.impIdx, wd = IMPOSTOR_WORDS[r.cat];
+      return '<p class="hc-note">Hand the device to <b>' + esc(r.players[vi]) + '</b>.</p>' +
+        (!r.shown
+          ? '<div class="hc-row" style="margin-top:10px"><button class="pbtn pbtn--lg pbtn--block" type="button" data-imp="reveal">Tap to see your role</button></div>'
+          : '<div class="hc-impcard' + (isImp ? ' is-imp' : '') + '"><p class="hc-impcard__who">' + (isImp ? 'YOU ARE THE IMPOSTOR' : 'You\u2019re a Civilian') + '</p>' + (isImp ? '<p class="hc-impcard__note">Blend in. Don\u2019t get caught.</p>' : '<p class="hc-impcard__word">' + esc(wd.word) + '</p>') + '</div>' +
+            '<div class="hc-row" style="margin-top:14px"><button class="pbtn pbtn--lg pbtn--block" type="button" data-imp="next">' + (vi < r.players.length - 1 ? 'Done \u2014 pass to ' + esc(r.players[vi + 1]) + ' →' : 'Everyone\u2019s ready \u2192') + '</button></div>');
+    }
+    if (r.phase === 'discuss') {
+      return '<p class="hc-note">' + esc(r.cat) + ' \u2014 the room shares words related to the category out loud. The Impostor is hiding among them.</p>' +
+        '<p class="hc-imptimer' + (timerLeft() <= 15000 ? ' is-low' : '') + '" data-tnum>' + fmtT(timerLeft()) + '</p>' +
+        '<div class="hc-row"><button class="pbtn pbtn--o pbtn--lg pbtn--block" type="button" data-imp="vote">Vote now</button></div>';
+    }
+    if (r.phase === 'vote') {
+      var vi2 = r.voteIdx;
+      return '<p class="hc-note">Hand the device to <b>' + esc(r.players[vi2]) + '</b> \u2014 who do they think is the Impostor?</p>' +
+        '<div class="hc-impvotes">' + r.players.map(function (p, i) { return i === vi2 ? '' : '<button class="hc-impvote" type="button" data-impvote="' + i + '">' + esc(p) + '</button>'; }).join('') + '</div>';
+    }
+    // result
+    return '<div class="hc-impresult"><p class="hc-impresult__badge">' + (r.elim === r.impIdx ? 'Caught! \uD83C\uDF89' : 'Got away with it \uD83D\uDE08') + '</p>' +
+      '<p class="hc-note">The room voted out <b>' + esc(r.elim != null ? r.players[r.elim] : 'nobody') + '</b>. The Impostor was <b>' + esc(r.players[r.impIdx]) + '</b>.</p>' +
+      '<p class="hc-impresult__words">Word: <b>' + esc(IMPOSTOR_WORDS[r.cat].word) + '</b> · Impostor had: <b>' + esc(IMPOSTOR_WORDS[r.cat].impostor) + '</b></p>' +
+      '<div class="hc-row" style="margin-top:14px"><button class="pbtn" type="button" data-imp="again">Play again, same players</button></div>' + fin + '</div>';
+  }
+  function impAct(a) {
+    var r = H.imp; if (!r) return;
+    if (a === 'deal') { impDeal(); return; }
+    if (a === 'reveal') { impReveal(); return; }
+    if (a === 'next') { impNextReveal(); return; }
+    if (a === 'vote') { impStartVote(); return; }
+    if (a === 'again') { impNew(); push(); renderAll(); return; }
+  }
   function starDur() { var s = H.star; return Math.round((s.bars + 1) * 4 * 60000 / s.bpm) + 900; }
   function starAct(a) {
     var s = H.star; snap();
@@ -2083,7 +2259,7 @@ function pqtMain() {
   function feudRevealAll() { snap(); var b = BOARDS[H.feud.qi]; if (!b) return; b.a.forEach(function (_, i) { if (!H.feud.out[i]) H.feud.out[i] = 's'; }); fx('ding'); push(); renderTab(); }
   function feudGo(qi) { snap(); H.feud = { qi: (qi + BOARDS.length) % Math.max(1, BOARDS.length), out: {}, strikes: 0, awardedTo: null, awardedPts: 0 }; H.view = 'answers'; push(); renderAll(); }
   function setView(v) { H.view = v; push(); renderViews(); paintNow(); }
-  var VIEWNAME = { pw: 'Password', race: 'Word Race', nrace: 'Number Race', star: 'Superstar', fm: 'Quests Feud', qa: 'Question on screen', lobby: 'Lobby', rounds: 'Rounds', scores: 'Scores', ranking: 'Ranking', agenda: 'Agenda', winner: 'Winner', words: 'All Except These Ones · playing', answers: 'Quests Feud board', intro: 'Round intro', turn: 'Up next', turnend: 'Time’s up' };
+  var VIEWNAME = { pw: 'Password', race: 'Word Race', nrace: 'Number Race', star: 'Superstar', fm: 'Quests Feud', qa: 'Question on screen', lobby: 'Lobby', rounds: 'Rounds', scores: 'Scores', ranking: 'Ranking', agenda: 'Agenda', winner: 'Winner', words: 'All Except These Ones · playing', answers: 'Quests Feud board', intro: 'Round intro', turn: 'Up next', turnend: 'Time’s up', impostor: 'Impostor · discussion on screen' };
   function agendaGo(i) { if (!AGENDA.length) return; H.agendaIdx = ((i % AGENDA.length) + AGENDA.length) % AGENDA.length; H.view = 'agenda'; push(); renderViews(); paintNow(); }
   function paintNow() {
     var v = $('[data-now-view]'); if (!v) return;
@@ -2222,9 +2398,15 @@ function pqtMain() {
     if (H.roundType === 'nrace') return renderNRace();
     if (H.roundType === 'catchphrase') return renderCatchphrase();
     if (H.roundType === 'bmo') return renderBmo();
+    if (H.roundType === 'impostor') return renderImp();
     if (H.roundType === 'pw') return renderPw();
     var q = H.qa, type = QA_TYPES[H.roundType] ? H.roundType : '';
-    if (!type) return '<p class="hc-note hc-lead">Start one of these rounds:</p><div class="hc-qstart">' + GORDER.map(function (t) { var n = t === 'words' ? WORDS.length : t === 'answers' ? BOARDS.length : t === 'pw' ? PW.length : (QA[t] || []).length; return '<button class="hc-mi" data-round="' + t + '" type="button"><b>' + GNAME[t] + '</b><span>' + (t === 'star' ? STAR_BEATS.length + ' built-in beats' : t === 'lyrics' ? 'Use presentation' : (t === 'race' || t === 'nrace') ? 'Live tournament' : (t === 'catchphrase' || t === 'bmo') ? 'Live team phones' : n + ' in your cards') + '</span></button>'; }).join('') + '</div>';
+    if (!type) return '<p class="hc-note hc-lead">Start one of these rounds:</p><div class="hc-qstart">' + GORDER.map(function (t) {
+      var n = t === 'words' ? WORDS.length : t === 'answers' ? BOARDS.length : t === 'pw' ? PW.length : t === 'impostor' ? IMPOSTOR_CATS.length : (QA[t] || []).length;
+      var meta = t === 'star' ? STAR_BEATS.length + ' built-in beats' : t === 'lyrics' ? 'Use presentation' : (t === 'race' || t === 'nrace') ? 'Live tournament' : (t === 'catchphrase' || t === 'bmo') ? 'Live team phones' : t === 'impostor' ? n + ' categories' : n + ' in your cards';
+      var mt = ROUND_META[t] || {};
+      return '<button class="hc-mi" data-round="' + t + '" type="button"><span class="hc-mi__top"><span class="hc-mi__ic">' + (mt.icon || '\u2022') + '</span>' + (mt.tag ? '<span class="hc-mi__tag">' + esc(mt.tag) + '</span>' : '') + '</span><b>' + GNAME[t] + '</b>' + (mt.desc ? '<em>' + esc(mt.desc) + '</em>' : '') + '<span>' + meta + '</span></button>';
+    }).join('') + '</div>';
     var list = QA[type] || [], it = list[q.idx], out = '';
     var last = SEQ[type] ? q.idx + 1 >= sq0() + sqN() : q.idx + 1 >= list.length, rel = SEQ[type] ? q.idx - sq0() : q.idx, tot = SEQ[type] ? sqN() : list.length, finLbl = nextPlanned() ? 'Start round ' + (H.round + 1) + ' →' : 'Finish game · show winner', fin = '<button class="pbtn pbtn--o pbtn--lg pbtn--block hc-fin" data-gonext type="button">' + finLbl + '</button>';
     if (!list.length) return '<p class="mute">No ' + GNAME[type] + ' content yet. Add some in the Cards tab.</p>';
@@ -2324,7 +2506,7 @@ function pqtMain() {
     if (d.bx) { bxAct(d.bx); return; }
     if (d.tab) { H.tab = d.tab; save(); renderTabs(); renderTab(); }
     else if (d.lyr != null || d.lyrTeam != null) lyrAct(d);
-    else if (d.view === 'game') { var gv = H.roundType === 'words' ? 'words' : H.roundType === 'answers' ? 'fm' : H.roundType === 'star' ? 'star' : H.roundType === 'race' ? 'race' : H.roundType === 'nrace' ? 'nrace' : H.roundType === 'pw' ? 'pw' : H.roundType === 'lyrics' ? 'intro' : QA_TYPES[H.roundType] ? 'qa' : ''; if (!gv) toast('No round yet. Start one from the Game tab.'); else { setView(gv); H.tab = 'quiz'; save(); renderTabs(); renderTab(); } }
+    else if (d.view === 'game') { var gv = H.roundType === 'words' ? 'words' : H.roundType === 'answers' ? 'fm' : H.roundType === 'star' ? 'star' : H.roundType === 'race' ? 'race' : H.roundType === 'nrace' ? 'nrace' : H.roundType === 'pw' ? 'pw' : H.roundType === 'lyrics' ? 'intro' : (QA_TYPES[H.roundType] || H.roundType === 'bmo' || H.roundType === 'catchphrase' || H.roundType === 'impostor') ? 'qa' : 'qa'; setView(gv); H.tab = 'quiz'; save(); renderTabs(); renderTab(); }
     else if (d.view) setView(d.view);
     else if (d.agenda === 'prev') agendaGo((H.agendaIdx || 0) - 1);
     else if (d.agenda === 'next') agendaGo((H.agendaIdx || 0) + 1);
@@ -2365,6 +2547,9 @@ function pqtMain() {
     else if (d.nrace) nraceAct(d.nrace);
     else if (d.catchphrase) catchphraseAct(d.catchphrase);
     else if (d.bmo) bmoAct(d.bmo);
+    else if (d.imp) impAct(d.imp);
+    else if (d.impcat != null) { if (H.imp) { H.imp.cat = d.impcat; renderAll(); } }
+    else if (d.impvote != null) impCastVote(+d.impvote);
     else if (d.pw) pwAct(d.pw);
     else if (d.starScore != null) starScore(+d.starScore);
     else if (d.starBars) { snap(); H.star.bars = +d.starBars; save(); renderTab(); }
