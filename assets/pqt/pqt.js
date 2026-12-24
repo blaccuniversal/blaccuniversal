@@ -185,7 +185,10 @@ function pqtMain() {
       help: 'One prompt per line \u2014 something to describe without naming names.' },
     { key: 'truthdrink', label: 'Truth or Drink', noun: 'question',
       rules: ['A question goes up on the screen.', 'Answer honestly, or take a drink instead \u2014 drinking is always optional, never required.', 'No points \u2014 just honesty (or not).'],
-      help: 'One question per line, starting "Truth or drink: \u2026".' }
+      help: 'One question per line, starting "Truth or drink: \u2026".' },
+    { key: 'target', label: 'Pick Your Target', noun: 'card',
+      rules: ['Each card picks its target a different way \u2014 left, right, by name, by group vote.', 'Find your person, then answer the truth or do the dare.', 'No points \u2014 just nerve (and a good memory for names).'],
+      help: 'One per line, starting "Truth: \u2026" or "Dare: \u2026" \u2014 each should name how to pick the target (e.g. "Person to your right \u2014 \u2026").' }
   ];
   var PARTY = {}; PARTY_ROUNDS.forEach(function (r) { PARTY[r.key] = 1; QA_TYPES[r.key] = 1; });
   // Impostor: a secret-role deduction round, not a card round — it gets its own bespoke state
@@ -252,6 +255,7 @@ function pqtMain() {
     tord:      { tag: 'Classic',  desc: 'Answer honestly, or do the dare. No backing out.', icon: '\uD83D\uDD25' },
     yourtype:  { tag: 'Guessing', desc: 'Describe someone without naming them \u2014 everyone guesses who.', icon: '\uD83C\uDFAD' },
     truthdrink:{ tag: 'Classic',  desc: 'Answer honestly, or take a drink. Drinking is always optional.', icon: '\uD83E\uDD43' },
+    target:    { tag: 'Social',   desc: 'Left, right, by name, by vote \u2014 the card picks your target.', icon: '\uD83C\uDFAF' },
     talk:      { tag: 'Social',   desc: 'One topic at a time. Share your thoughts, hear each other out.', icon: '\uD83D\uDCAC' },
     names:     { tag: 'Guessing', desc: 'A clue goes up. "Hi, my name is\u2026" \u2014 answer fast for more points.', icon: '\uD83D\uDC64' },
     spell:     { tag: 'Word',     desc: 'Hear it, spell it. One shot, no retries.', icon: '\uD83D\uDC1D' },
@@ -739,6 +743,128 @@ function pqtMain() {
       "Truth or drink: have you ever stayed in a relationship longer than you should have, and why?",
       "Truth or drink: what’s the most impulsive decision you’ve ever made?",
       "Truth or drink: what’s something you did as a teenager that still makes you cringe?"
+    ],
+    target: [
+      "Truth: Person to your right — what’s one thing about them you’ve wondered but never asked?",
+      "Dare: Person to your right — give them your most convincing compliment, no laughing allowed.",
+      "Truth: Shortest name in the room — honest first impression of them?",
+      "Dare: Call out a letter. Whoever’s name starts with it gets a slow dance with you — hum your own music.",
+      "Truth: Call out a letter. Whoever’s name starts with it: what’s the last lie you told to dodge an awkward conversation?",
+      "Dare: Person across from you — they pick your new nickname for the rest of the night.",
+      "Truth: Two seats to your left — would you trust them with a secret? Why or why not?",
+      "Dare: Shortest name in the room — give them a dramatic, over-the-top awards-show introduction.",
+      "Truth: Whoever spoke right before you — what’s a compliment you’ve been meaning to give them?",
+      "Dare: Two seats to your left — whisper something that sounds scandalous but is completely innocent.",
+      "Truth: Person directly across from you — guess their \"type,\" based on vibes alone.",
+      "Dare: Whoever spoke right before you — answer their next three questions in your most dramatic voice.",
+      "Truth: Name someone whose letter-count matches today’s date — what do you respect about them?",
+      "Dare: Group vote — convince the room in 30 seconds why that person should be a reality TV star.",
+      "Truth: Person to your left — what’s a rumor you’ve heard about them, true or not?",
+      "Dare: Person to your right — hold eye contact for 20 seconds, no laughing, no breaking.",
+      "Truth: Longest name in the room — if the tables were turned, what dare would you give them?",
+      "Dare: Longest name in the room — let them style your hair or pick an accessory for the rest of the game.",
+      "Truth: Group vote — pick someone. Secret talent you’ve never shown off?",
+      "Dare: Pick by letter-count matching your age — deliver a compliment sandwich so over-the-top it loops back around to funny.",
+      "Truth: Youngest person here — what did you think of them the first time you met?",
+      "Dare: Person across from you — speak only in your most dramatic movie-trailer voice until your next turn.",
+      "Truth: Oldest person here — what’s a piece of advice you’d actually take from them?",
+      "Dare: Whoever’s name starts with the same letter as yours — trade one accessory for the next round.",
+      "Truth: First person to make eye contact with you — be honest, have you ever had a crush on someone in this room?",
+      "Dare: Person to your left — let them draw something on your hand with a pen, their design.",
+      "Truth: Whoever’s phone battery is lowest — what’s on your home screen wallpaper and why?",
+      "Dare: Group vote — give that person a fully-clothed, 15-second dance, no touching.",
+      "Truth: Person wearing the most red (or closest to it) — what’s your actual red flag?",
+      "Dare: Person two to your right — do your best impression of them for ten seconds.",
+      "Truth: Last person to use the bathroom — what’s the most \"them\" thing you’ve ever seen them do?",
+      "Dare: Whoever’s phone battery is lowest — let them pick your caption for your next post.",
+      "Truth: Pick by birthday month, closest to yours — what’s a relationship mistake you’ve made twice?",
+      "Dare: Youngest person here — let them boss you around for one full round, no complaints.",
+      "Truth: Person to your right — what’s something you’d only admit after a second drink, about them?",
+      "Dare: Pick by shoe size closest to yours — swap one item of clothing for the rest of the game.",
+      "Truth: Whoever’s sitting closest to the door — are you a flight risk in relationships? Be honest.",
+      "Dare: Person across from you — give them a one-minute \"toast\" like it’s their wedding, fully improvised.",
+      "Truth: Three seats to your left — what’s the real reason your last situationship ended?",
+      "Dare: Whoever laughs first in the next minute — they get to pick your next dare.",
+      "Truth: Name starts with a vowel — what’s a message you’ve typed and deleted before sending?",
+      "Dare: Group vote — serenade that person with the first song that comes to mind, badly, on purpose.",
+      "Truth: Tallest person in the room — what’s the boldest move you’ve made on someone out of your league?",
+      "Dare: Person to your right — let them redo your hairstyle, no mirror allowed until it’s done.",
+      "Truth: Person across from you — what’s a deal-breaker you’ve broken for the right face?",
+      "Dare: Three seats to your left — tell them a two-sentence \"origin story\" for your friendship, even if you just met.",
+      "Truth: Whoever laughs first in the next minute — what’s your actual type, no filter?",
+      "Dare: Name starts with a vowel — they get to steal your seat for one round.",
+      "Truth: Pick by shoe size, closest to yours — what’s something you do that you’d call \"a red flag but make it charming\"?",
+      "Dare: Tallest person in the room — piggyback them (or let them piggyback you) across the room.",
+      "Truth: Group vote — what’s the most unhinged thing you’ve done for a crush?",
+      "Dare: Person across from you — confess your \"type\" out loud while maintaining a completely straight face.",
+      "Truth: Person to your left — what’s a compliment that lives in your head rent-free?",
+      "Dare: Pick by birthday month closest to yours — write them a one-line compliment and slide it over, no reading it aloud.",
+      "Truth: Whoever texted someone most recently — what did it say, roughly?",
+      "Dare: Whoever’s wearing the most red — let them pick a silly nickname to use for you the rest of the night.",
+      "Truth: Last person to laugh at something you said — what’s a secret you’ve never told anyone here?",
+      "Dare: Last person to use the bathroom — you have to high-five everyone in the room before sitting back down.",
+      "Truth: Pick someone whose name has double letters — what’s the most embarrassing thing in your camera roll right now?",
+      "Dare: Person to your left — do a 10-second \"red carpet\" strut while they announce you like a reporter.",
+      "Truth: Person two to your right — what’s a green flag you didn’t appreciate until it was gone?",
+      "Dare: Group vote — let that person pick a filter/face you have to make for a photo, no vetoing.",
+      "Truth: Whoever’s wearing the most jewelry — what’s a compliment you fish for without admitting it?",
+      "Dare: Pick someone whose name has double letters — they get to finish your sentence for your next answer.",
+      "Truth: Youngest sibling in the room (or only child, if none) — what’s a habit from your family you swore you’d never pick up and did anyway?",
+      "Dare: Person two to your left — attempt their signature pose or expression, on camera if allowed.",
+      "Truth: Person directly behind where you’re facing — what’s your most \"unserious\" dating app opener?",
+      "Dare: Whoever’s closest to the snacks — feed you one bite of something, no hands.",
+      "Truth: Name starts with the same letter as yours — what’s a secret you two might actually share?",
+      "Dare: Pick by who got here last — they assign you a fake job title for the night and you have to answer to it.",
+      "Truth: Pick by who got here last — what’s the real reason you were late?",
+      "Dare: Person across from you — hold a 15-second staring contest, loser does the next dare too.",
+      "Truth: Whoever’s closest to finishing their drink — what’s something you’d do differently in your last relationship?",
+      "Dare: Group vote — you have to compliment that person in three different languages (Google Translate allowed).",
+      "Truth: Person to your right — what’s the nicest thing a stranger has ever said to you?",
+      "Dare: Whoever’s wearing socks — let them pick your \"walk\" and you do a lap of the room with it.",
+      "Truth: Group vote — what’s a rumor about yourself you’ve never corrected because it’s kind of funny?",
+      "Dare: Name starts with the same letter as yours — you two do a synchronized dance move, your choice.",
+      "Truth: Pick by middle name initial — what’s a love language you didn’t know you had until recently?",
+      "Dare: Person to your right — let them pick a nickname that sticks for the rest of the party.",
+      "Truth: Person across from you — what’s the most embarrassing thing you’ve Googled this month?",
+      "Dare: Pick by zodiac sign closest to yours — swap seats with them for one full round.",
+      "Truth: Whoever’s phone is face-down — what’s one notification you’d panic about right now?",
+      "Dare: Whoever’s phone is face-down — they get to post one (tame, pre-approved) status on your behalf.",
+      "Truth: Last person to stand up — what’s a compliment you give yourself that nobody else has to?",
+      "Dare: Last person to stand up — they get to redo your pose for your next photo.",
+      "Truth: Pick someone by zodiac sign closest to yours — what’s your most toxic trait, said with love?",
+      "Dare: Person to your left — give them a genuine, specific compliment, no jokes allowed.",
+      "Truth: Person to your left — what’s a text you’ve drafted but never sent?",
+      "Dare: Group vote — you owe that person a favor of their choosing, within reason, before the night ends.",
+      "Truth: Whoever’s wearing socks — what’s the weirdest thing you find attractive?",
+      "Dare: Whoever has the most siblings — tell them the most dramatic thing that happened at your last job/school.",
+      "Truth: Group vote — what’s a secret talent you’d only reveal here?",
+      "Dare: Person to your right — let them pick your drink order for the rest of the night.",
+      "Truth: Pick by who’s sitting cross-legged — what’s the most dramatic thing you’ve done over a crush?",
+      "Dare: Whoever’s name has the most syllables — do their best \"entrance\" as if they just walked in for the first time.",
+      "Truth: Person across from you — what’s a compliment you want but never get?",
+      "Dare: Two seats to your left — trade one fun fact about yourself they didn’t know before tonight.",
+      "Truth: Whoever spoke last — what’s something about you they’d never guess?",
+      "Dare: Group vote — slow-dance with that person for 10 seconds, fully clothed, keep it light.",
+      "Truth: Pick by who has the most siblings — what’s a habit you picked up from an ex?",
+      "Dare: Person across from you — let them caption a photo of you, posted or not, their call.",
+      "Truth: Person to your right — describe your ideal first date, honestly.",
+      "Dare: Whoever checked their phone most recently — they design your next \"character\" for the rest of the game (accent optional).",
+      "Truth: Whoever’s name has the most syllables — what’s the last thing that made you blush?",
+      "Dare: Pick someone by favorite season matching yours — exchange your most-used emoji and explain why.",
+      "Truth: Group vote — what’s the pettiest thing you’ve ever done in a relationship?",
+      "Dare: Person to your right — they get three questions, you answer honestly, no vetoes.",
+      "Truth: Person two to your left — what’s a compliment you’ve never said out loud to anyone?",
+      "Dare: Whoever’s closest to the door — escort them on a dramatic \"runway walk\" back to their seat.",
+      "Truth: Whoever checked their phone most recently — what’s a text that still lives in your head?",
+      "Dare: Group vote — you have to end your next three sentences with \"...and that’s on period.\"",
+      "Truth: Pick someone by favorite season matching yours — what’s the most impulsive thing you’ve done for someone?",
+      "Dare: Person to your left — let them pick your pose for the group photo at the end of the night.",
+      "Truth: Person across from you — what’s your most unserious green flag?",
+      "Dare: Pick by middle initial — do a 10-second impression of a celebrity, their choice.",
+      "Truth: Whoever’s closest to the snacks — what’s a secret that’s not that deep but you still haven’t told anyone?",
+      "Dare: Person two to your right — give them a genuine thank-you for something small they’ve done, out loud.",
+      "Truth: Group vote — final question: what’s a compliment someone here deserves that you’ve never said?",
+      "Dare: Final dare, group vote — that person gets to pick the next game’s theme song, no objections."
     ]
   };
   function sq0() { return H.qa.start || 0; }
@@ -1247,16 +1373,20 @@ function pqtMain() {
     if (!bank && H.mode === 'adult') PARTY_ROUNDS.forEach(function (r) { H[r.key + 'Txt'] = (ADULT_DEFAULTS[r.key] || []).join('\n'); });
     // One-time content upgrade: codes that seeded Adult before this bigger content pass get the
     // new, larger decks too \u2014 but only for a round a host hasn't touched (still the old starter
-    // text, exactly). A round the host has already edited is left alone.
-    if (bank && H.mode === 'adult' && !bank.partyV2) {
+    // text, exactly). A round the host has already edited is left alone. A round that's brand new
+    // (no old default ever existed for it, like Truth or Drink or Pick Your Target) just gets
+    // seeded if the host doesn't have it yet. Bumped to V3 so hosts who already ran the V2 pass
+    // (before Pick Your Target existed) still get that one round seeded.
+    if (bank && H.mode === 'adult' && !bank.partyV3) {
       PARTY_ROUNDS.forEach(function (r) {
+        var hasOldDefault = Object.prototype.hasOwnProperty.call(ADULT_DEFAULTS_V1, r.key);
         var old = (ADULT_DEFAULTS_V1[r.key] || []).join('\n');
-        if (r.key === 'truthdrink' ? (bank[r.key + 'Txt'] === undefined) : (bank[r.key + 'Txt'] === old || H[r.key + 'Txt'] === old)) {
+        if (!hasOldDefault ? (bank[r.key + 'Txt'] === undefined) : (bank[r.key + 'Txt'] === old || H[r.key + 'Txt'] === old)) {
           H[r.key + 'Txt'] = (ADULT_DEFAULTS[r.key] || []).join('\n');
         }
         bank[r.key + 'Txt'] = H[r.key + 'Txt'];
       });
-      bank.partyV2 = true;
+      bank.partyV2 = true; bank.partyV3 = true;
       store('cards_adult', bank);
     }
   })();
