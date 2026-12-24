@@ -145,6 +145,166 @@ function pqtMain() {
   var QA_TIME = { names: 10000, written: 11000, roulette: 11000, rapid: 6000, spell: 30000, alpha: 20000 };
   var QA_BOARD = { spell: 1, rapid: 1 };
   var SEQ = { written: 1, roulette: 1, alpha: 1 }, SEQ_N = 10;
+  // Adult 18+ round types — each is its own round (not Discussion, not Bemaamoo, not Spelling
+  // Bee), with its own card bank. They replace the whole round list in Adult mode (see GORDER
+  // below); Regular and Kids keep today's full round list, unaffected. Flirty/cheeky, never explicit.
+  var PARTY_ROUNDS = [
+    { key: 'nhie', label: 'Never Have I Ever', noun: 'statement',
+      rules: ['A statement goes up on the screen.', 'Everyone who\u2019s done it puts a finger down (or takes a sip).', 'No points \u2014 just confessions.'],
+      help: 'One statement per line, starting "Never have I ever \u2026".' },
+    { key: 'mostlikely', label: 'Most Likely To', noun: 'scenario',
+      rules: ['A scenario goes up on the screen.', 'Everyone points at the person they think fits.', 'No points \u2014 majority rules, arguments encouraged.'],
+      help: 'One scenario per line, starting "Most likely to \u2026".' },
+    { key: 'wyr', label: 'Would You Rather', noun: 'question',
+      rules: ['Two options go up on the screen.', 'Everyone picks a side and defends it.', 'No points \u2014 just good debate.'],
+      help: 'One question per line: "Would you rather X or Y?"' },
+    { key: 'ttal', label: 'Two Truths and a Lie', noun: 'set',
+      rules: ['Three statements go up on the screen.', 'The group votes on which one is the lie.', 'No points \u2014 just good guessing.'],
+      help: 'One set per line: three statements separated by " / " (which one\u2019s the lie stays between you and the room).' },
+    { key: 'kmk', label: 'Kiss, Marry, Kill', noun: 'set',
+      rules: ['Three names go up on the screen.', 'Everyone picks who they\u2019d kiss, marry and kill.', 'No points \u2014 chaos is the reward.'],
+      help: 'One set of three names per line: "Kiss, Marry, Kill: A, B, C."' },
+    { key: 'confess', label: 'Confession Box', noun: 'prompt',
+      rules: ['A confession prompt goes up on the screen.', 'Share yours, or call on someone else to share theirs.', 'No points \u2014 just honesty.'],
+      help: 'One prompt per line, starting "Confess: \u2026".' },
+    { key: 'flags', label: 'Red Flag or Green Flag', noun: 'behaviour',
+      rules: ['A behaviour goes up on the screen.', 'Everyone votes: red flag or green flag.', 'No points \u2014 just a very honest group chat.'],
+      help: 'One behaviour per line, starting "Red flag or green flag: \u2026".' },
+    { key: 'ratedate', label: 'Rate the Date', noun: 'scenario',
+      rules: ['A date scenario goes up on the screen.', 'Everyone rates it out of 10 and says why.', 'No points \u2014 just hot takes.'],
+      help: 'One scenario per line, starting "Rate this date: \u2026".' },
+    { key: 'tord', label: 'Truth or Dare', noun: 'card',
+      rules: ['A truth or a dare goes up on the screen.', 'Answer honestly, or do the dare.', 'No points \u2014 just nerve.'],
+      help: 'One per line, starting "Truth: \u2026" or "Dare: \u2026".' },
+    { key: 'yourtype', label: 'Who\u2019s Your Type', noun: 'prompt',
+      rules: ['A describe-without-naming prompt goes up on the screen.', 'One person describes, everyone else guesses who they mean.', 'No points \u2014 just good gossip.'],
+      help: 'One prompt per line \u2014 something to describe without naming names.' }
+  ];
+  var PARTY = {}; PARTY_ROUNDS.forEach(function (r) { PARTY[r.key] = 1; QA_TYPES[r.key] = 1; });
+  var ADULT_DEFAULTS = {
+    nhie: [
+      'Never have I ever stalked an ex\u2019s new partner online.',
+      'Never have I ever lied about my age on a date.',
+      'Never have I ever ghosted someone after a great first date.',
+      'Never have I ever been in love with two people at once.',
+      'Never have I ever sent a text to the wrong person and panicked.',
+      'Never have I ever pretended to like a gift from a partner.',
+      'Never have I ever gone through a partner\u2019s phone.',
+      'Never have I ever said "I love you" and not meant it.',
+      'Never have I ever dated someone my friends warned me about.',
+      'Never have I ever had a crush on a friend\u2019s partner.',
+      'Never have I ever faked a text message to leave a bad date early.',
+      'Never have I ever been caught checking out someone in front of my partner.'
+    ],
+    mostlikely: [
+      'Most likely to fall in love on a flight.',
+      'Most likely to text an ex at 2am.',
+      'Most likely to marry the first person who makes them laugh.',
+      'Most likely to ghost someone over a bad joke.',
+      'Most likely to cry at their own wedding speech.',
+      'Most likely to date someone just because they\u2019re persistent.',
+      'Most likely to get back with an ex "just this once."',
+      'Most likely to fall for someone completely wrong for them.',
+      'Most likely to overshare on a first date.',
+      'Most likely to plan a whole future after one date.',
+      'Most likely to stay friends with every ex.',
+      'Most likely to swipe right on a dare.'
+    ],
+    wyr: [
+      'Would you rather date someone hilarious but unreliable, or boring but completely loyal?',
+      'Would you rather always know when your partner is lying, or never have to lie yourself?',
+      'Would you rather have a partner who\u2019s terrible at gifts or terrible at remembering dates?',
+      'Would you rather date your opposite or your mirror image?',
+      'Would you rather have one great love story or several good ones?',
+      'Would you rather be the one who always apologises first or never have to apologise at all?',
+      'Would you rather have a partner who travels constantly or one who never leaves the house?',
+      'Would you rather be too in love to think straight or never feel that way at all?',
+      'Would you rather date someone famous and never have privacy, or anonymous and never be envied?',
+      'Would you rather have amazing chemistry with bad timing, or perfect timing with average chemistry?',
+      'Would you rather know your partner\u2019s search history, or your partner know yours?',
+      'Would you rather be with someone who spoils you or someone who challenges you?'
+    ],
+    ttal: [
+      'I\u2019ve been dumped over text / I\u2019ve never cried over a breakup / I once dated two people at once by accident',
+      'I\u2019ve stalked an ex\u2019s wedding photos / I\u2019ve never had a crush on a coworker / I once got back with someone I swore I was done with',
+      'I\u2019ve ghosted someone after one date / I\u2019ve never lied on a dating app / I once fell for someone I met in a group chat',
+      'I\u2019ve been proposed to and said no / I\u2019ve never gone on a blind date / I once dated someone my parents hated',
+      'I\u2019ve kissed someone whose name I didn\u2019t know / I\u2019ve never had a situationship / I once drove hours for a first date',
+      'I\u2019ve pretended to be busy to avoid a date / I\u2019ve never dated two people from the same friend group / I once said "I love you" first and regretted it',
+      'I\u2019ve had a partner\u2019s parent like me more than them / I\u2019ve never broken up with someone over text / I once chose a pet over an ex in the breakup',
+      'I\u2019ve matched with someone I already knew and didn\u2019t tell them / I\u2019ve never cried during a proposal / I once lied about how I met my partner to sound more interesting'
+    ],
+    kmk: [
+      'Kiss, Marry, Kill: Rihanna, Beyonc\u00e9, Nicki Minaj.',
+      'Kiss, Marry, Kill: Drake, Burna Boy, Wizkid.',
+      'Kiss, Marry, Kill: your celebrity crush, your first love, your last ex.',
+      'Kiss, Marry, Kill: the last three people who liked your Instagram post.',
+      'Kiss, Marry, Kill: three people from this group (keep it playful).',
+      'Kiss, Marry, Kill: your favourite musician, your favourite actor, your favourite athlete.',
+      'Kiss, Marry, Kill: three people you\u2019ve matched with but never met.',
+      'Kiss, Marry, Kill: your type on paper, your actual type, your ex\u2019s type.'
+    ],
+    confess: [
+      'Confess: what\u2019s a lie you\u2019ve told to get out of a date?',
+      'Confess: have you ever liked someone your friend also liked?',
+      'Confess: what\u2019s the last thing you searched about an ex?',
+      'Confess: what\u2019s a relationship habit you know is toxic but keep doing?',
+      'Confess: have you ever pretended to be over someone when you weren\u2019t?',
+      'Confess: what\u2019s the pettiest reason you\u2019ve ever ended things with someone?',
+      'Confess: what\u2019s the most you\u2019ve snooped through a partner\u2019s phone?',
+      'Confess: have you ever kept talking to an ex "just in case"?',
+      'Confess: what\u2019s a secret you\u2019ve never told a partner?',
+      'Confess: what\u2019s the real reason behind your last breakup?'
+    ],
+    flags: [
+      'Red flag or green flag: they want to meet your friends within the first week.',
+      'Red flag or green flag: they\u2019ve never apologised first, ever.',
+      'Red flag or green flag: they still like all their ex\u2019s old photos.',
+      'Red flag or green flag: they only text after 11pm.',
+      'Red flag or green flag: they call you "bestie" by the third date.',
+      'Red flag or green flag: they want a joint Spotify account immediately.',
+      'Red flag or green flag: "my ex was crazy" in the first conversation.',
+      'Red flag or green flag: they\u2019ve never had a relationship longer than three months and brag about it.',
+      'Red flag or green flag: they introduce you as "my friend" after three months.',
+      'Red flag or green flag: they want to split every bill exactly down the middle.'
+    ],
+    ratedate: [
+      'Rate this date: dinner at 9, they show up at 9:40, no apology.',
+      'Rate this date: they ordered for you without asking and got it wrong.',
+      'Rate this date: they brought their best friend "just to meet you."',
+      'Rate this date: candlelight and a slow playlist, then they bring up their ex.',
+      'Rate this date: they planned a surprise picnic and it started raining.',
+      'Rate this date: no texting back for three days, then "sorry, was busy."',
+      'Rate this date: they talked about their job the whole time, never asked about yours.',
+      'Rate this date: they cried about their ex halfway through the main course.',
+      'Rate this date: they showed up two hours early "to make sure the spot was good."',
+      'Rate this date: flowers that were clearly bought at a petrol station on the way.'
+    ],
+    tord: [
+      'Truth: what\u2019s the most embarrassing thing in your search history right now?',
+      'Dare: let the group read your last three text messages out loud.',
+      'Truth: what\u2019s a text you sent that you wish you could unsend?',
+      'Dare: do your best impression of someone in this room.',
+      'Truth: what\u2019s the real reason your last relationship ended?',
+      'Dare: call or text your crush right now and say something bold.',
+      'Truth: what\u2019s something you\u2019d only confess after a second drink?',
+      'Dare: let the group pick your next dating app bio.',
+      'Truth: what\u2019s the boldest move you\u2019ve ever made on someone out of your league?',
+      'Dare: show the group the last photo in your camera roll.',
+      'Truth: what\u2019s a deal-breaker you\u2019ve broken for the right face?',
+      'Dare: swap seats with someone and stay in character as them for one round.'
+    ],
+    yourtype: [
+      'Describe your ideal partner without naming anyone \u2014 everyone guesses who you mean.',
+      'Describe your worst ex without naming them \u2014 everyone guesses the vibe.',
+      'Describe your celebrity crush using only three words \u2014 everyone guesses who it is.',
+      'Describe the last person you had a crush on without saying their name.',
+      'Describe your dream first date without saying where it\u2019s actually based on.',
+      'Describe your type using only movie or song titles.',
+      'Describe the person in this room you think is most "your type," without pointing.',
+      'Describe your most memorable ex in one sentence, no names.'
+    ]
+  };
   function sq0() { return H.qa.start || 0; }
   function sqN() { var ln = (QA[H.qa.type] || []).length, st = H.qa.start || 0; return Math.max(0, Math.min(H.qa.cnt || SEQ_N, SEQ_N, ln - st)); }   // everyone answers every question, then an answer reveal
 
@@ -377,9 +537,11 @@ function pqtMain() {
           pw: ['Ten letters light up, one at a time. Each one starts a hidden word.', 'The describer gives a one-word clue. The guesser names the word.', 'Each letter lasts 10 seconds. Every word guessed is a point.'],
           bmo: ['Teams take turns adding one word to a shared board. Answer on your phone.', 'A word scores its length, plus bonuses: Maverick, Concord and Regen.', 'No time to answer? The turn is skipped and play moves on.']
         };
+        PARTY_ROUNDS.forEach(function (r) { QR[r.key] = r.rules; });
         if (S.roundType === 'lyrics') return '<div class="sc-intro sc-intro--hold"><p class="sc-intro__r">Round ' + (S.round || 1) + (S.rounds ? ' of ' + S.rounds : '') + ' · Finish The Lyrics</p><h1 class="sc-intro__t">Use Presentation</h1><p class="sc-intro__sub">Interface is getting curated.</p>' + (S.lyr ? '<div class="sc-chips" style="margin-top:5vh"><span class="sc-chip"><i style="background:' + S.lyr.color + '"></i>' + (S.lyr.res != null ? (S.lyr.res ? (S.lyr.pv === 1 ? 'Bonus point · ' : 'Point · ') + esc(S.lyr.res) : 'Nobody got it') : (S.lyr.bonus ? 'Bonus · ' : '') + esc(S.lyr.team) + ' · you’re up') + '</span></div>' : '') + '</div>';
         if (QR[S.roundType]) {
           var NM = { names: 'Hi, My Name Is…', spell: 'Spelling Bee', written: 'Written Round', roulette: 'Roulette', rapid: 'Rapid Fire', talk: 'Discussion', alpha: 'AlphaSum', star: 'Superstar', race: 'Word Race', nrace: 'Number Race', pw: 'Password', bmo: 'Bemaamoo' };
+          PARTY_ROUNDS.forEach(function (r) { NM[r.key] = r.label; });
           return '<div class="sc-intro"><p class="sc-intro__r">Round ' + (S.round || 1) + (S.rounds ? ' of ' + S.rounds : '') + '</p><h1 class="sc-intro__t">' + NM[S.roundType] + '</h1>' +
             '<ol class="sc-intro__rules">' + QR[S.roundType].map(function (r, i) { return '<li style="animation-delay:' + (0.35 + i * 0.15) + 's"><b>0' + (i + 1) + '</b>' + esc(r) + '</li>'; }).join('') + '</ol>' +
             (S.phones ? '<div class="sc-phj"><span>Answer on your phone</span><b>blaccuniversal.com/pqt/play</b><em>' + esc(S.code) + '</em></div>' : '') + '</div>';
@@ -447,17 +609,18 @@ function pqtMain() {
       qa: function () {
         var q = S.qa; if (!q) return '';
         var NM = { names: 'Hi, My Name Is…', spell: 'Spelling Bee', written: 'Written Round', roulette: 'Roulette', rapid: 'Rapid Fire', talk: 'Discussion', alpha: 'AlphaSum' };
+        PARTY_ROUNDS.forEach(function (r) { NM[r.key] = r.label; });
         if (q.mode === 'board') {
           return '<div class="sc-qa"><p class="sc-intro__r">' + NM[q.type] + '</p><h2 class="sc-qa__h">' + (q.picker ? esc(q.picker) + ', pick a number' : 'Pick a number') + '</h2><div class="sc-numboard">' +
             Array.apply(null, Array(q.n)).map(function (_, i) { return '<span class="' + (q.used.indexOf(i) > -1 ? 'is-used' : '') + '">' + (i + 1) + '</span>'; }).join('') + '</div></div>';
         }
-        var head = '<div class="sc-qa__top"><p class="sc-intro__r">' + NM[q.type] + ' · ' + (q.type === 'spell' ? 'Word ' : q.type === 'talk' ? 'Topic ' : q.type === 'alpha' ? 'Puzzle ' : 'Question ') + (q.idx + 1) + (QA_BOARD[q.type] ? '' : ' of ' + q.n) + (SEQ[q.type] && q.phase === 'reveal' ? ' · Answer reveal' : q.rc ? ' · Recap' : '') + '</p>' + (QA_TIME[q.type] && !(SEQ[q.type] && q.phase === 'reveal') ? '<span class="sc-qa__timer" data-ringnum></span>' : '') + '</div>' + (S.phones && q.phase !== 'reveal' ? '<p class="sc-qa__join">Phones: blaccuniversal.com/pqt/play · <b>' + esc(S.code) + '</b></p>' : '');
+        var head = '<div class="sc-qa__top"><p class="sc-intro__r">' + NM[q.type] + ' · ' + (q.type === 'spell' ? 'Word ' : (q.type === 'talk' || PARTY[q.type]) ? 'Prompt ' : q.type === 'alpha' ? 'Puzzle ' : 'Question ') + (q.idx + 1) + (QA_BOARD[q.type] ? '' : ' of ' + q.n) + (SEQ[q.type] && q.phase === 'reveal' ? ' · Answer reveal' : q.rc ? ' · Recap' : '') + '</p>' + (QA_TIME[q.type] && !(SEQ[q.type] && q.phase === 'reveal') ? '<span class="sc-qa__timer" data-ringnum></span>' : '') + '</div>' + (S.phones && q.phase !== 'reveal' ? '<p class="sc-qa__join">Phones: blaccuniversal.com/pqt/play · <b>' + esc(S.code) + '</b></p>' : '');
         if (q.bd) head += '<p class="sc-qa__who' + (q.bd.bonus ? ' is-bonus' : '') + '">' + (q.bd.res != null ? (q.bd.res ? (q.bd.bonus ? 'Bonus point · ' : 'Point · ') + esc(q.bd.res) : 'Nobody got it') : (q.bd.bonus ? 'Bonus · ' + esc(q.bd.cur) : esc(q.bd.cur))) + '</p>';
         var mark = q.mark === 'ok' ? '<span class="sc-mark-ok">✓</span>' : q.mark === 'no' ? '<span class="sc-mark-no">✕</span>' : '';
         if (q.type === 'names') return '<div class="sc-qa">' + head + '<div class="sc-qa__clues">' + (q.clues || []).map(function (c) { return '<p>' + esc(c) + '</p>'; }).join('') + '</div><div class="sc-qa__ans' + (q.a ? ' is-on' : '') + '"><span>Hi, my name is…</span><b>' + esc(q.a || '') + '</b>' + mark + '</div></div>';
         if (q.type === 'spell') return '<div class="sc-qa">' + head + '<div class="sc-qa__word' + (q.w ? ' is-on' : '') + '">' + (q.w ? esc(q.w) : '<i>???</i>') + mark + '</div><p class="sc-qa__def">' + esc(q.d || '') + '</p>' + (q.e ? '<p class="sc-qa__ex">' + (/^[“"]/.test(q.e) ? esc(q.e) : '“' + esc(q.e) + '”') + '</p>' : '') + '</div>';
         if (q.type === 'alpha') return '<div class="sc-qa sc-qa--alpha">' + head + '<div class="sc-asf"><span class="sc-asf__c sc-asf__c--f">' + esc(q.f || '') + '</span><span class="sc-asf__b">[</span><span class="sc-asf__t">' + esc(q.t || '') + '</span>' + (q.hard ? '' : '<span class="sc-asf__d">·</span><span class="sc-asf__n">' + esc(q.len || '') + '</span>') + '<span class="sc-asf__b">]</span><span class="sc-asf__c sc-asf__c--l">' + esc(q.l || '') + '</span></div><p class="sc-qa__q sc-asf__clue">' + esc(q.q || '') + '</p><div class="sc-qa__ans' + (q.a ? ' is-on' : '') + '"><span>Answer</span><b>' + esc(q.a || '') + '</b>' + mark + '</div></div>';
-        if (q.type === 'talk') return '<div class="sc-qa sc-qa--talk">' + head + '<p class="sc-qa__q sc-qa__q--big">' + esc(q.q || '') + '</p></div>';
+        if (q.type === 'talk' || PARTY[q.type]) return '<div class="sc-qa sc-qa--talk">' + head + '<p class="sc-qa__q sc-qa__q--big">' + esc(q.q || '') + '</p></div>';
         return '<div class="sc-qa sc-qa--' + q.type + '">' + head + '<div class="sc-qa__body' + (q.img ? ' has-img' : '') + '"><div class="sc-qa__qw">' + qHtml(q.q, 'sc-qa__q', q.a) + '</div>' + (q.img ? '<img class="sc-qa__img" src="' + esc(q.img) + '" alt="">' : '') + '</div><div class="sc-qa__ans' + (q.a ? ' is-on' : '') + '"><span>Answer</span><b>' + esc(q.a || '') + '</b>' + mark + '</div></div>';
       },
       answers: function () {
@@ -590,96 +753,6 @@ function pqtMain() {
      HOST
      ===================================================================== */
   if (mode !== 'host') return;
-  // Starter Discussion cards for Adult 18+ mode — only used the first time a host code opens
-  // Adult mode and hasn't saved its own Discussion cards yet. Flirty/cheeky, never explicit.
-  var ADULT_TALK_DEFAULT = [
-    "Confess: what's the pettiest reason you've ever ghosted someone?",
-    'Would you rather date someone who\u2019s always late or someone who never plans anything?',
-    'Kiss, Marry, Kill: the last three people in your DMs.',
-    'Rate this date: dinner at 9, they show up at 9:40, no apology, no explanation.',
-    "Red flag or green flag: they still have their ex's number saved under a fake name.",
-    "Confess: what's a white lie you've told on a first date?",
-    'Would you rather know exactly what your partner is thinking, or never argue again?',
-    'Kiss, Marry, Kill: your last three situationships.',
-    'Rate this date: they pay for everything but check their phone the whole time.',
-    'Red flag or green flag: they want to introduce you to their mum on date two.',
-    "Truth or skip: what's the most embarrassing thing in your search history right now?",
-    'Would you rather marry someone rich and boring or broke and hilarious?',
-    'Confess: have you ever stalked an ex\u2019s new partner\u2019s page? How deep did you go?',
-    'Rate this date: they planned a surprise picnic but it started raining.',
-    'Red flag or green flag: they call you "bestie" three dates in.',
-    "Truth or skip: what's a deal-breaker you've broken for the right face?",
-    'Would you rather have one soulmate or three great almost-relationships?',
-    "Confess: what's the most desperate thing you've done to get someone's attention?",
-    'Kiss, Marry, Kill: three celebrities the group agrees on right now.',
-    'Rate this date: they brought their best friend along "just to meet you."',
-    'Red flag or green flag: they still like all their ex\u2019s old photos.',
-    "Truth or skip: what's your most unhinged dating-app opener, sent or received?",
-    'Would you rather date someone funnier than you or more ambitious than you?',
-    'Confess: tell the group about a relationship you knew was doomed on day one.',
-    'Rate this date: they cooked for you, it was terrible, you finished the plate anyway.',
-    'Red flag or green flag: "I\u2019m not like other girls/guys" in the first conversation.',
-    "Truth or skip: what's the real reason your last situationship ended?",
-    'Would you rather be the one who got away or the one who got dumped?',
-    "Confess: what's the boldest move you've ever made on someone out of your league?",
-    'Kiss, Marry, Kill: three people currently in this room (keep it playful).',
-    'Rate this date: they showed up with flowers they clearly bought at a petrol station.',
-    'Red flag or green flag: they want a joint Spotify account after two weeks.',
-    "Truth or skip: what's something you'd never admit to your partner's face?",
-    'Would you rather have great chemistry with no future, or a great future with no chemistry?',
-    "Confess: what's the most dramatic thing you've done to win someone back?",
-    'Rate this date: no texting back for three days, then "sorry, was busy."',
-    "Confess: what's the most unnecessary lie you've told to seem more interesting?",
-    'Would you rather have unlimited money but a boring love life, or broke but madly in love?',
-    'Kiss, Marry, Kill: your first three kisses ever.',
-    'Rate this date: they ordered for you without asking, and got it completely wrong.',
-    "Red flag or green flag: they've never had a long relationship and brag about it.",
-    "Truth or skip: what's something your partner doesn't know you still think about?",
-    'Would you rather date someone your friends love or someone your family loves?',
-    "Confess: what's the most jealous you've ever been, and did you hide it well?",
-    "Kiss, Marry, Kill: three people from your old school you haven't seen in years.",
-    'Rate this date: they showed up two hours early "to make sure the spot was good."',
-    'Red flag or green flag: all their stories somehow end with them being the hero.',
-    'Truth or skip: have you ever faked being busy to avoid someone you used to like?',
-    'Would you rather have one great ex or zero exes at all?',
-    "Confess: what's a relationship red flag you ignored because the person was fine?",
-    'Rate this date: candlelight, slow playlist, and then they bring up their ex unprompted.',
-    'Red flag or green flag: they want to split the bill down to the exact kobo.',
-    "Truth or skip: what's the most impulsive thing you've done for a crush?",
-    'Would you rather be too available or play hard to get, forever?',
-    'Confess: tell the group about the last time you got "the ick."',
-    'Kiss, Marry, Kill: three fictional characters the group agrees are iconic.',
-    'Rate this date: they brought up marriage by dessert.',
-    'Red flag or green flag: they still celebrate their ex\u2019s birthday publicly.',
-    "Truth or skip: what's a text you sent that you wish you could unsend?",
-    'Would you rather have a partner who\u2019s always right or always kind?',
-    "Confess: what's the smallest thing that's ever ended a situationship for you?",
-    'Rate this date: they let you pick the restaurant, then complained about every option.',
-    'Red flag or green flag: "my ex was crazy" said within the first ten minutes.',
-    "Truth or skip: what's your honest opinion on your best friend's current partner?",
-    'Would you rather know your relationship\u2019s expiry date or live blissfully unaware?',
-    "Confess: what's the most you've spent trying to impress someone who wasn't that into you?",
-    'Kiss, Marry, Kill: three people in your contacts whose names start with the same letter.',
-    'Rate this date: they made you split a starter and nothing else.',
-    'Red flag or green flag: they introduce you as "my friend" after three months.',
-    "Truth or skip: what's something you'd only confess after a second drink?",
-    'Would you rather be loved loudly or loved quietly but deeply?',
-    "Confess: what's the pettiest thing you've done after a breakup?",
-    'Rate this date: they cried about their ex halfway through the main course.',
-    "Red flag or green flag: they've never apologized first in any fight, ever.",
-    'Truth or skip: have you ever "accidentally" liked an old photo on purpose?',
-    'Would you rather have a partner who travels too much or never wants to travel at all?',
-    "Confess: what's a compliment you fished for and got?",
-    'Kiss, Marry, Kill: three people who\u2019ve slid into your DMs this year.',
-    'Rate this date: they planned everything down to the minute, including your exit time.',
-    'Red flag or green flag: they only text you after 11pm.',
-    "Truth or skip: what's a secret you've kept from every partner you've had?",
-    'Would you rather marry for love with no stability or stability with lukewarm love?',
-    "Confess: what's the last thing you lied about to avoid an argument?",
-    'Rate this date: they talked about their job the entire time and never once asked about yours.',
-    'Red flag or green flag: they bring up their body count unprompted on date one.',
-    "Truth or skip: what's something about your dating history you'd only tell this group?"
-  ].join('\n');
   var DEF = {
     code: '', title: 'People, Quests & Triumphs', view: 'lobby', tab: 'teams',
     teams: [{ name: 'Team A', color: COLORS[0], score: 0 }, { name: 'Team B', color: COLORS[1], score: 0 }, { name: 'Team C', color: COLORS[2], score: 0 }],
@@ -694,6 +767,7 @@ function pqtMain() {
     qa: { type: '', mode: 'board', idx: 0, clue: 1, revealed: false, mark: '', phase: 'ask' }, qaUsed: {}, qaPos: {},
     wheelTxt: null, wheelLeft: null, bxWins: [], pwTxt: window.PQT_SAMPLE_PW || '', pw: { qi: 0, team: 0, phase: 'idle', cur: 0, res: [], done: [], used: [] }
   };
+  PARTY_ROUNDS.forEach(function (r) { DEF[r.key + 'Txt'] = ''; });
   var H = store('pqt_host') || JSON.parse(JSON.stringify(DEF));
   Object.keys(DEF).forEach(function (k) { if (H[k] == null) H[k] = JSON.parse(JSON.stringify(DEF[k])); });
   // Hosts still on the first 40 sample words get the bigger sample list automatically
@@ -702,6 +776,7 @@ function pqtMain() {
   // Kids / Regular / Adult 18+ — each mode keeps its own card banks (words, questions, agenda, etc.);
   // everything else (teams, scores, round state, saved games) stays shared across modes.
   var CARD_KEYS = ['wordsTxt', 'boardsTxt', 'namesTxt', 'spellTxt', 'writtenTxt', 'rouletteTxt', 'rapidTxt', 'talkTxt', 'alphaTxt', 'pwTxt', 'wheelTxt', 'bmoCat', 'bmoTurns', 'agendaTxt', 'agendaIdx'];
+  PARTY_ROUNDS.forEach(function (r) { CARD_KEYS.push(r.key + 'Txt'); });
   H.mode = (window.PQT_MODE === 'kids' || window.PQT_MODE === 'adult') ? window.PQT_MODE : 'regular';
   (function () {
     var bank = store('cards_' + H.mode);
@@ -711,15 +786,18 @@ function pqtMain() {
       store('cards_regular', bank);
     }
     CARD_KEYS.forEach(function (k) { H[k] = (bank && bank[k] !== undefined) ? bank[k] : JSON.parse(JSON.stringify(DEF[k])); });
-    // Adult 18+'s first-ever visit on a code starts with a ready-made Discussion deck instead of blank.
-    if (!bank && H.mode === 'adult') H.talkTxt = ADULT_TALK_DEFAULT;
+    // Adult 18+'s first-ever visit on a code starts with ready-made decks for its own rounds.
+    if (!bank && H.mode === 'adult') PARTY_ROUNDS.forEach(function (r) { H[r.key + 'Txt'] = (ADULT_DEFAULTS[r.key] || []).join('\n'); });
   })();
   (function () { var mb = $('[data-mode-badge]'); if (mb && H.mode !== 'regular') { mb.hidden = false; mb.textContent = H.mode === 'kids' ? 'Kids' : 'Adult 18+'; } })();
+  // Adult mode's Cards tab shows only its own party-round sections; Regular/Kids show the
+  // standard set. Each Cards-tab <details> block is tagged data-cardmode="party" or "std".
+  (function () { var want = H.mode === 'adult' ? 'party' : 'std'; $$('[data-cardmode]').forEach(function (el) { el.hidden = el.getAttribute('data-cardmode') !== want; }); })();
   var WORDS = parseWords(H.wordsTxt), BOARDS = parseBoards(H.boardsTxt);
   var QA = {};
   var PW = [];
   var AGENDA = [];
-  function loadQA() { PW = parsePw(H.pwTxt); QA = { names: parseNames(H.namesTxt), spell: parseSpell(H.spellTxt), written: parseQA(H.writtenTxt), roulette: parseQA(H.rouletteTxt), rapid: parseQA(H.rapidTxt), talk: parseTalk(H.talkTxt), alpha: parseAlpha(H.alphaTxt) }; AGENDA = parseAgenda(H.agendaTxt); if (!AGENDA.length) H.agendaIdx = 0; else if (H.agendaIdx >= AGENDA.length) H.agendaIdx = AGENDA.length - 1; }
+  function loadQA() { PW = parsePw(H.pwTxt); QA = { names: parseNames(H.namesTxt), spell: parseSpell(H.spellTxt), written: parseQA(H.writtenTxt), roulette: parseQA(H.rouletteTxt), rapid: parseQA(H.rapidTxt), talk: parseTalk(H.talkTxt), alpha: parseAlpha(H.alphaTxt) }; PARTY_ROUNDS.forEach(function (r) { QA[r.key] = parseTalk(H[r.key + 'Txt']); }); AGENDA = parseAgenda(H.agendaTxt); if (!AGENDA.length) H.agendaIdx = 0; else if (H.agendaIdx >= AGENDA.length) H.agendaIdx = AGENDA.length - 1; }
   loadQA();
   if (H.pw && H.pw.phase === 'count') setTimeout(function () { pwBegin(); }, 600);
   if (H.qa && H.qa.bx && H.qa.bx.stage === 'spin') setTimeout(function () { bxLand(); }, Math.max(150, H.qa.bx.at + H.qa.bx.dur + 250 - Date.now()));
@@ -764,7 +842,7 @@ function pqtMain() {
     if (q.mode === 'q' && it) {
       if (q.type === 'names') { o.clues = it.clues.slice(0, q.clue); o.total = it.clues.length; if (q.revealed) o.a = it.a; }
       else if (q.type === 'spell') { o.d = it.d; o.e = q.revealed ? it.e : it.e.replace(new RegExp(it.w.replace(/[^A-Za-z]/g, ''), 'gi'), '______'); if (q.revealed) o.w = it.w; }
-      else if (q.type === 'talk') { o.q = it; }
+      else if (q.type === 'talk' || PARTY[q.type]) { o.q = it; }
       else if (q.type === 'alpha') { o.q = it.q; o.f = it.f; o.t = it.t; o.len = it.n; o.l = it.l; o.hard = it.hard; if (q.revealed) o.a = it.a; }
       else { o.q = it.q; o.img = it.img; if (q.revealed) o.a = it.a; o.bx = bxPub(q, it); }
     }
@@ -997,7 +1075,12 @@ function pqtMain() {
     H.view = 'intro'; H.tab = 'quiz'; push(); renderAll(); toast('Round ' + H.round + ' of ' + H.plan.length + ' · ' + GNAME[type]);
   }
   var GNAME = { lyrics: 'Finish The Lyrics', pw: 'Password', race: 'Word Race', nrace: 'Number Race', catchphrase: 'Catchphrase', words: 'All Except These Ones', answers: 'Quests Feud', names: 'Hi, My Name Is…', spell: 'Spelling Bee', written: 'Written Round', roulette: 'Roulette', rapid: 'Rapid Fire', talk: 'Discussion', alpha: 'AlphaSum', star: 'Superstar', bmo: 'Bemaamoo' };
-  var GORDER = Object.keys(GNAME).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); });
+  PARTY_ROUNDS.forEach(function (r) { GNAME[r.key] = r.label; });
+  // Adult 18+'s round picker is just its own party-game rounds — Bemaamoo, Spelling Bee and the
+  // rest of the standard list don't belong in an 18+ game night. Regular and Kids are unaffected.
+  var GORDER = H.mode === 'adult'
+    ? PARTY_ROUNDS.map(function (r) { return r.key; }).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); })
+    : Object.keys(GNAME).filter(function (k) { return !PARTY[k]; }).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); });
   function nextPlanned() { return H.round < H.plan.length ? H.plan[H.round] : null; }
   // Written Round / AlphaSum: counts set on the score sheet (and phone results) are added when the round is left, even if "Add" wasn't tapped
   function addPending() {
@@ -1781,7 +1864,7 @@ function pqtMain() {
     var last = SEQ[type] ? q.idx + 1 >= sq0() + sqN() : q.idx + 1 >= list.length, rel = SEQ[type] ? q.idx - sq0() : q.idx, tot = SEQ[type] ? sqN() : list.length, finLbl = nextPlanned() ? 'Start round ' + (H.round + 1) + ' →' : 'Finish game · show winner', fin = '<button class="pbtn pbtn--o pbtn--lg pbtn--block hc-fin" data-gonext type="button">' + finLbl + '</button>';
     if (!list.length) return '<p class="mute">No ' + GNAME[type] + ' content yet. Add some in the Cards tab.</p>';
     if (phOn() && q.phase !== 'reveal' && H.view === 'intro') out += phHostAsk();
-    if (H.view === 'intro') out += '<div class="hc-flowbox"><button class="pbtn pbtn--o pbtn--lg pbtn--block" ' + (QA_BOARD[type] ? 'data-qboard' : 'data-qgo="' + q.idx + '"') + '>' + (QA_BOARD[type] ? 'Show the number board' : 'Show ' + (type === 'talk' ? 'the topic' : (type === 'alpha' ? 'puzzle ' : 'question ') + (rel + 1))) + '</button></div>';
+    if (H.view === 'intro') out += '<div class="hc-flowbox"><button class="pbtn pbtn--o pbtn--lg pbtn--block" ' + (QA_BOARD[type] ? 'data-qboard' : 'data-qgo="' + q.idx + '"') + '>' + (QA_BOARD[type] ? 'Show the number board' : 'Show ' + ((type === 'talk' || PARTY[type]) ? 'the prompt' : (type === 'alpha' ? 'puzzle ' : 'question ') + (rel + 1))) + '</button></div>';
     if (QA_BOARD[type] && !(q.mode === 'q' && H.view === 'qa')) {
       var used = H.qaUsed[type] || [];
       out += '<p class="hc-sub">Number board · <b class="hc-pick" style="color:' + (H.teams[turnTeam()] || {}).color + '">' + esc(tn(turnTeam())) + '</b> picks · <label class="hc-pickch">change <select data-qturn>' + teamOpts(turnTeam()) + '</select></label></p><div class="hc-board">' + list.map(function (qi, i) { return '<button class="hc-num' + (qi && qi.bb ? ' has-box' : '') + (used.indexOf(i) > -1 ? ' is-used' : '') + (q.mode === 'q' && q.idx === i ? ' is-cur' : '') + '" data-qgo="' + i + '">' + (i + 1) + '</button>'; }).join('') + '</div>';
@@ -1797,12 +1880,12 @@ function pqtMain() {
         out += '<div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">Word ' + (q.idx + 1) + ' · say it aloud</p><div class="wcard__word">' + esc(it.w) + '</div><p class="hc-qdef">' + esc(it.d) + '</p><p class="hc-qex">' + esc(it.e) + '</p></div>';
       } else if (type === 'alpha') {
         out += '<div class="hc-qtext"><p class="hc-qlabel">' + (q.phase === 'reveal' ? 'Answer reveal · ' : '') + 'Puzzle ' + (rel + 1) + ' of ' + tot + (it.hard ? ' · hard' : '') + '</p><p class="hc-asf"><b>' + it.f + '</b> [ <b>' + it.t + '</b>' + (it.hard ? '' : ' · <b>' + it.n + '</b>') + ' ] <b>' + it.l + '</b></p><p>' + esc(it.q) + '</p></div><div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">Answer' + ansSt + '</p><div class="wcard__word hc-qans">' + esc(it.a) + '</div></div>';
-      } else if (type === 'talk') {
-        out += '<div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">Topic ' + (q.idx + 1) + ' of ' + list.length + '</p><div class="hc-qtopic">' + esc(it) + '</div></div>';
+      } else if (type === 'talk' || PARTY[type]) {
+        out += '<div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">' + (PARTY[type] ? 'Prompt ' : 'Topic ') + (q.idx + 1) + ' of ' + list.length + '</p><div class="hc-qtopic">' + esc(it) + '</div></div>';
       } else {
         out += '<div class="hc-qtext"><p class="hc-qlabel">' + (SEQ[type] && q.phase === 'reveal' ? 'Answer reveal · ' : q.rc ? 'Recap · ' : '') + 'Question ' + (rel + 1) + ' of ' + tot + '</p>' + qHtml(it.q, '', it.a) + (it.img ? '<img class="hc-qimg" src="' + esc(it.img) + '" alt="">' : '') + '</div><div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">Answer' + ansSt + '</p><div class="wcard__word hc-qans">' + esc(it.a) + '</div></div>';
       }
-      if (type === 'talk') out += '<div class="w-actions" style="grid-template-columns:1fr 1fr"><button class="pbtn pbtn--lg" data-qnext="-1">← Previous</button><button class="pbtn pbtn--lg pbtn--white" data-qnext="1">' + (last ? finLbl : 'Next topic →') + '</button></div>';
+      if (type === 'talk' || PARTY[type]) { var pr = PARTY[type] ? PARTY_ROUNDS.filter(function (r) { return r.key === type; })[0] : null; out += '<div class="w-actions" style="grid-template-columns:1fr 1fr"><button class="pbtn pbtn--lg" data-qnext="-1">← Previous</button><button class="pbtn pbtn--lg pbtn--white" data-qnext="1">' + (last ? finLbl : 'Next ' + (pr ? pr.noun : 'topic') + ' →') + '</button></div>'; }
       else if (SEQ[type] && q.phase === 'ask') out += '<div class="w-actions" style="grid-template-columns:1fr 2fr"><button class="pbtn pbtn--lg" data-qnext="-1">← Back</button><button class="pbtn pbtn--lg pbtn--white" data-qnext="1">' + (!last ? (type === 'alpha' ? 'Next puzzle →' : 'Next question →') : (type === 'written' || type === 'roulette') && !q.rc ? 'Recap this round →' : 'Start answer reveal →') + '</button></div>' + ((type === 'written' || type === 'roulette') && QA_TIME[type] ? '<div class="hc-row" style="margin:10px 0"><button class="pbtn pbtn--o pbtn--block" data-qtime>' + (H.timer.running ? 'Pause timer' : 'Start ' + fmtT(QA_TIME[type]) + 's timer') + '</button></div>' : '') + '<p class="hc-note">Each ' + (type === 'alpha' ? 'puzzle' : 'question') + ' gets ' + fmtT(QA_TIME[type]) + ' seconds' + ((type === 'written' || type === 'roulette') ? ' — read it out, then start the timer' : '') + '. The answer stays hidden until the reveal.</p>' + (phOn() ? phHostAsk() : '');
       else if (SEQ[type]) out += '<div class="w-actions" style="grid-template-columns:1fr 2fr"><button class="pbtn pbtn--lg" data-qnext="-1">← Back</button>' + (q.revealed ? '<button class="pbtn pbtn--lg pbtn--white" data-qnext="1">' + (last ? finLbl : type === 'alpha' ? 'Next puzzle →' : 'Next question →') + '</button>' : '<button class="pbtn pbtn--lg pbtn--o" data-qanswer type="button">Reveal answer</button>') + '</div>' + phHostReveal(it) + '<p class="hc-sub" style="margin-top:16px">Score the round</p><p class="hc-note" style="margin:0 0 8px">' + (phTeams().length ? 'Phone teams are counted for you. For answer sheets, count each team’s correct answers and set them here.' : 'Count each team’s correct answers, set them here, then add them all at once.') + '</p><div class="hc-wd">' + H.teams.map(function (t, i) { var v = (H.qa.wd || {})[i] || 0; return '<div class="hc-wd__r"><i style="background:' + t.color + '"></i><span class="hc-wd__n">' + esc(t.name) + '<em>' + t.score + ' now</em></span><button class="pbtn" data-wd="' + i + ':-1" type="button" aria-label="Less">−</button><b class="hc-wd__v' + (v ? ' is-set' : '') + '">' + (v > 0 ? '+' : '') + v + '</b><button class="pbtn" data-wd="' + i + ':1" type="button" aria-label="More">+</button></div>'; }).join('') + '</div><button class="pbtn pbtn--white pbtn--lg pbtn--block" data-wd-go type="button"' + (H.teams.some(function (_, i) { return (H.qa.wd || {})[i]; }) ? '' : ' disabled') + '>Add points to all teams</button>';
       else {
@@ -1859,8 +1942,10 @@ function pqtMain() {
       var wa = $('[data-wtxt]'), ba = $('[data-btxt]');
       if (document.activeElement !== wa) wa.value = H.wordsTxt;
       if (document.activeElement !== ba) ba.value = H.boardsTxt;
-      ['names', 'spell', 'written', 'roulette', 'rapid', 'talk', 'alpha', 'pw', 'agenda'].forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el && document.activeElement !== el) el.value = H[k + 'Txt'] || ''; }); var wl = $('[data-qtxt="wheel"]'); if (wl && document.activeElement !== wl) wl.value = H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt;
-      var CC = { words: pl(WORDS.length, 'word'), boards: pl(BOARDS.length, 'question'), names: pl(QA.names.length, 'person', 'people'), spell: pl(QA.spell.length, 'word'), written: pl(QA.written.length, 'question'), roulette: pl(QA.roulette.length, 'question'), rapid: pl(QA.rapid.length, 'question'), talk: pl(QA.talk.length, 'topic'), alpha: pl(QA.alpha.length, 'puzzle'), pw: pl(PW.length, 'question'), agenda: pl(AGENDA.length, 'item') }; $$('[data-cc]').forEach(function (el) { el.textContent = CC[el.getAttribute('data-cc')] || ''; });
+      ['names', 'spell', 'written', 'roulette', 'rapid', 'talk', 'alpha', 'pw', 'agenda'].concat(PARTY_ROUNDS.map(function (r) { return r.key; })).forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el && document.activeElement !== el) el.value = H[k + 'Txt'] || ''; }); var wl = $('[data-qtxt="wheel"]'); if (wl && document.activeElement !== wl) wl.value = H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt;
+      var CC = { words: pl(WORDS.length, 'word'), boards: pl(BOARDS.length, 'question'), names: pl(QA.names.length, 'person', 'people'), spell: pl(QA.spell.length, 'word'), written: pl(QA.written.length, 'question'), roulette: pl(QA.roulette.length, 'question'), rapid: pl(QA.rapid.length, 'question'), talk: pl(QA.talk.length, 'topic'), alpha: pl(QA.alpha.length, 'puzzle'), pw: pl(PW.length, 'question'), agenda: pl(AGENDA.length, 'item') };
+      PARTY_ROUNDS.forEach(function (r) { CC[r.key] = pl((QA[r.key] || []).length, r.noun); });
+      $$('[data-cc]').forEach(function (el) { el.textContent = CC[el.getAttribute('data-cc')] || ''; });
       var bc = $('[data-bmocat]');
       if (bc) { if (!bc.options.length && BMO_CATS.length) bc.innerHTML = BMO_CATS.map(function (g) { return '<optgroup label="' + esc(g.g) + '">' + g.c.map(function (c) { return '<option value="' + esc(c[0]) + '">' + esc(c[1]) + '</option>'; }).join('') + '</optgroup>'; }).join(''); if (document.activeElement !== bc) bc.value = H.bmoCat; bmoPrefetch(bc.value); }
       var bt = $('[data-bmoturns]'); if (bt && document.activeElement !== bt) bt.value = H.bmoTurns;
@@ -1892,7 +1977,7 @@ function pqtMain() {
     else if (b.hasAttribute('data-su-add')) { if (SU.teams.length < MAXT) { var used = SU.teams.map(function (t) { return t.color; }); SU.teams.push({ name: 'Team ' + String.fromCharCode(65 + SU.teams.length), color: COLORS.filter(function (c) { return used.indexOf(c) < 0; })[0] || COLORS[0] }); paintSetup(); var ins = $$('[data-su-name]'); ins[ins.length - 1].select(); } }
     else if (d.suDel != null) { if (SU.teams.length > 2) { SU.teams.splice(+d.suDel, 1); paintSetup(); } }
     else if (d.suCol != null) { var tt = SU.teams[+d.suCol], usedC = SU.teams.map(function (x) { return x.color; }), ci = COLORS.indexOf(tt.color); for (var s2 = 1; s2 <= COLORS.length; s2++) { var nc = COLORS[(ci + s2) % COLORS.length]; if (usedC.indexOf(nc) < 0 || s2 === COLORS.length) { tt.color = nc; break; } } paintSetup(); }
-    else if (d.suN) { var nn = Math.max(1, Math.min(12, SU.plan.length + +d.suN)); if (!SU.fresh) nn = Math.max(nn, H.round || 1); var cyc = ['words', 'answers', 'names', 'spell', 'written', 'rapid']; while (SU.plan.length < nn) SU.plan.push(cyc[SU.plan.length % cyc.length]); SU.plan.length = nn; paintSetup(); }
+    else if (d.suN) { var nn = Math.max(1, Math.min(12, SU.plan.length + +d.suN)); if (!SU.fresh) nn = Math.max(nn, H.round || 1); var cyc = H.mode === 'adult' ? GORDER : ['words', 'answers', 'names', 'spell', 'written', 'rapid']; while (SU.plan.length < nn) SU.plan.push(cyc[SU.plan.length % cyc.length]); SU.plan.length = nn; paintSetup(); }
     else if (b.hasAttribute('data-su-go')) applySetup();
     else if (b.hasAttribute('data-end-go')) { closeSheets(); endGame(); }
     else if (b.hasAttribute('data-end-back')) { closeSheets(); var g2 = pickGap(); if (g2) { var bi = -1; H.teams.forEach(function (t, i) { if (bi < 0 && t.name === g2.behind[0].name) bi = i; }); if (H.qa.bd && !H.qa.bd.adv) H.qa.bd.adv = true; H.qa.turn = bi < 0 ? 0 : bi; } H.tab = 'quiz'; qaBoard(); }
@@ -1954,7 +2039,7 @@ function pqtMain() {
     else if (b.hasAttribute('data-change')) { closeSheets(); var cs = $('[data-connect-sec]'); if (!cs.hidden && (linked() || H.round > 0)) { delete cs.dataset.force; cs.hidden = true; } else { cs.dataset.force = '1'; cs.hidden = false; if ('open' in cs) cs.open = true; window.scrollTo(0, 0); $('[data-codein]').focus(); } }
     else if (b.hasAttribute('data-setup-edit')) openSetup(H.ended || H.round === 0);
     else if (b.hasAttribute('data-opensc')) { var w = window.open('/pqt/screen/', 'pqtscreen'); if (!w) location.href = '/pqt/screen/'; }
-    else if (b.hasAttribute('data-savecards')) { H.wordsTxt = $('[data-wtxt]').value; H.boardsTxt = $('[data-btxt]').value; ['names', 'spell', 'written', 'roulette', 'rapid', 'talk', 'alpha', 'pw', 'agenda'].forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el) H[k + 'Txt'] = el.value; }); var wl2 = $('[data-qtxt="wheel"]'); if (wl2 && wl2.value !== (H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt)) { H.wheelTxt = wl2.value; H.wheelLeft = null; } var bc2 = $('[data-bmocat]'); if (bc2 && bc2.value) H.bmoCat = bc2.value; var bt2 = $('[data-bmoturns]'); if (bt2 && +bt2.value) H.bmoTurns = Math.max(1, Math.min(12, +bt2.value)); loadQA(); reloadBanks(); b.textContent = 'Saved'; setTimeout(function () { b.textContent = 'Save cards'; }, 1500); }
+    else if (b.hasAttribute('data-savecards')) { H.wordsTxt = $('[data-wtxt]').value; H.boardsTxt = $('[data-btxt]').value; ['names', 'spell', 'written', 'roulette', 'rapid', 'talk', 'alpha', 'pw', 'agenda'].concat(PARTY_ROUNDS.map(function (r) { return r.key; })).forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el) H[k + 'Txt'] = el.value; }); var wl2 = $('[data-qtxt="wheel"]'); if (wl2 && wl2.value !== (H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt)) { H.wheelTxt = wl2.value; H.wheelLeft = null; } var bc2 = $('[data-bmocat]'); if (bc2 && bc2.value) H.bmoCat = bc2.value; var bt2 = $('[data-bmoturns]'); if (bt2 && +bt2.value) H.bmoTurns = Math.max(1, Math.min(12, +bt2.value)); loadQA(); reloadBanks(); b.textContent = 'Saved'; setTimeout(function () { b.textContent = 'Save cards'; }, 1500); }
     else if (b.hasAttribute('data-samples')) { if (confirmTwice(b)) { setBank(window.PQT_BANK || {}); toast('Your saved bank is back.'); } }
     else if (b.hasAttribute('data-bank-export')) exportBank();
     else if (b.hasAttribute('data-doc-import')) { var df = $('[data-doc-file]'); if (df) { df.value = ''; df.click(); } }
@@ -1997,6 +2082,7 @@ function pqtMain() {
   var SU = null;
   /* ---------- saved games: every visit starts fresh; games can be saved, resumed or reused ---------- */
   var KEEP = { code: 1, tab: 1, mode: 1, qaPos: 1, wordsTxt: 1, boardsTxt: 1, namesTxt: 1, spellTxt: 1, writtenTxt: 1, rouletteTxt: 1, rapidTxt: 1, talkTxt: 1, alphaTxt: 1, pwTxt: 1, wheelTxt: 1, bmoCat: 1, bmoTurns: 1, agendaTxt: 1, agendaIdx: 1 };
+  PARTY_ROUNDS.forEach(function (r) { KEEP[r.key + 'Txt'] = 1; });
   function gameSnap() { var o = {}; Object.keys(H).forEach(function (k) { if (!KEEP[k]) o[k] = H[k]; }); return JSON.parse(JSON.stringify(o)); }
   function hasGame(h) { h = h || H; return !!(h.round > 0 || (h.teams || []).some(function (t) { return t.score; })); }
   function saves() { return store('pqt_saves') || []; }
@@ -2038,7 +2124,7 @@ function pqtMain() {
   function reuseGame(id) {
     var g = saves().filter(function (x) { return x.id === id; })[0]; if (!g) return;
     closeSheets(); openSetup(true);
-    SU.title = g.game.title || ''; SU.teams = (g.game.teams || []).map(function (t) { return { name: t.name, color: t.color }; }); SU.plan = (g.game.plan || []).slice(); SU.ph = (g.game.planPh || []).slice();
+    SU.title = g.game.title || ''; SU.teams = (g.game.teams || []).map(function (t) { return { name: t.name, color: t.color }; }); SU.plan = (g.game.plan || []).slice().map(function (r) { return GORDER.indexOf(r) > -1 ? r : GORDER[0]; }); SU.ph = (g.game.planPh || []).slice();
     var stEl = $('[data-su-title]'); if (stEl) stEl.value = SU.title; paintSetup();
   }
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; var h = Math.round(m / 60); if (h < 24) return h + ' hr' + (h > 1 ? 's' : '') + ' ago'; return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
@@ -2076,7 +2162,10 @@ function pqtMain() {
   function isFresh() { return H.ready === false && !H.round && !H.ended; }
   function inPlay() { return H.round > 0 && !H.ended && H.teams.some(function (t) { return t.score; }); }
   function openSetup(fresh) {
-    SU = { fresh: !!fresh, title: H.title || '', teams: H.teams.map(function (t) { return { name: t.name, color: t.color }; }), plan: H.plan.slice(), ph: (H.planPh || []).slice() };
+    // A round type carried over from another mode (or today's untouched default) may not belong
+    // to this mode's round list — swap any such entry for this mode's first available round.
+    var planIn = H.plan.slice().map(function (g) { return GORDER.indexOf(g) > -1 ? g : GORDER[0]; });
+    SU = { fresh: !!fresh, title: H.title || '', teams: H.teams.map(function (t) { return { name: t.name, color: t.color }; }), plan: planIn, ph: (H.planPh || []).slice() };
     if (fresh && H.ended) SU.title = '';
     var stEl = $('[data-su-title]'); if (stEl) stEl.value = SU.title;
     var sv = $('[data-su-savewrap]'); sv.hidden = !(fresh && inPlay()); $('[data-su-save]').checked = true;
