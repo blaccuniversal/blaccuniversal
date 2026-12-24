@@ -22,6 +22,10 @@ function pqtMain() {
   window.addEventListener('resize', function () { fitQ(); });
   function tie(t) { t = String(t == null ? '' : t).replace(/\s+$/, ''); var i = t.lastIndexOf(' '); return i > 0 && t.length - i < 16 ? t.slice(0, i) + '\u00a0' + t.slice(i + 1) : t; }
   function pl(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+  // Adult 18+ games are played by named individuals, not teams — Regular/Kids keep "Team".
+  function teamWord(cap) { var w = H.mode === 'adult' ? 'player' : 'team'; return cap ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
+  function teamWordPl(cap) { var w = H.mode === 'adult' ? 'players' : 'teams'; return cap ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
+  function teamDefault(i) { return H.mode === 'adult' ? 'Player ' + (i + 1) : 'Team ' + String.fromCharCode(65 + i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   /* Bemaamoo board markup — shared by host and screen, built straight from a round's entries/gaps
      (plain data, already carrying each word's mavs/con/acc/key/total), with real Bemaamoo tile classes
@@ -928,7 +932,7 @@ function pqtMain() {
           '<ul class="sc-join__steps"><li><b>1.</b> Type the code you see here.</li><li><b>2.</b> Tap Connect. This screen follows the host.</li><li><b>3.</b> Double-click or tap the screen for full screen.</li></ul></div></div>';
       },
       lobby: function () {
-        var teams = S.teams.length ? '<div class="sc-lobby__teams"><p class="sc-lobby__teamslbl">Teams playing</p><p class="sc-lobby__teamsrow">' + S.teams.map(function (t, i) { return '<span class="sc-lobby__teamitem">' + (i ? '<i class="sc-lobby__dot">·</i>' : '') + esc(t.name) + '</span>'; }).join('') + '</p></div>' : '';
+        var teams = S.teams.length ? '<div class="sc-lobby__teams"><p class="sc-lobby__teamslbl">' + (S.mode === 'adult' ? 'Players' : 'Teams') + ' playing</p><p class="sc-lobby__teamsrow">' + S.teams.map(function (t, i) { return '<span class="sc-lobby__teamitem">' + (i ? '<i class="sc-lobby__dot">·</i>' : '') + esc(t.name) + '</span>'; }).join('') + '</p></div>' : '';
         return '<div class="sc-lobby"><div class="sc-lobby__logo"><img class="pq-logo" src="/assets/pqt/pqt-logo.png" alt="PQT · People, Quests &amp; Triumphs · MMXXIV" width="1400" height="298"></div>' + teams + '</div>';
       },
       rounds: function () {
@@ -1194,9 +1198,14 @@ function pqtMain() {
      HOST
      ===================================================================== */
   if (mode !== 'host') return;
+  // window.PQT_MODE is already set by the mode picker before pqtMain() runs (see boot IIFE below),
+  // so a brand-new host on Adult 18+ seeds individual player names instead of team names.
+  var modeNow0 = (window.PQT_MODE === 'kids' || window.PQT_MODE === 'adult') ? window.PQT_MODE : 'regular';
   var DEF = {
     code: '', title: 'People, Quests & Triumphs', view: 'lobby', tab: 'teams',
-    teams: [{ name: 'Team A', color: COLORS[0], score: 0 }, { name: 'Team B', color: COLORS[1], score: 0 }, { name: 'Team C', color: COLORS[2], score: 0 }],
+    teams: modeNow0 === 'adult'
+      ? [{ name: 'Player 1', color: COLORS[0], score: 0 }, { name: 'Player 2', color: COLORS[1], score: 0 }, { name: 'Player 3', color: COLORS[2], score: 0 }, { name: 'Player 4', color: COLORS[3], score: 0 }]
+      : [{ name: 'Team A', color: COLORS[0], score: 0 }, { name: 'Team B', color: COLORS[1], score: 0 }, { name: 'Team C', color: COLORS[2], score: 0 }],
     timer: { total: 60000, remaining: 60000, running: false, endsAt: 0 },
     words: { team: 0, deck: [], pos: 0, correct: 0, skipped: 0, buzzed: 0, stream: [], buzzCost: 1 },
     feud: { qi: 0, out: {}, strikes: 0, awardedTo: null, awardedPts: 0 },
@@ -1219,6 +1228,13 @@ function pqtMain() {
   var CARD_KEYS = ['wordsTxt', 'boardsTxt', 'namesTxt', 'spellTxt', 'writtenTxt', 'rouletteTxt', 'rapidTxt', 'talkTxt', 'alphaTxt', 'pwTxt', 'wheelTxt', 'bmoCat', 'bmoTurns', 'agendaTxt', 'agendaIdx'];
   PARTY_ROUNDS.forEach(function (r) { CARD_KEYS.push(r.key + 'Txt'); });
   H.mode = (window.PQT_MODE === 'kids' || window.PQT_MODE === 'adult') ? window.PQT_MODE : 'regular';
+  // Static copy that says "Teams" is patched once here for Adult 18+, which plays with named
+  // individuals (so the host enters player names) rather than teams of several people.
+  if (H.mode === 'adult') {
+    $$('[data-teamword]').forEach(function (el) { el.textContent = 'Players'; });
+    var edb = $('[data-teamword-edit]'); if (edb) edb.textContent = 'Add or edit players';
+    var adb = $('[data-teamword-add]'); if (adb) adb.textContent = '+ Add player';
+  }
   (function () {
     var bank = store('cards_' + H.mode);
     if (!bank && H.mode === 'regular') {
@@ -1279,7 +1295,7 @@ function pqtMain() {
     var w = H.words, b = BOARDS[H.feud.qi], f = H.feud, out = {}, bank = 0;
     if (b) Object.keys(f.out).forEach(function (i) { var a = b.a[i]; if (a) { out[i] = { a: a.a, p: a.p }; if (f.out[i] === 'p') bank += a.p; } });
     return {
-      view: H.view, title: H.title, code: H.code, phones: !!(phOn() && H.code), round: H.round, rounds: H.plan.length, plan: H.plan.slice(), roundType: H.roundType, paused: H.paused,
+      view: H.view, title: H.title, code: H.code, mode: H.mode, phones: !!(phOn() && H.code), round: H.round, rounds: H.plan.length, plan: H.plan.slice(), roundType: H.roundType, paused: H.paused,
       teams: H.teams.map(function (x, i) { var rp = roundPts(i); return { name: x.name, color: x.color, score: x.score, rounds: rp.rounds, pen: rp.pen, strikes: x.strikes || 0 }; }),
       timer: { total: t.total, remaining: left, running: t.running },
       words: { team: w.team, correct: w.correct, skipped: w.skipped, buzzed: w.buzzed, stream: w.stream.slice(-14), pts: w.correct - (w.buzzCost ? w.buzzed : 0), why: w.why || 'time' },
@@ -1582,7 +1598,7 @@ function pqtMain() {
   function paintMenu() {
     var ps0 = $('.hc-plansec'); if (ps0) ps0.hidden = H.round > 0 && !H.ended;
     var fr = isFresh(), gbx = $('.hc-gbtns'); if (gbx) gbx.classList.toggle('is-fresh', fr);
-    var gs = $('[data-gsum]'); if (gs) gs.innerHTML = fr ? '<b>New game</b><span>Set up your teams and rounds to begin.</span>' : H.ended ? '<b>' + esc(H.title || 'PQT') + '</b><span>Game over · the winner is on the screen.</span>' : '<b>' + esc(H.title || 'PQT') + '</b><span>' + pl(H.teams.length, 'team') + ' · ' + pl(H.plan.length, 'round') + ' · ' + H.plan.map(function (g) { return GNAME[g]; }).join(', ') + '</span>';
+    var gs = $('[data-gsum]'); if (gs) gs.innerHTML = fr ? '<b>New game</b><span>Set up your ' + teamWord() + 's and rounds to begin.</span>' : H.ended ? '<b>' + esc(H.title || 'PQT') + '</b><span>Game over · the winner is on the screen.</span>' : '<b>' + esc(H.title || 'PQT') + '</b><span>' + pl(H.teams.length, teamWord()) + ' · ' + pl(H.plan.length, 'round') + ' · ' + H.plan.map(function (g) { return GNAME[g]; }).join(', ') + '</span>';
     var gb = $('[data-gstart]'); if (gb) gb.hidden = !!H.ended || fr;
     var so = $('[data-setup-open]'); if (so) { so.textContent = H.ended ? 'Set up the next game' : fr ? 'Set up a game' : 'Set up'; so.classList.toggle('pbtn--white', !!H.ended || fr); }
     var svl = $('[data-saves-link]'); if (svl) svl.hidden = !(fr && saves().length);
@@ -2300,7 +2316,7 @@ function pqtMain() {
     var strikes = '<div class="hc-strk"><p class="hc-sub">Strikes <span>3 strikes = −' + (H.penalty || 3) + '<button class="pbtn pbtn--sm pbtn--ghost" data-pen="-1" type="button" aria-label="Smaller penalty">−</button><button class="pbtn pbtn--sm pbtn--ghost" data-pen="1" type="button" aria-label="Bigger penalty">+</button></span></p>' +
       H.teams.map(function (t, i) { var s = t.strikes || 0; return '<div class="hc-strk__r"><i style="background:' + t.color + '"></i><span>' + esc(t.name) + '</span><b class="hc-strk__x">' + [0, 1, 2].map(function (k) { return '<em class="' + (k < s ? 'is-on' : '') + '">✕</em>'; }).join('') + '</b><button class="pbtn pbtn--sm pbtn--ghost" data-unstrike="' + i + '" type="button"' + (s ? '' : ' disabled') + ' aria-label="Remove a strike">Undo</button><button class="pbtn pbtn--sm pbtn--bad" data-strike="' + i + '" type="button">Strike</button></div>'; }).join('') + '</div>';
     box.innerHTML = H.teams.map(function (t, i) {
-      return '<div class="team"><span class="team__sw" style="background:' + t.color + '"></span><input class="team__name" data-tname="' + i + '" value="' + esc(t.name) + '" aria-label="Team name">' +
+      return '<div class="team"><span class="team__sw" style="background:' + t.color + '"></span><input class="team__name" data-tname="' + i + '" value="' + esc(t.name) + '" aria-label="' + teamWord(true) + ' name">' +
         '<div class="team__ctl"><button class="pbtn" data-sc="' + i + ':-1" aria-label="Minus 1">−</button><span class="team__score">' + t.score + '</span><button class="pbtn" data-sc="' + i + ':1" aria-label="Plus 1">+</button><button class="pbtn pbtn--ghost" data-sc="' + i + ':5">+5</button></div></div>';
     }).join('') + bd + strikes;
   }
@@ -2355,7 +2371,7 @@ function pqtMain() {
   }
   function renderLyrics() {
     var nl = nextPlanned(), out = '<div class="hc-turn"><span>Finish The Lyrics</span><b>Use Presentation</b></div><p class="hc-note hc-lead">Interface is getting curated. Play each lyric from your presentation and mark the answer here.</p>';
-    if (!H.teams.length) return out + '<p class="mute">Add teams first.</p>';
+    if (!H.teams.length) return out + '<p class="mute">Add ' + teamWord() + 's first.</p>';
     var L = lyrState(), bonus = L.cur !== L.owner, ct = H.teams[L.cur] || {};
     out += '<p class="hc-sub" style="margin-top:18px">Lyric ' + L.no + '</p>';
     if (L.res == null) {
@@ -2521,7 +2537,7 @@ function pqtMain() {
     else if (b.hasAttribute('data-menu-open')) { closeSheets(); $('[data-menu]').hidden = false; }
     else if (b.hasAttribute('data-menu-close') || b.hasAttribute('data-pick-close')) closeSheets();
     else if (b.hasAttribute('data-setup-open')) openSetup(H.ended || H.round === 0);
-    else if (b.hasAttribute('data-su-add')) { if (SU.teams.length < MAXT) { var used = SU.teams.map(function (t) { return t.color; }); SU.teams.push({ name: 'Team ' + String.fromCharCode(65 + SU.teams.length), color: COLORS.filter(function (c) { return used.indexOf(c) < 0; })[0] || COLORS[0] }); paintSetup(); var ins = $$('[data-su-name]'); ins[ins.length - 1].select(); } }
+    else if (b.hasAttribute('data-su-add')) { if (SU.teams.length < MAXT) { var used = SU.teams.map(function (t) { return t.color; }); SU.teams.push({ name: teamDefault(SU.teams.length), color: COLORS.filter(function (c) { return used.indexOf(c) < 0; })[0] || COLORS[0] }); paintSetup(); var ins = $$('[data-su-name]'); ins[ins.length - 1].select(); } }
     else if (d.suDel != null) { if (SU.teams.length > 2) { SU.teams.splice(+d.suDel, 1); paintSetup(); } }
     else if (d.suCol != null) { var tt = SU.teams[+d.suCol], usedC = SU.teams.map(function (x) { return x.color; }), ci = COLORS.indexOf(tt.color); for (var s2 = 1; s2 <= COLORS.length; s2++) { var nc = COLORS[(ci + s2) % COLORS.length]; if (usedC.indexOf(nc) < 0 || s2 === COLORS.length) { tt.color = nc; break; } } paintSetup(); }
     else if (d.suN) { var nn = Math.max(1, Math.min(12, SU.plan.length + +d.suN)); if (!SU.fresh) nn = Math.max(nn, H.round || 1); var cyc = H.mode === 'adult' ? GORDER : ['words', 'answers', 'names', 'spell', 'written', 'rapid']; while (SU.plan.length < nn) SU.plan.push(cyc[SU.plan.length % cyc.length]); SU.plan.length = nn; paintSetup(); }
@@ -2581,7 +2597,7 @@ function pqtMain() {
     else if (b.hasAttribute('data-treset')) timerReset();
     else if (d.tset) timerReset(+d.tset);
     else if (d.tadd) timerAdd(+d.tadd);
-    else if (b.hasAttribute('data-addteam')) { if (H.teams.length < MAXT) { snap(); H.teams.push({ name: 'Team ' + String.fromCharCode(65 + H.teams.length), color: COLORS[H.teams.length % COLORS.length], score: 0 }); push(); renderTeams(); } }
+    else if (b.hasAttribute('data-addteam')) { if (H.teams.length < MAXT) { snap(); H.teams.push({ name: teamDefault(H.teams.length), color: COLORS[H.teams.length % COLORS.length], score: 0 }); push(); renderTeams(); } }
     else if (b.hasAttribute('data-rmteam')) { if (H.teams.length > 1) { snap(); H.teams.pop(); if (H.words.team >= H.teams.length) H.words.team = 0; push(); renderAll(); } }
     else if (b.hasAttribute('data-zero')) { if (confirmTwice(b)) { snap(); H.teams.forEach(function (t) { t.score = 0; }); push(); renderTeams(); } }
     else if (b.hasAttribute('data-undo')) { var s = hist.pop(); if (s) { H = JSON.parse(s); push(); renderAll(); } }
@@ -2701,7 +2717,7 @@ function pqtMain() {
     box.innerHTML = list.length ? list.map(function (g) {
       var lead = g.teams.slice().sort(function (a, b) { return b.score - a.score; })[0];
       var st = g.ended ? 'Finished' : g.round ? 'Round ' + g.round + ' of ' + g.rounds : 'Not started';
-      return '<li class="hc-sv"><div class="hc-sv__t"><b>' + esc(g.name) + (g.id === H.gameId && !isFresh() ? '<small>Open now</small>' : '') + '</b><span>' + st + ' · ' + g.teams.length + ' teams</span><span>' + (g.auto ? 'Autosaved ' : 'Saved ') + ago(g.at) + (op[g.id] ? ' · Opened ' + ago(op[g.id]) : '') + '</span>' +
+      return '<li class="hc-sv"><div class="hc-sv__t"><b>' + esc(g.name) + (g.id === H.gameId && !isFresh() ? '<small>Open now</small>' : '') + '</b><span>' + st + ' · ' + g.teams.length + ' ' + teamWord() + 's</span><span>' + (g.auto ? 'Autosaved ' : 'Saved ') + ago(g.at) + (op[g.id] ? ' · Opened ' + ago(op[g.id]) : '') + '</span>' +
         (lead && lead.score ? '<em><i style="background:' + lead.color + '"></i>' + esc(lead.name) + ' leads with ' + lead.score + '</em>' : '') + '</div>' +
         svWins(g) +
         '<div class="hc-sv__a">' + (g.ended ? '' : '<button class="pbtn pbtn--white pbtn--sm" type="button" data-sv-go="' + g.id + '">Resume</button>') +
@@ -2726,7 +2742,7 @@ function pqtMain() {
   }
   function paintSetup() {
     $('[data-su-tn]').textContent = SU.teams.length + ' of ' + MAXT;
-    $('[data-su-teams]').innerHTML = SU.teams.map(function (t, i) { return '<div class="hc-su__team"><button class="hc-su__sw" type="button" data-su-col="' + i + '" style="background:' + t.color + '" aria-label="Change colour"></button><input class="hc-input" data-su-name="' + i + '" value="' + esc(t.name) + '" maxlength="24" aria-label="Team name"><button class="pbtn pbtn--sm pbtn--ghost" type="button" data-su-del="' + i + '" aria-label="Remove team"' + (SU.teams.length <= 2 || (!SU.fresh && H.round > 0 && i < H.teams.length) ? ' disabled' : '') + '>✕</button></div>'; }).join('');
+    $('[data-su-teams]').innerHTML = SU.teams.map(function (t, i) { return '<div class="hc-su__team"><button class="hc-su__sw" type="button" data-su-col="' + i + '" style="background:' + t.color + '" aria-label="Change colour"></button><input class="hc-input" data-su-name="' + i + '" value="' + esc(t.name) + '" maxlength="24" aria-label="' + teamWord(true) + ' name" placeholder="' + teamWord(true) + ' ' + (i + 1) + '"><button class="pbtn pbtn--sm pbtn--ghost" type="button" data-su-del="' + i + '" aria-label="Remove ' + teamWord() + '"' + (SU.teams.length <= 2 || (!SU.fresh && H.round > 0 && i < H.teams.length) ? ' disabled' : '') + '>✕</button></div>'; }).join('');
     $('[data-su-add]').disabled = SU.teams.length >= MAXT;
     $('[data-su-count]').textContent = SU.plan.length;
     var opts = GORDER;
@@ -2737,7 +2753,7 @@ function pqtMain() {
     if (fresh && SU.fresh && inPlay() && $('[data-su-save]').checked) saveResult();
     snap();
     H.title = (SU.title || '').trim();
-    var old = H.teams; H.teams = SU.teams.map(function (t, i) { var o = !fresh && old[i]; return { name: t.name.trim() || 'Team ' + String.fromCharCode(65 + i), color: t.color, score: o ? o.score : 0, strikes: o ? o.strikes || 0 : 0, joined: o ? o.joined || 0 : (fresh ? 0 : Math.max(1, H.round)) }; });
+    var old = H.teams; H.teams = SU.teams.map(function (t, i) { var o = !fresh && old[i]; return { name: t.name.trim() || teamDefault(i), color: t.color, score: o ? o.score : 0, strikes: o ? o.strikes || 0 : 0, joined: o ? o.joined || 0 : (fresh ? 0 : Math.max(1, H.round)) }; });
     H.plan = SU.plan.slice(); H.planPh = (SU.ph || []).slice(0, H.plan.length);
     var t0 = $('[data-title]'); if (t0) t0.value = H.title;
     closeSheets();
@@ -2827,7 +2843,7 @@ function pqtMain() {
   root.addEventListener('input', function (e) {
     var el0 = e.target; if (SU && el0.hasAttribute('data-su-title')) SU.title = el0.value; if (SU && el0.dataset.suName != null) SU.teams[+el0.dataset.suName].name = el0.value;
     var el = e.target;
-    if (el.dataset.tname != null) { H.teams[+el.dataset.tname].name = el.value.slice(0, 28) || 'Team'; push(); }
+    if (el.dataset.tname != null) { H.teams[+el.dataset.tname].name = el.value.slice(0, 28) || teamWord(true); push(); }
     if (el.dataset.svbx != null) { var se = svEdit(el.dataset.svbx); if (se) { se.w.p = el.value.slice(0, 40); store('pqt_saves', se.all); vaultSoon(); if (se.g.id === H.gameId && H.bxWins) { var ix2 = +el.dataset.svbx.split('|')[1]; if (H.bxWins[ix2]) { H.bxWins[ix2].p = se.w.p; save(); } } } }
     if (el.dataset.bxp != null && H.bxWins && H.bxWins[+el.dataset.bxp]) { H.bxWins[+el.dataset.bxp].p = el.value.slice(0, 40); save(); }
     if (el.hasAttribute('data-codein')) el.value = cleanCode(el.value);

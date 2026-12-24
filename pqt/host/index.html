@@ -59,12 +59,12 @@
   </section>
   </aside>
   <div class="hc-main">
-  <div class="hc-tabs" role="tablist"><button class="hc-tab" data-tab="teams" type="button">Teams</button><button class="hc-tab" data-tab="quiz" type="button">Game</button><button class="hc-tab" data-tab="cards" type="button">Cards</button></div>
+  <div class="hc-tabs" role="tablist"><button class="hc-tab" data-tab="teams" type="button" data-teamword>Teams</button><button class="hc-tab" data-tab="quiz" type="button">Game</button><button class="hc-tab" data-tab="cards" type="button">Cards</button></div>
 
   <section class="card hc-sec" data-pane="teams">
     <h2>Scores</h2>
     <div data-teams></div>
-    <button class="pbtn pbtn--sm hc-editteams" data-setup-edit type="button">Add or edit teams</button>
+    <button class="pbtn pbtn--sm hc-editteams" data-setup-edit type="button" data-teamword-edit>Add or edit teams</button>
   </section>
   <section class="card hc-sec" data-pane="words" hidden><h2>All Except These Ones</h2><div data-wpane></div></section>
   <section class="card hc-sec" data-pane="answers" hidden><h2>Quests Feud</h2><div data-fpane></div></section>
@@ -173,9 +173,9 @@
       <div class="hc-sheet__head"><span class="eyebrow">Set up a game</span><button class="pbtn pbtn--sm pbtn--ghost" data-menu-close type="button">Close</button></div>
       <button class="hc-su__resume" type="button" data-m="saves" data-su-resume hidden><b>Continue a saved game</b><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <div class="hc-su">
-        <p class="hc-su__h"><span>01</span>Teams <em data-su-tn></em></p>
+        <p class="hc-su__h"><span>01</span><span data-teamword>Teams</span> <em data-su-tn></em></p>
         <div data-su-teams></div>
-        <button class="pbtn pbtn--sm hc-su__add" data-su-add type="button">+ Add team</button>
+        <button class="pbtn pbtn--sm hc-su__add" data-su-add type="button" data-teamword-add>+ Add team</button>
       </div>
       <div class="hc-su">
         <p class="hc-su__h"><span>02</span>Rounds</p>
@@ -210,7 +210,7 @@
   <div class="hc-toast" data-toast hidden></div>
   <nav class="hc-bottomnav" aria-label="Host sections">
     <button class="hc-bn" data-tab="quiz" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Game</span></button>
-    <button class="hc-bn" data-tab="teams" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5S15.5 16 15.5 20"/><circle cx="17" cy="8.6" r="2.6"/><path d="M15 13.8c3 .3 5.2 2.6 5.5 6.2"/></svg><span>Teams</span></button>
+    <button class="hc-bn" data-tab="teams" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5S15.5 16 15.5 20"/><circle cx="17" cy="8.6" r="2.6"/><path d="M15 13.8c3 .3 5.2 2.6 5.5 6.2"/></svg><span data-teamword>Teams</span></button>
     <button class="hc-bn" data-m="screen" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="1.6"/><path d="M9 21h6M12 17v4"/></svg><span>Screen</span></button>
     <button class="hc-bn" data-tab="cards" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="13" height="16" rx="1.8" transform="rotate(-8 10.5 11)"/><path d="M7 8h7M7 11.5h7M7 15h4" transform="rotate(-8 10.5 11)"/></svg><span>Cards</span></button>
     <button class="hc-bn" data-menu-open type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r=".6"/><circle cx="12" cy="12" r=".6"/><circle cx="19" cy="12" r=".6"/></svg><span>More</span></button>
@@ -226,7 +226,7 @@
 <script src="/assets/bemaamoo/bmo-engine.js?v=19"></script>
 <script src="/assets/pqt/pqt-import.js?v=2612101200"></script>
 <script src="/assets/pqt/pqt-vault.js?v=2"></script>
-<script src="/assets/pqt/pqt.js?v=2612241319"></script>
+<script src="/assets/pqt/pqt.js?v=2612241405"></script>
 <script src="/assets/pqt/pqt-bottomnav.js?v=1"></script>
 <script src="/assets/pqt/pqt-offline.js?v=261112171"></script>
 </body>
