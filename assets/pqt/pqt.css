@@ -304,7 +304,7 @@ body[data-locked] .hc,body[data-locked] .sc,body[data-locked] .sc-tap{display:no
 .pq-gate__err{margin:0;font-size:13px;color:#ff9a8c}
 .pq-gate__back{margin-top:4px;font-size:13px;color:var(--mute);text-decoration:none;text-align:center}
 .pq-mode{position:fixed;inset:0;z-index:9999;overflow:auto;background:#0d0d0d}
-.hc-modebadge{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:4px 11px 4px 9px;border:1px solid var(--line2);border-radius:99px;background:transparent;color:var(--mute);font-family:var(--sans);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;line-height:1}
+.hc-modebadge{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:4px 11px 4px 9px;border:1px solid var(--line2);border-radius:2px;background:transparent;color:var(--mute);font-family:var(--sans);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;line-height:1}
 .hc-modebadge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--o2);flex:none}
 
 /* ============ Host v2: menu, now-showing, flow ============ */
