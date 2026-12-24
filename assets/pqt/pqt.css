@@ -303,6 +303,8 @@ body[data-locked] .hc,body[data-locked] .sc,body[data-locked] .sc-tap{display:no
 .pq-gate__in{text-align:center;letter-spacing:.2em;text-transform:uppercase}
 .pq-gate__err{margin:0;font-size:13px;color:#ff9a8c}
 .pq-gate__back{margin-top:4px;font-size:13px;color:var(--mute);text-decoration:none;text-align:center}
+.pq-mode{position:fixed;inset:0;z-index:9999;overflow:auto;background:#0d0d0d}
+.hc-modebadge{margin-left:8px}
 
 /* ============ Host v2: menu, now-showing, flow ============ */
 .hc-bar .pbtn--white{background:#fff;color:#0b0b0b}

@@ -609,6 +609,20 @@ function pqtMain() {
   // Hosts still on the first 40 sample words get the bigger sample list automatically
   if (window.PQT_SAMPLE_WORDS && H.wordsTxt === window.PQT_SAMPLE_WORDS.split('\n').slice(0, 40).join('\n')) H.wordsTxt = window.PQT_SAMPLE_WORDS;
   if (H.tab === 'words' || H.tab === 'answers') H.tab = 'quiz';
+  // Kids / Regular / Adult 18+ — each mode keeps its own card banks (words, questions, agenda, etc.);
+  // everything else (teams, scores, round state, saved games) stays shared across modes.
+  var CARD_KEYS = ['wordsTxt', 'boardsTxt', 'namesTxt', 'spellTxt', 'writtenTxt', 'rouletteTxt', 'rapidTxt', 'talkTxt', 'alphaTxt', 'pwTxt', 'wheelTxt', 'bmoCat', 'bmoTurns', 'agendaTxt', 'agendaIdx'];
+  H.mode = (window.PQT_MODE === 'kids' || window.PQT_MODE === 'adult') ? window.PQT_MODE : 'regular';
+  (function () {
+    var bank = store('cards_' + H.mode);
+    if (!bank && H.mode === 'regular') {
+      // First run after this update: Regular's cards still live on the shared blob — adopt them as-is.
+      bank = {}; CARD_KEYS.forEach(function (k) { bank[k] = H[k]; });
+      store('cards_regular', bank);
+    }
+    CARD_KEYS.forEach(function (k) { H[k] = (bank && bank[k] !== undefined) ? bank[k] : JSON.parse(JSON.stringify(DEF[k])); });
+  })();
+  (function () { var mb = $('[data-mode-badge]'); if (mb && H.mode !== 'regular') { mb.hidden = false; mb.textContent = H.mode === 'kids' ? 'Kids' : 'Adult 18+'; } })();
   var WORDS = parseWords(H.wordsTxt), BOARDS = parseBoards(H.boardsTxt);
   var QA = {};
   var PW = [];
@@ -621,7 +635,12 @@ function pqtMain() {
   if (H.timer.running && H.timer.endsAt) { H.timer.remaining = Math.max(0, H.timer.endsAt - Date.now()); if (!H.timer.remaining) H.timer.running = false; }
   var hist = [];
   function snap() { hist.push(JSON.stringify(H)); if (hist.length > 40) hist.shift(); }
-  function save() { store('pqt_host', H); }
+  function save() {
+    var snap = {}; CARD_KEYS.forEach(function (k) { snap[k] = H[k]; delete H[k]; });
+    store('pqt_host', H);
+    CARD_KEYS.forEach(function (k) { H[k] = snap[k]; });
+    store('cards_' + H.mode, snap);
+  }
 
   /* link */
   var hbc = null, hpeer = null, conn = null, bcSeen = 0, retryT = null, linkState = 'off';
@@ -1885,7 +1904,7 @@ function pqtMain() {
   /* ---- setup + end sheets ---- */
   var SU = null;
   /* ---------- saved games: every visit starts fresh; games can be saved, resumed or reused ---------- */
-  var KEEP = { code: 1, tab: 1, qaPos: 1, wordsTxt: 1, boardsTxt: 1, namesTxt: 1, spellTxt: 1, writtenTxt: 1, rouletteTxt: 1, rapidTxt: 1, talkTxt: 1, alphaTxt: 1, pwTxt: 1, wheelTxt: 1, bmoCat: 1, bmoTurns: 1, agendaTxt: 1, agendaIdx: 1 };
+  var KEEP = { code: 1, tab: 1, mode: 1, qaPos: 1, wordsTxt: 1, boardsTxt: 1, namesTxt: 1, spellTxt: 1, writtenTxt: 1, rouletteTxt: 1, rapidTxt: 1, talkTxt: 1, alphaTxt: 1, pwTxt: 1, wheelTxt: 1, bmoCat: 1, bmoTurns: 1, agendaTxt: 1, agendaIdx: 1 };
   function gameSnap() { var o = {}; Object.keys(H).forEach(function (k) { if (!KEEP[k]) o[k] = H[k]; }); return JSON.parse(JSON.stringify(o)); }
   function hasGame(h) { h = h || H; return !!(h.round > 0 || (h.teams || []).some(function (t) { return t.score; })); }
   function saves() { return store('pqt_saves') || []; }
@@ -2106,4 +2125,15 @@ function pqtMain() {
   if (H.code) { $('[data-codein]').value = H.code; connect(H.code); }
   renderAll();
 }
-if (window.PQT_READY) pqtMain(); else document.addEventListener('pqt:ready', pqtMain, { once: true });
+(function () {
+  // On the host page, pqtMain() also waits for the Kids/Regular/Adult mode picker (pqt-mode.js)
+  // to finish, so H.mode is already set before any state is loaded or rendered.
+  var booted = false;
+  function boot() {
+    if (booted || !window.PQT_READY) return;
+    if (document.body.dataset.mode === 'host' && !window.PQT_MODE_READY) return;
+    booted = true; pqtMain();
+  }
+  if (window.PQT_READY) boot(); else document.addEventListener('pqt:ready', boot, { once: true });
+  if (window.PQT_MODE_READY) boot(); else document.addEventListener('pqt:modeready', boot, { once: true });
+})();
