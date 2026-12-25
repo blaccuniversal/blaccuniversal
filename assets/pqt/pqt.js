@@ -925,7 +925,7 @@ function pqtMain() {
     function pictRedraw() {
       var ctx = pictCtx(); if (!ctx) return;
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-      ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#111';
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#fff';
       pictStrokes.concat(pictCur ? [pictCur] : []).forEach(function (s) {
         if (!s || s.length < 2) return;
         ctx.beginPath(); ctx.moveTo(s[0][0], s[0][1]);
@@ -951,7 +951,7 @@ function pqtMain() {
         else if (m.op === 'pt') {
           if (!pictCur) pictCur = [[m.x, m.y]];
           var ctx = pictCtx();
-          if (ctx && pictCur.length) { var p0 = pictCur[pictCur.length - 1]; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(m.x, m.y); ctx.stroke(); }
+          if (ctx && pictCur.length) { var p0 = pictCur[pictCur.length - 1]; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(m.x, m.y); ctx.stroke(); }
           pictCur.push([m.x, m.y]);
         }
         else if (m.op === 'end') { if (pictCur && pictCur.length > 1) pictStrokes.push(pictCur); pictCur = null; }
@@ -2360,7 +2360,7 @@ function pqtMain() {
   function hostPRedraw() {
     var ctx = hostPCtx(); if (!ctx) return;
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#111';
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#fff';
     hostStrokes.concat(hostCur ? [hostCur] : []).forEach(function (s) {
       if (!s || s.length < 2) return;
       ctx.beginPath(); ctx.moveTo(s[0][0], s[0][1]);
@@ -3240,7 +3240,7 @@ function pqtMain() {
     e.preventDefault();
     var p = hostPPoint(e); if (!p || !hostCur) return;
     var ctx = hostPCtx(); var p0 = hostCur[hostCur.length - 1];
-    if (ctx && p0) { ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+    if (ctx && p0) { ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p.x, p.y); ctx.stroke(); }
     hostCur.push([p.x, p.y]);
     var now = Date.now();
     if (now - hostLastSend >= 35) { hostLastSend = now; send({ t: 'draw', op: 'pt', x: p.x, y: p.y }); }
