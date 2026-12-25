@@ -115,6 +115,7 @@ textarea.hc-input{min-height:160px;padding:12px 14px;font-size:14px;line-height:
 .wcard__x{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:1px solid rgba(0,0,0,.18);display:flex;flex-direction:column;gap:4px;font-size:17px;font-weight:600}
 .wcard__x li::before{content:"✕ ";opacity:.55}
 .w-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.hc-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .w-stats{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--mute)}
 
 .fq{font-size:18px;font-weight:600;line-height:1.35;margin:0 0 12px}

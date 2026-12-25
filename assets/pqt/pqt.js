@@ -127,6 +127,7 @@ function pqtMain() {
   var STAR_LEVELS = [['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced'], ['expert', 'Expert'], ['free', 'Freestyle (no words)']];
   function parsePw(txt) { return blocks(txt).map(function (b) { var ws = []; b.forEach(function (l) { l.split(',').forEach(function (w) { w = w.trim(); if (/[A-Za-z]/.test(w)) ws.push(w); }); }); ws = ws.slice(0, 10).map(function (w) { return { w: w, l: w.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase() }; }); ws.sort(function (a, c) { return a.l < c.l ? -1 : a.l > c.l ? 1 : 0; }); return ws; }).filter(function (x) { return x.length; }); }
   var PW_TIME = 10000;
+  var CHA_TIME = 60000;
   function parseTalk(txt) { return String(txt || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean); }
   function parseAgenda(txt) { return blocks(txt).map(function (b) { var m = b[0].match(/^(.*?)\s+[-\u2013\u2014]\s+(.*)$/); return { title: (m ? m[1] : b[0]).trim(), time: (m ? m[2] : '').trim(), lines: b.slice(1) }; }).filter(function (x) { return x.title; }); }
   function qSplit(s) {
@@ -271,7 +272,8 @@ function pqtMain() {
     race:      { tag: 'Live',     desc: 'Two letters, first team to call a real word wins the battle.', icon: '\uD83C\uDFC1' },
     nrace:     { tag: 'Live',     desc: 'Two numbers, first team with the right answer wins.', icon: '\uD83D\uDD22' },
     catchphrase:{tag: 'Live',    desc: 'Describe it before the buzzer \u2014 don\u2019t get caught holding it.', icon: '\uD83D\uDCE3' },
-    lyrics:    { tag: 'Music',   desc: 'Finish the line before the beat drops.', icon: '\uD83C\uDFB5' }
+    lyrics:    { tag: 'Music',   desc: 'Finish the line before the beat drops.', icon: '\uD83C\uDFB5' },
+    charades:  { tag: 'Live',    desc: 'Act it out \u2014 no talking, no spelling, no pointing at objects.', icon: '\uD83C\uDFAD' }
   };
   var ADULT_DEFAULTS_V1 = {
     nhie: [
@@ -1001,6 +1003,7 @@ function pqtMain() {
       else if (v === 'nrace') data = { nrace: S.nrace };
       else if (v === 'catchphrase') data = { catchphrase: S.catchphrase };
       else if (v === 'pw') data = { pw: S.pw };
+      else if (v === 'charades') data = { cha: S.cha };
       else if (v === 'bmo') data = { bmo: S.bmo };
       else data = {};
       var sg = v + sig(data);
@@ -1106,12 +1109,13 @@ function pqtMain() {
           race: ['Two letters spin, then stop: one to start the word, one to end it.', 'First team to call a real word that fits wins the battle.', 'Bangarang: three battles. 1v1: first to win two. 3 points per battle won. Champion 3 game points, runner-up 2, every other team 1.'],
           nrace: ['A countdown — 5, 4, 3, 2, 1 — then two numbers appear.', 'First team to call the right answer (the host’s chosen operation on both numbers) wins the battle.', 'Bangarang: three battles. 1v1: first to win two. 3 points per battle won. Champion 3 game points, runner-up 2, every other team 1.'],
           pw: ['Ten letters light up, one at a time. Each one starts a hidden word.', 'The describer gives a one-word clue. The guesser names the word.', 'Each letter lasts 10 seconds. Every word guessed is a point.'],
-          bmo: ['Teams take turns adding one word to a shared board. Answer on your phone.', 'A word scores its length, plus bonuses: Maverick, Concord and Regen.', 'No time to answer? The turn is skipped and play moves on.']
+          bmo: ['Teams take turns adding one word to a shared board. Answer on your phone.', 'A word scores its length, plus bonuses: Maverick, Concord and Regen.', 'No time to answer? The turn is skipped and play moves on.'],
+          charades: ['One actor per turn. Act it out — no talking, no spelling, no pointing at objects.', 'Your team shouts guesses. Get it right, tap ✓ and the next word comes up.', (CHA_TIME / 1000) + ' seconds per turn. Every word guessed is a point.']
         };
         PARTY_ROUNDS.forEach(function (r) { QR[r.key] = r.rules; });
         if (S.roundType === 'lyrics') return '<div class="sc-intro sc-intro--hold"><p class="sc-intro__r">Round ' + (S.round || 1) + (S.rounds ? ' of ' + S.rounds : '') + ' · Finish The Lyrics</p><h1 class="sc-intro__t">Use Presentation</h1><p class="sc-intro__sub">Interface is getting curated.</p>' + (S.lyr ? '<div class="sc-chips" style="margin-top:5vh"><span class="sc-chip"><i style="background:' + S.lyr.color + '"></i>' + (S.lyr.res != null ? (S.lyr.res ? (S.lyr.pv === 1 ? 'Bonus point · ' : 'Point · ') + esc(S.lyr.res) : 'Nobody got it') : (S.lyr.bonus ? 'Bonus · ' : '') + esc(S.lyr.team) + ' · you’re up') + '</span></div>' : '') + '</div>';
         if (QR[S.roundType]) {
-          var NM = { names: 'Hi, My Name Is…', spell: 'Spelling Bee', written: 'Written Round', roulette: 'Roulette', rapid: 'Rapid Fire', talk: 'Discussion', alpha: 'AlphaSum', star: 'Superstar', race: 'Word Race', nrace: 'Number Race', pw: 'Password', bmo: 'Bemaamoo' };
+          var NM = { names: 'Hi, My Name Is…', spell: 'Spelling Bee', written: 'Written Round', roulette: 'Roulette', rapid: 'Rapid Fire', talk: 'Discussion', alpha: 'AlphaSum', star: 'Superstar', race: 'Word Race', nrace: 'Number Race', pw: 'Password', bmo: 'Bemaamoo', charades: 'Charades' };
           PARTY_ROUNDS.forEach(function (r) { NM[r.key] = r.label; });
           return '<div class="sc-intro"><p class="sc-intro__r">Round ' + (S.round || 1) + (S.rounds ? ' of ' + S.rounds : '') + '</p><h1 class="sc-intro__t">' + NM[S.roundType] + '</h1>' +
             '<ol class="sc-intro__rules">' + QR[S.roundType].map(function (r, i) { return '<li style="animation-delay:' + (0.35 + i * 0.15) + 's"><b>0' + (i + 1) + '</b>' + esc(r) + '</li>'; }).join('') + '</ol>' +
@@ -1176,6 +1180,18 @@ function pqtMain() {
         }).join('');
         var foot = p.phase === 'done' ? '<p class="pw-score"><b>+' + p.got + '</b><span>' + (p.got === 1 ? 'point' : 'points') + ' · ' + esc(p.team) + '</span></p>' : '<p class="pw-score pw-score--live"><b>' + p.got + '</b><span>correct</span></p>';
         return '<div class="pw' + (p.phase === 'up' ? ' is-up' : '') + '"><div class="pw-head"><p class="sc-intro__r">Password · question ' + p.no + '</p>' + tm + (p.phase === 'play' ? '<span class="sc-qa__timer pw-clock" data-ringnum></span>' : '') + '</div><div class="pw-grid' + (p.n > 5 ? ' is-two' : '') + '" style="--n:' + Math.min(5, p.n) + '">' + tiles + '</div>' + foot + (p.phase === 'up' ? '<div class="pw-up' + (p.why === 'time' ? '' : ' is-calm') + '"><span>' + (p.why === 'time' ? 'Time up' : p.why === 'ended' ? 'Turn ended' : 'All done') + '</span></div>' : '') + '</div>';
+      },
+      charades: function () {
+        var c = S.cha; if (!c) return '<div class="sc-intro"><p class="sc-intro__r">Charades</p><h1 class="sc-intro__t">Loading…</h1></div>';
+        if (c.phase === 'ready') return '<div class="sc-turn" style="--c:' + c.color + '"><p class="sc-intro__r">Charades</p><h1 class="sc-turn__team"><i></i>' + esc(c.team) + '</h1><p class="sc-turn__sub">Actor, take the host phone. No talking, no spelling, no pointing at objects. ' + (CHA_TIME / 1000) + ' seconds.</p></div>';
+        if (c.phase === 'count') return '<div class="pw"><div class="pw-head"><p class="sc-intro__r">Charades</p><span class="pw-team" style="--c:' + c.color + '"><i></i>' + esc(c.team) + '</span></div><div class="pw-count"><span>3</span><span>2</span><span>1</span><span class="is-go">Act!</span></div></div>';
+        if (c.phase === 'play') {
+          var C = 2 * Math.PI * 46;
+          return '<div class="sc-words"><div class="sc-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="5"/><circle data-ring cx="50" cy="50" r="46" fill="none" stroke="#ff6a2b" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="0"/></svg><div class="sc-ring__num" data-ringnum>' + fmtT(timerRun ? timerEnd - Date.now() : timerLeft) + '</div></div>' +
+            '<div><div class="sc-words__team" style="--c:' + c.color + '"><i></i>' + esc(c.team) + '</div><div class="sc-words__title">Charades</div>' +
+            '<div class="sc-tally"><div class="card card--o"><b>' + c.got + '</b><span>Correct</span></div><div class="card"><b>' + Math.max(0, c.n - c.got) + '</b><span>Passed</span></div></div></div></div>';
+        }
+        return '<div class="sc-turn" style="--c:' + c.color + '"><p class="sc-intro__r">' + (c.why === 'ended' ? 'Turn ended' : 'Time’s up') + '</p><h1 class="sc-turn__team"><i></i>' + esc(c.team) + '</h1><div class="sc-tally sc-tally--big"><div class="card card--o"><b>+' + c.got + '</b><span>Points this turn</span></div></div></div>';
       },
       qa: function () {
         var q = S.qa; if (!q) return '';
@@ -1303,7 +1319,7 @@ function pqtMain() {
     var lastSec = null;
     function tickClock(force) {
       var left = timerRun ? Math.max(0, timerEnd - Date.now()) : timerLeft;
-      var show = S && timerTotal > 0 && ['words', 'join', 'intro', 'turn', 'turnend', 'winner', 'lobby', 'qa', 'fm', 'star', 'race', 'nrace', 'pw'].indexOf(S.view) < 0 && (timerRun || left < timerTotal);
+      var show = S && timerTotal > 0 && ['words', 'join', 'intro', 'turn', 'turnend', 'winner', 'lobby', 'qa', 'fm', 'star', 'race', 'nrace', 'pw', 'charades'].indexOf(S.view) < 0 && (timerRun || left < timerTotal);
       clock.hidden = !show;
       clock.querySelector('span').textContent = fmtT(left);
       clock.classList.toggle('is-low', timerRun && left <= 10000);
@@ -1327,6 +1343,7 @@ function pqtMain() {
   // window.PQT_MODE is already set by the mode picker before pqtMain() runs (see boot IIFE below),
   // so a brand-new host on Adult 18+ seeds individual player names instead of team names.
   var modeNow0 = (window.PQT_MODE === 'kids' || window.PQT_MODE === 'adult') ? window.PQT_MODE : 'regular';
+  var CHA_DEFAULT = ['Dancing in the rain', 'Brushing your teeth', 'A sleeping cat', 'Riding a bicycle', 'Taking a selfie', 'A chicken laying an egg', 'Eating spaghetti', 'A superhero flying', 'Washing the dishes', 'A snake slithering', 'Driving a car', 'Blowing up a balloon', 'A crying baby', 'Playing the guitar', 'Fishing', 'A gorilla beating its chest', 'Tying your shoelaces', 'A ghost haunting a house', 'Surfing a wave', 'Texting while walking', 'A robot malfunctioning', 'Milking a cow', 'Shooting a basketball', 'A sneeze', 'Ironing clothes', 'A kangaroo hopping', 'Proposing marriage', 'Climbing a ladder', 'A volcano erupting', 'Brushing your hair', 'A penguin waddling', 'Changing a lightbulb', 'A scuba diver', 'Flipping a pancake', 'A lion roaring', 'Skateboarding', 'Opening a stuck jar', 'A spider crawling', 'Juggling', 'Falling asleep in class'].join('\n');
   var DEF = {
     code: '', title: 'People, Quests & Triumphs', view: 'lobby', tab: 'teams',
     teams: modeNow0 === 'adult'
@@ -1341,7 +1358,8 @@ function pqtMain() {
     bmoCat: 'words_en', bmoTurns: 4,
     star: { team: 0, preset: 'late-night', bpm: 80, level: 'beginner', bars: 16, seed: 0, phase: 'idle', done: [], score: null, startedAt: 0 },
     qa: { type: '', mode: 'board', idx: 0, clue: 1, revealed: false, mark: '', phase: 'ask' }, qaUsed: {}, qaPos: {},
-    wheelTxt: null, wheelLeft: null, bxWins: [], pwTxt: window.PQT_SAMPLE_PW || '', pw: { qi: 0, team: 0, phase: 'idle', cur: 0, res: [], done: [], used: [] }
+    wheelTxt: null, wheelLeft: null, bxWins: [], pwTxt: window.PQT_SAMPLE_PW || '', pw: { qi: 0, team: 0, phase: 'idle', cur: 0, res: [], done: [], used: [] },
+    charadesTxt: CHA_DEFAULT, cha: { team: 0, phase: 'idle', curIdx: -1, curWord: '', log: [], got: 0, done: [], bag: [] }
   };
   PARTY_ROUNDS.forEach(function (r) { DEF[r.key + 'Txt'] = ''; });
   var H = store('pqt_host') || JSON.parse(JSON.stringify(DEF));
@@ -1397,8 +1415,9 @@ function pqtMain() {
   var WORDS = parseWords(H.wordsTxt), BOARDS = parseBoards(H.boardsTxt);
   var QA = {};
   var PW = [];
+  var CHA = [];
   var AGENDA = [];
-  function loadQA() { PW = parsePw(H.pwTxt); QA = { names: parseNames(H.namesTxt), spell: parseSpell(H.spellTxt), written: parseQA(H.writtenTxt), roulette: parseQA(H.rouletteTxt), rapid: parseQA(H.rapidTxt), talk: parseTalk(H.talkTxt), alpha: parseAlpha(H.alphaTxt) }; PARTY_ROUNDS.forEach(function (r) { QA[r.key] = parseTalk(H[r.key + 'Txt']); }); AGENDA = parseAgenda(H.agendaTxt); if (!AGENDA.length) H.agendaIdx = 0; else if (H.agendaIdx >= AGENDA.length) H.agendaIdx = AGENDA.length - 1; }
+  function loadQA() { PW = parsePw(H.pwTxt); CHA = parseTalk(H.charadesTxt); QA ={ names: parseNames(H.namesTxt), spell: parseSpell(H.spellTxt), written: parseQA(H.writtenTxt), roulette: parseQA(H.rouletteTxt), rapid: parseQA(H.rapidTxt), talk: parseTalk(H.talkTxt), alpha: parseAlpha(H.alphaTxt) }; PARTY_ROUNDS.forEach(function (r) { QA[r.key] = parseTalk(H[r.key + 'Txt']); }); AGENDA = parseAgenda(H.agendaTxt); if (!AGENDA.length) H.agendaIdx = 0; else if (H.agendaIdx >= AGENDA.length) H.agendaIdx = AGENDA.length - 1; }
   loadQA();
   if (H.pw && H.pw.phase === 'count') setTimeout(function () { pwBegin(); }, 600);
   if (H.qa && H.qa.bx && H.qa.bx.stage === 'spin') setTimeout(function () { bxLand(); }, Math.max(150, H.qa.bx.at + H.qa.bx.dur + 250 - Date.now()));
@@ -1429,7 +1448,7 @@ function pqtMain() {
       teams: H.teams.map(function (x, i) { var rp = roundPts(i); return { name: x.name, color: x.color, score: x.score, rounds: rp.rounds, pen: rp.pen, strikes: x.strikes || 0 }; }),
       timer: { total: t.total, remaining: left, running: t.running },
       words: { team: w.team, correct: w.correct, skipped: w.skipped, buzzed: w.buzzed, stream: w.stream.slice(-14), pts: w.correct - (w.buzzCost ? w.buzzed : 0), why: w.why || 'time' },
-      lyr: H.roundType === 'lyrics' && H.lyr && H.teams[H.lyr.cur] ? { team: tn(H.lyr.cur), color: H.teams[H.lyr.cur].color, bonus: H.lyr.cur !== H.lyr.owner, res: H.lyr.res == null ? null : H.lyr.res < 0 ? '' : tn(H.lyr.res), pv: H.lyr.pv, no: H.lyr.no } : null, qa: qaPub(), star: starPub(), pw: pwPub(), race: H.race && H.roundType === 'race' ? { room: H.race.room } : null, nrace: H.nrace && H.roundType === 'nrace' ? { room: H.nrace.room } : null, catchphrase: H.catchphrase && H.roundType === 'catchphrase' ? { room: H.catchphrase.room } : null, bmo: bmoPub(), imp: impPub(),
+      lyr: H.roundType === 'lyrics' && H.lyr && H.teams[H.lyr.cur] ? { team: tn(H.lyr.cur), color: H.teams[H.lyr.cur].color, bonus: H.lyr.cur !== H.lyr.owner, res: H.lyr.res == null ? null : H.lyr.res < 0 ? '' : tn(H.lyr.res), pv: H.lyr.pv, no: H.lyr.no } : null, qa: qaPub(), star: starPub(), pw: pwPub(), cha: chaPub(), race: H.race && H.roundType === 'race' ? { room: H.race.room } : null, nrace: H.nrace && H.roundType === 'nrace' ? { room: H.nrace.room } : null, catchphrase: H.catchphrase && H.roundType === 'catchphrase' ? { room: H.catchphrase.room } : null, bmo: bmoPub(), imp: impPub(),
       fm: fmPub(),
       feud: b ? { key: H.feud.qi + ':' + b.q, q: b.q, n: b.a.length, out: out, strikes: f.strikes, bank: f.awardedTo != null ? 0 : bank, awardedTo: f.awardedTo, awardedPts: f.awardedPts } : null,
       agenda: AGENDA.length ? { idx: H.agendaIdx || 0, n: AGENDA.length, title: AGENDA[H.agendaIdx || 0].title, time: AGENDA[H.agendaIdx || 0].time, lines: AGENDA[H.agendaIdx || 0].lines } : null
@@ -1539,6 +1558,7 @@ function pqtMain() {
       }
       else if (H.roundType === 'bmo' && H.bmo && !H.bmo.done) { bmoSkip(); }
       else if (H.roundType === 'impostor' && H.imp && H.imp.phase === 'discuss') { impStartVote(); }
+      else if (H.view === 'charades' && H.cha && H.cha.phase === 'play') { chaTimeUp(); }
       push(); fx('end'); }
     paintTimer();
   }, 200);
@@ -1670,6 +1690,7 @@ function pqtMain() {
     if (type === 'bmo') bmoNew();
     if (type === 'impostor') impNew();
     if (type === 'pw') pwReset();
+    if (type === 'charades') chaReset();
     if (type === 'lyrics') { H.lyr = null; lyrState(); }
     if (SEQ[type]) H.ph = null;
     if (QA_TYPES[type]) H.qa = { wr: {}, type: type, mode: QA_BOARD[type] ? 'board' : 'q', idx: (H.qaPos[type] || 0) % Math.max(1, (QA[type] || []).length), clue: 1, revealed: false, mark: '', phase: 'ask' };
@@ -1677,13 +1698,13 @@ function pqtMain() {
     if (H.round > H.plan.length) H.plan.push(type); else H.plan[H.round - 1] = type;
     H.view = 'intro'; H.tab = 'quiz'; push(); renderAll(); toast('Round ' + H.round + ' of ' + H.plan.length + ' · ' + GNAME[type]);
   }
-  var GNAME = { lyrics: 'Finish The Lyrics', pw: 'Password', race: 'Word Race', nrace: 'Number Race', catchphrase: 'Catchphrase', words: 'All Except These Ones', answers: 'Quests Feud', names: 'Hi, My Name Is…', spell: 'Spelling Bee', written: 'Written Round', roulette: 'Roulette', rapid: 'Rapid Fire', talk: 'Discussion', alpha: 'AlphaSum', star: 'Superstar', bmo: 'Bemaamoo', impostor: 'Impostor' };
+  var GNAME = { lyrics: 'Finish The Lyrics', pw: 'Password', race: 'Word Race', nrace: 'Number Race', catchphrase: 'Catchphrase', words: 'All Except These Ones', answers: 'Quests Feud', names: 'Hi, My Name Is…', spell: 'Spelling Bee', written: 'Written Round', roulette: 'Roulette', rapid: 'Rapid Fire', talk: 'Discussion', alpha: 'AlphaSum', star: 'Superstar', bmo: 'Bemaamoo', impostor: 'Impostor', charades: 'Charades' };
   PARTY_ROUNDS.forEach(function (r) { GNAME[r.key] = r.label; });
   // Adult 18+'s round picker is just its own party-game rounds — Bemaamoo, Spelling Bee and the
   // rest of the standard list don't belong in an 18+ game night. Regular and Kids are unaffected.
   // Impostor is bespoke (not a PARTY_ROUNDS card round) but belongs in Adult's list alongside them.
   var GORDER = H.mode === 'adult'
-    ? PARTY_ROUNDS.map(function (r) { return r.key; }).concat(['impostor']).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); })
+    ? PARTY_ROUNDS.map(function (r) { return r.key; }).concat(['impostor', 'charades']).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); })
     : Object.keys(GNAME).filter(function (k) { return !PARTY[k] && k !== 'impostor'; }).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); });
   function nextPlanned() { return H.round < H.plan.length ? H.plan[H.round] : null; }
   // Written Round / AlphaSum: counts set on the score sheet (and phone results) are added when the round is left, even if "Add" wasn't tapped
@@ -1749,6 +1770,7 @@ function pqtMain() {
     if (H.roundType === 'catchphrase') catchphraseNew();
     if (H.roundType === 'bmo') bmoNew();
     if (H.roundType === 'pw') pwReset();
+    if (H.roundType === 'charades') chaReset();
     if (SEQ[H.roundType]) H.ph = null;
     if (QA_TYPES[H.roundType]) { H.qaUsed[H.roundType] = []; var oq = H.qa || {}; H.qa = { type: H.roundType, mode: QA_BOARD[H.roundType] ? 'board' : 'q', idx: 0, clue: 1, revealed: false, mark: '', phase: 'ask' }; if (SEQ[H.roundType]) { H.qa.start = oq.type === H.roundType ? oq.start || 0 : 0; H.qa.cnt = Math.min(SEQ_N, (QA[H.roundType] || []).length - H.qa.start); H.qa.idx = H.qa.start; } }
     H.view = 'intro'; push(); renderAll(); splash('Round ' + H.round, 'Restarted'); toast('Round ' + H.round + ' restarted');
@@ -2218,6 +2240,71 @@ function pqtMain() {
     return out;
   }
 
+  /* ---------- Charades: one continuous timer per turn; act it out, no talking ---------- */
+  var chaT = null;
+  function chaReset() { H.cha = { team: 0, phase: 'idle', curIdx: -1, curWord: '', log: [], got: 0, done: [], bag: [] }; }
+  function chaBag() { var c = H.cha; if (!c.bag || !c.bag.length) c.bag = CHA.length ? shuffle(CHA.map(function (_, i) { return i; })) : []; return c.bag; }
+  function chaDraw() { var c = H.cha, bag = chaBag(); if (!bag.length) { c.curIdx = -1; c.curWord = ''; return; } c.curIdx = bag.shift(); c.curWord = CHA[c.curIdx] || ''; }
+  function chaPub() {
+    var c = H.cha; if (!c || H.roundType !== 'charades') return null;
+    var t = H.teams[c.team] || { name: '', color: '#fff' };
+    return { phase: c.phase, team: t.name, color: t.color, got: c.got, n: c.log.length, why: c.why || 'done' };
+  }
+  function chaMark(kind) {
+    var c = H.cha; if (c.phase !== 'play') return; snap();
+    var w = c.curWord; c.log.push({ w: w, k: kind });
+    if (kind === 'got') { c.got++; pts(c.team, 1); fx('ok'); toast('+1 · ' + w); }
+    else { chaBag().push(c.curIdx); fx('skip'); }
+    chaDraw(); push(); renderAll();
+  }
+  function chaTimeUp() {
+    var c = H.cha; if (c.phase !== 'play') return;
+    c.phase = 'done'; c.why = 'time'; H.timer.running = false; H.timer.remaining = 0;
+    if (c.done.indexOf(c.team) < 0) c.done.push(c.team);
+    fx('end'); push(); renderAll();
+  }
+  function chaBegin() { var c = H.cha; if (c.phase !== 'count') return; c.phase = 'play'; c.log = []; c.got = 0; chaDraw(); H.timer.total = CHA_TIME; H.timer.remaining = CHA_TIME; H.timer.running = true; H.timer.endsAt = Date.now() + CHA_TIME; push(); renderAll(); }
+  function chaAct(a) {
+    var c = H.cha;
+    if (a === 'ready') { snap(); c.phase = 'ready'; H.view = 'charades'; H.timer.running = false; }
+    else if (a === 'start') { snap(); c.phase = 'count'; H.view = 'charades'; H.timer.running = false; clearTimeout(chaT); chaT = setTimeout(chaBegin, 4200); fx('tick'); }
+    else if (a === 'got') return chaMark('got');
+    else if (a === 'pass') return chaMark('pass');
+    else if (a === 'stop') { snap(); chaTimeUp(); return; }
+    else if (a === 'next') {
+      snap(); var nt = -1; for (var k = 1; k <= H.teams.length; k++) { var cc = (c.team + k) % H.teams.length; if (c.done.indexOf(cc) < 0) { nt = cc; break; } }
+      c.team = nt < 0 ? (c.team + 1) % H.teams.length : nt;
+      c.phase = 'idle'; c.log = []; c.got = 0; H.view = 'intro';
+    }
+    push(); renderAll();
+  }
+  function renderCha() {
+    var c = H.cha, t = H.teams[c.team] || { name: '', color: '#fff' }, out = '';
+    if (!CHA.length) return '<p class="mute">No Charades words yet. Add some in the Cards tab.</p>';
+    out += '<div class="fm-prog">' + H.teams.map(function (x, i) { return '<span class="' + (c.done.indexOf(i) > -1 ? 'is-done' : i === c.team ? 'is-on' : '') + '">' + esc(x.name) + '</span>'; }).join('') + '</div>';
+    if (c.phase === 'play') {
+      return out + '<div class="hc-flow"><span>' + esc(t.name) + ' acting · ' + c.got + ' correct</span><b data-tflow>' + fmtT(timerLeft()) + '</b></div>' +
+        '<div class="card card--white wcard hc-qcard"><p class="eyebrow" style="color:#666">Only the actor sees this</p><div class="wcard__word" style="margin-top:10px">' + esc(c.curWord || 'No more words!') + '</div></div>' +
+        '<div class="hc-row2"><button class="pbtn pbtn--good pbtn--lg" data-cha="got" type="button">✓ Got it</button><button class="pbtn pbtn--lg" data-cha="pass" type="button">Pass</button></div>' +
+        '<button class="pbtn pbtn--sm pbtn--ghost" data-cha="stop" type="button" style="margin-top:12px">End this turn</button>';
+    }
+    if (c.phase === 'count') return out + '<div class="hc-flow"><span>' + esc(t.name) + ' · 3, 2, 1…</span></div><p class="hc-note hc-lead">The countdown is on the screen. Get ready to act.</p>';
+    if (c.phase === 'done') {
+      var allDone = H.teams.every(function (_, i) { return c.done.indexOf(i) > -1; }), nx = nextPlanned();
+      out += '<div class="hc-turn is-done"><span>' + (c.why === 'ended' ? 'Turn ended' : 'Time’s up') + '</span><b><i style="background:' + t.color + '"></i>+' + c.got + ' · ' + esc(t.name) + '</b></div>';
+      if (c.log.length) out += '<div class="pw-hlist">' + c.log.map(function (x, i) { return '<div class="' + (x.k === 'got' ? 'is-ok' : 'is-miss') + '"><b>' + (i + 1) + '</b><span>' + esc(x.w) + '</span><em>' + (x.k === 'got' ? '✓' : 'Pass') + '</em></div>'; }).join('') + '</div>';
+      var nxt = -1; for (var k = 1; k <= H.teams.length; k++) { var cc = (c.team + k) % H.teams.length; if (c.done.indexOf(cc) < 0) { nxt = cc; break; } }
+      out += allDone ? '<p class="hc-note" style="margin:12px 0 8px">Every team has played.</p><button class="pbtn pbtn--white pbtn--lg pbtn--block" data-gonext type="button">' + (nx ? 'Start round ' + (H.round + 1) + ' →' : 'Finish game · show winner') + '</button>'
+        : '<button class="pbtn pbtn--white pbtn--lg pbtn--block" data-cha="next" type="button" style="margin-top:12px">Next: ' + esc((H.teams[nxt] || {}).name || '') + ' →</button>';
+      return out;
+    }
+    out += '<div class="hc-starset"><label><span>Team</span><select class="hc-sel" data-cha-k="team">' + H.teams.map(function (x, i) { return '<option value="' + i + '"' + (i === c.team ? ' selected' : '') + '>' + esc(x.name) + (c.done.indexOf(i) > -1 ? ' · played' : '') + '</option>'; }).join('') + '</select></label></div>';
+    out += c.phase === 'ready' && H.view === 'charades'
+      ? '<button class="pbtn pbtn--o pbtn--lg pbtn--block" data-cha="start" type="button">Start · 3, 2, 1</button><p class="hc-note">Hand this phone to ' + esc(t.name) + '’s actor — nobody else should see the screen.</p>'
+      : '<button class="pbtn pbtn--o pbtn--lg pbtn--block" data-cha="ready" type="button">Show “' + esc(t.name) + ' up next”</button><p class="hc-note">No talking, no spelling, no pointing at objects. ' + (CHA_TIME / 1000) + ' seconds per turn · 1 point per word acted out correctly.</p>';
+    return out;
+  }
+
   /* ---- Rapid Fire black box + prize wheel ---- */
   var WHEEL_DEF = '+1 point\nTry again\n+3 points\n+5 points\nTry again\n+2 points\n+10 points\nTry again', bxT = null;
   function wheelList() { return String(H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt).split('\n').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 12); }
@@ -2405,7 +2492,7 @@ function pqtMain() {
   function feudRevealAll() { snap(); var b = BOARDS[H.feud.qi]; if (!b) return; b.a.forEach(function (_, i) { if (!H.feud.out[i]) H.feud.out[i] = 's'; }); fx('ding'); push(); renderTab(); }
   function feudGo(qi) { snap(); H.feud = { qi: (qi + BOARDS.length) % Math.max(1, BOARDS.length), out: {}, strikes: 0, awardedTo: null, awardedPts: 0 }; H.view = 'answers'; push(); renderAll(); }
   function setView(v) { H.view = v; push(); renderViews(); paintNow(); }
-  var VIEWNAME = { pw: 'Password', race: 'Word Race', nrace: 'Number Race', star: 'Superstar', fm: 'Quests Feud', qa: 'Question on screen', lobby: 'Lobby', rounds: 'Rounds', scores: 'Scores', ranking: 'Ranking', agenda: 'Agenda', winner: 'Winner', words: 'All Except These Ones · playing', answers: 'Quests Feud board', intro: 'Round intro', turn: 'Up next', turnend: 'Time’s up', impostor: 'Impostor · discussion on screen' };
+  var VIEWNAME = { pw: 'Password', race: 'Word Race', nrace: 'Number Race', star: 'Superstar', fm: 'Quests Feud', qa: 'Question on screen', lobby: 'Lobby', rounds: 'Rounds', scores: 'Scores', ranking: 'Ranking', agenda: 'Agenda', winner: 'Winner', words: 'All Except These Ones · playing', answers: 'Quests Feud board', intro: 'Round intro', turn: 'Up next', turnend: 'Time’s up', impostor: 'Impostor · discussion on screen', charades: 'Charades · acting on screen' };
   function agendaGo(i) { if (!AGENDA.length) return; H.agendaIdx = ((i % AGENDA.length) + AGENDA.length) % AGENDA.length; H.view = 'agenda'; push(); renderViews(); paintNow(); }
   function paintNow() {
     var v = $('[data-now-view]'); if (!v) return;
@@ -2426,7 +2513,7 @@ function pqtMain() {
   function keepAwake() { try { if (navigator.wakeLock && document.visibilityState === 'visible' && !wake) navigator.wakeLock.request('screen').then(function (w) { wake = w; w.addEventListener('release', function () { wake = null; }); }).catch(function () {}); } catch (e) {} }
   document.addEventListener('visibilitychange', keepAwake); document.addEventListener('pointerdown', keepAwake, { passive: true });
   function renderAll() { renderViews(); renderTabs(); renderTab(); renderTeams(); paintTimer(); paintLink(); paintNow(); paintMenu(); renderPlan(); }
-  function renderViews() { var gameV = ['words', 'answers', 'qa', 'intro', 'turn', 'turnend', 'star', 'fm', 'race', 'nrace', 'pw'].indexOf(H.view) > -1; $$('[data-view]').forEach(function (b) { var v = b.getAttribute('data-view'); b.classList.toggle('is-on', v === 'game' ? gameV : v === H.view); }); var gb = $('[data-view-game]'); if (gb) gb.textContent = H.roundType ? 'Game · ' + GNAME[H.roundType] : 'Game'; var isRace = H.roundType === 'race' && H.race && !H.ended, gr = $('[data-game-row]'), rv = $('[data-race-views]'); if (gr) gr.hidden = isRace; if (rv) { rv.hidden = !isRace; $$('[data-race^="scene-"]', rv).forEach(function (b) { var v = b.getAttribute('data-race').slice(6); b.classList.toggle('is-on', isRace && (v === 'rules' ? H.view === 'intro' : H.view === 'race' && (H.race.scene || 'battle') === v)); }); }
+  function renderViews() { var gameV = ['words', 'answers', 'qa', 'intro', 'turn', 'turnend', 'star', 'fm', 'race', 'nrace', 'pw', 'charades'].indexOf(H.view) > -1; $$('[data-view]').forEach(function (b) { var v = b.getAttribute('data-view'); b.classList.toggle('is-on', v === 'game' ? gameV : v === H.view); }); var gb = $('[data-view-game]'); if (gb) gb.textContent = H.roundType ? 'Game · ' + GNAME[H.roundType] : 'Game'; var isRace = H.roundType === 'race' && H.race && !H.ended, gr = $('[data-game-row]'), rv = $('[data-race-views]'); if (gr) gr.hidden = isRace; if (rv) { rv.hidden = !isRace; $$('[data-race^="scene-"]', rv).forEach(function (b) { var v = b.getAttribute('data-race').slice(6); b.classList.toggle('is-on', isRace && (v === 'rules' ? H.view === 'intro' : H.view === 'race' && (H.race.scene || 'battle') === v)); }); }
     var ap = $('[data-agenda-ctrl]'); if (ap) { ap.hidden = H.view !== 'agenda'; if (!ap.hidden) { var ai = H.agendaIdx || 0, it = AGENDA[ai]; var pos = $('[data-agenda-pos]', ap); if (pos) pos.textContent = AGENDA.length ? (ai + 1) + ' of ' + AGENDA.length : 'No items yet'; var ttl = $('[data-agenda-title]', ap); if (ttl) ttl.textContent = it ? it.title + (it.time ? ' · ' + it.time : '') : 'Add items in Cards → Agenda'; var pv = $('[data-agenda="prev"]', ap), nx = $('[data-agenda="next"]', ap); if (pv) pv.disabled = AGENDA.length < 2; if (nx) nx.disabled = AGENDA.length < 2; } }
     var isNRace = H.roundType === 'nrace' && H.nrace && !H.ended, nrv = $('[data-nrace-views]'); if (gr && isNRace) gr.hidden = true; if (nrv) { nrv.hidden = !isNRace; $$('[data-nrace^="scene-"]', nrv).forEach(function (b) { var v = b.getAttribute('data-nrace').slice(6); b.classList.toggle('is-on', isNRace && (v === 'rules' ? H.view === 'intro' : H.view === 'nrace' && (H.nrace.scene || 'battle') === v)); }); } }
   function paneOf() { if (H.ended && H.tab === 'quiz') return 'quiz'; return H.tab === 'quiz' && (H.roundType === 'words' || H.roundType === 'answers') ? H.roundType : H.tab; }
@@ -2546,9 +2633,10 @@ function pqtMain() {
     if (H.roundType === 'bmo') return renderBmo();
     if (H.roundType === 'impostor') return renderImp();
     if (H.roundType === 'pw') return renderPw();
+    if (H.roundType === 'charades') return renderCha();
     var q = H.qa, type = QA_TYPES[H.roundType] ? H.roundType : '';
     if (!type) return '<p class="hc-note hc-lead">Start one of these rounds:</p><div class="hc-qstart">' + GORDER.map(function (t) {
-      var n = t === 'words' ? WORDS.length : t === 'answers' ? BOARDS.length : t === 'pw' ? PW.length : t === 'impostor' ? IMPOSTOR_CATS.length : (QA[t] || []).length;
+      var n = t === 'words' ? WORDS.length : t === 'answers' ? BOARDS.length : t === 'pw' ? PW.length : t === 'charades' ? CHA.length : t === 'impostor' ? IMPOSTOR_CATS.length : (QA[t] || []).length;
       var meta = t === 'star' ? STAR_BEATS.length + ' built-in beats' : t === 'lyrics' ? 'Use presentation' : (t === 'race' || t === 'nrace') ? 'Live tournament' : (t === 'catchphrase' || t === 'bmo') ? 'Live team phones' : t === 'impostor' ? n + ' categories' : n + ' in your cards';
       var mt = ROUND_META[t] || {};
       return '<button class="hc-mi" data-round="' + t + '" type="button"><span class="hc-mi__top"><span class="hc-mi__ic">' + (mt.icon || '\u2022') + '</span>' + (mt.tag ? '<span class="hc-mi__tag">' + esc(mt.tag) + '</span>' : '') + '</span><b>' + GNAME[t] + '</b>' + (mt.desc ? '<em>' + esc(mt.desc) + '</em>' : '') + '<span>' + meta + '</span></button>';
@@ -2629,14 +2717,14 @@ function pqtMain() {
         (f.awardedTo != null ? '' : '<div class="hc-row">' + H.teams.map(function (t, i) { return '<button class="pbtn pbtn--sm" data-faw="' + i + '"' + (bank ? '' : ' disabled') + '><i style="width:8px;height:8px;border-radius:50%;background:' + t.color + '"></i>' + esc(t.name) + '</button>'; }).join('') + '</div>') +
         '<p class="hc-note">Tap an answer to reveal it on the screen (tap again to hide). Points count towards the bank until you award them. “Reveal rest” shows the remaining answers without adding points.</p>' + skipBtn();
     } else if (tab === 'quiz') {
-      $('[data-qpane]').innerHTML = renderQuiz(); var qh = $('[data-pane="quiz"] h2'); if (qh) qh.textContent = (QA_TYPES[H.roundType] || H.roundType === 'star' || H.roundType === 'race' || H.roundType === 'nrace' || H.roundType === 'catchphrase' || H.roundType === 'bmo' || H.roundType === 'pw') && !H.ended ? GNAME[H.roundType] : 'Games';
+      $('[data-qpane]').innerHTML = renderQuiz(); var qh = $('[data-pane="quiz"] h2'); if (qh) qh.textContent = (QA_TYPES[H.roundType] || H.roundType === 'star' || H.roundType === 'race' || H.roundType === 'nrace' || H.roundType === 'catchphrase' || H.roundType === 'bmo' || H.roundType === 'pw' || H.roundType === 'charades') && !H.ended ? GNAME[H.roundType] : 'Games';
       paintRace(); paintNRace(); paintCatchphrase();
     } else if (tab === 'cards') {
       var wa = $('[data-wtxt]'), ba = $('[data-btxt]');
       if (document.activeElement !== wa) wa.value = H.wordsTxt;
       if (document.activeElement !== ba) ba.value = H.boardsTxt;
-      ['names', 'spell', 'written', 'roulette', 'rapid', 'talk', 'alpha', 'pw', 'agenda'].concat(PARTY_ROUNDS.map(function (r) { return r.key; })).forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el && document.activeElement !== el) el.value = H[k + 'Txt'] || ''; }); var wl = $('[data-qtxt="wheel"]'); if (wl && document.activeElement !== wl) wl.value = H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt;
-      var CC = { words: pl(WORDS.length, 'word'), boards: pl(BOARDS.length, 'question'), names: pl(QA.names.length, 'person', 'people'), spell: pl(QA.spell.length, 'word'), written: pl(QA.written.length, 'question'), roulette: pl(QA.roulette.length, 'question'), rapid: pl(QA.rapid.length, 'question'), talk: pl(QA.talk.length, 'topic'), alpha: pl(QA.alpha.length, 'puzzle'), pw: pl(PW.length, 'question'), agenda: pl(AGENDA.length, 'item') };
+      ['names', 'spell', 'written', 'roulette', 'rapid', 'talk', 'alpha', 'pw', 'charades', 'agenda'].concat(PARTY_ROUNDS.map(function (r) { return r.key; })).forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el && document.activeElement !== el) el.value = H[k + 'Txt'] || ''; }); var wl = $('[data-qtxt="wheel"]'); if (wl && document.activeElement !== wl) wl.value = H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt;
+      var CC = { words: pl(WORDS.length, 'word'), boards: pl(BOARDS.length, 'question'), names: pl(QA.names.length, 'person', 'people'), spell: pl(QA.spell.length, 'word'), written: pl(QA.written.length, 'question'), roulette: pl(QA.roulette.length, 'question'), rapid: pl(QA.rapid.length, 'question'), talk: pl(QA.talk.length, 'topic'), alpha: pl(QA.alpha.length, 'puzzle'), pw: pl(PW.length, 'question'), charades: pl(CHA.length, 'word'), agenda: pl(AGENDA.length, 'item') };
       PARTY_ROUNDS.forEach(function (r) { CC[r.key] = pl((QA[r.key] || []).length, r.noun); });
       $$('[data-cc]').forEach(function (el) { el.textContent = CC[el.getAttribute('data-cc')] || ''; });
       var bc = $('[data-bmocat]');
@@ -2652,7 +2740,7 @@ function pqtMain() {
     if (d.bx) { bxAct(d.bx); return; }
     if (d.tab) { H.tab = d.tab; save(); renderTabs(); renderTab(); }
     else if (d.lyr != null || d.lyrTeam != null) lyrAct(d);
-    else if (d.view === 'game') { var gv = H.roundType === 'words' ? 'words' : H.roundType === 'answers' ? 'fm' : H.roundType === 'star' ? 'star' : H.roundType === 'race' ? 'race' : H.roundType === 'nrace' ? 'nrace' : H.roundType === 'pw' ? 'pw' : H.roundType === 'lyrics' ? 'intro' : (QA_TYPES[H.roundType] || H.roundType === 'bmo' || H.roundType === 'catchphrase' || H.roundType === 'impostor') ? 'qa' : 'qa'; setView(gv); H.tab = 'quiz'; save(); renderTabs(); renderTab(); }
+    else if (d.view === 'game') { var gv = H.roundType === 'words' ? 'words' : H.roundType === 'answers' ? 'fm' : H.roundType === 'star' ? 'star' : H.roundType === 'race' ? 'race' : H.roundType === 'nrace' ? 'nrace' : H.roundType === 'pw' ? 'pw' : H.roundType === 'charades' ? 'charades' : H.roundType === 'lyrics' ? 'intro' : (QA_TYPES[H.roundType] || H.roundType === 'bmo' || H.roundType === 'catchphrase' || H.roundType === 'impostor') ? 'qa' : 'qa'; setView(gv); H.tab = 'quiz'; save(); renderTabs(); renderTab(); }
     else if (d.view) setView(d.view);
     else if (d.agenda === 'prev') agendaGo((H.agendaIdx || 0) - 1);
     else if (d.agenda === 'next') agendaGo((H.agendaIdx || 0) + 1);
@@ -2697,6 +2785,7 @@ function pqtMain() {
     else if (d.impcat != null) { if (H.imp) { H.imp.cat = d.impcat; renderAll(); } }
     else if (d.impvote != null) impCastVote(+d.impvote);
     else if (d.pw) pwAct(d.pw);
+    else if (d.cha) chaAct(d.cha);
     else if (d.starScore != null) starScore(+d.starScore);
     else if (d.starBars) { snap(); H.star.bars = +d.starBars; save(); renderTab(); }
     else if (d.qgo != null) qaShow(+d.qgo, true);
@@ -2735,7 +2824,7 @@ function pqtMain() {
     else if (b.hasAttribute('data-change')) { closeSheets(); var cs = $('[data-connect-sec]'); if (!cs.hidden && (linked() || H.round > 0)) { delete cs.dataset.force; cs.hidden = true; } else { cs.dataset.force = '1'; cs.hidden = false; if ('open' in cs) cs.open = true; window.scrollTo(0, 0); $('[data-codein]').focus(); } }
     else if (b.hasAttribute('data-setup-edit')) openSetup(H.ended || H.round === 0);
     else if (b.hasAttribute('data-opensc')) { var w = window.open('/pqt/screen/', 'pqtscreen'); if (!w) location.href = '/pqt/screen/'; }
-    else if (b.hasAttribute('data-savecards')) { H.wordsTxt = $('[data-wtxt]').value; H.boardsTxt = $('[data-btxt]').value; ['names', 'spell', 'written', 'roulette', 'rapid', 'talk', 'alpha', 'pw', 'agenda'].concat(PARTY_ROUNDS.map(function (r) { return r.key; })).forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el) H[k + 'Txt'] = el.value; }); var wl2 = $('[data-qtxt="wheel"]'); if (wl2 && wl2.value !== (H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt)) { H.wheelTxt = wl2.value; H.wheelLeft = null; } var bc2 = $('[data-bmocat]'); if (bc2 && bc2.value) H.bmoCat = bc2.value; var bt2 = $('[data-bmoturns]'); if (bt2 && +bt2.value) H.bmoTurns = Math.max(1, Math.min(12, +bt2.value)); loadQA(); reloadBanks(); b.textContent = 'Saved'; setTimeout(function () { b.textContent = 'Save cards'; }, 1500); }
+    else if (b.hasAttribute('data-savecards')) { H.wordsTxt = $('[data-wtxt]').value; H.boardsTxt = $('[data-btxt]').value; ['names', 'spell', 'written', 'roulette', 'rapid', 'talk', 'alpha', 'pw', 'charades', 'agenda'].concat(PARTY_ROUNDS.map(function (r) { return r.key; })).forEach(function (k) { var el = $('[data-qtxt="' + k + '"]'); if (el) H[k + 'Txt'] = el.value; }); var wl2 = $('[data-qtxt="wheel"]'); if (wl2 && wl2.value !== (H.wheelTxt == null ? WHEEL_DEF : H.wheelTxt)) { H.wheelTxt = wl2.value; H.wheelLeft = null; } var bc2 = $('[data-bmocat]'); if (bc2 && bc2.value) H.bmoCat = bc2.value; var bt2 = $('[data-bmoturns]'); if (bt2 && +bt2.value) H.bmoTurns = Math.max(1, Math.min(12, +bt2.value)); H.cha.bag = []; loadQA(); reloadBanks(); b.textContent = 'Saved'; setTimeout(function () { b.textContent = 'Save cards'; }, 1500); }
     else if (b.hasAttribute('data-samples')) { if (confirmTwice(b)) { setBank(window.PQT_BANK || {}); toast('Your saved bank is back.'); } }
     else if (b.hasAttribute('data-bank-export')) exportBank();
     else if (b.hasAttribute('data-doc-import')) { var df = $('[data-doc-file]'); if (df) { df.value = ''; df.click(); } }
@@ -2984,6 +3073,7 @@ function pqtMain() {
     if (e.target.hasAttribute('data-qturn')) { H.qa.turn = +e.target.value; push(); renderTab(); }
     var el = e.target;
     if (el.hasAttribute('data-pw-k')) { snap(); H.pw[el.getAttribute('data-pw-k')] = +el.value; if (H.pw.phase === 'ready') H.pw.phase = 'idle'; push(); renderAll(); return; }
+    if (el.hasAttribute('data-cha-k')) { snap(); H.cha[el.getAttribute('data-cha-k')] = +el.value; if (H.cha.phase === 'ready') H.cha.phase = 'idle'; push(); renderAll(); return; }
     if (el.hasAttribute('data-star-k')) { var sk = el.getAttribute('data-star-k'); snap(); if (sk === 'team') H.star.team = +el.value; else H.star[sk] = el.value; if (sk === 'preset') { var bb = STAR_BEATS.filter(function (x) { return x[0] === el.value; })[0]; if (bb) H.star.bpm = bb[2]; } push(); renderTab(); return; }
     if (el.hasAttribute('data-wteam')) { snap(); H.words.team = +el.value; push(); renderTab(); }
     if (el.hasAttribute('data-bmocat')) bmoPrefetch(el.value);
