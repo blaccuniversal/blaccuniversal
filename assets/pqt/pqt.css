@@ -117,6 +117,9 @@ textarea.hc-input{min-height:160px;padding:12px 14px;font-size:14px;line-height:
 .w-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
 .hc-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .w-stats{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--mute)}
+.hc-pword{text-align:center;font-weight:800;font-size:22px;margin:2px 0 10px}
+.hc-drawpad{width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#fff;border:1px solid rgba(0,0,0,.12);touch-action:none}
+.hc-drawpad canvas{width:100%;height:100%;display:block;touch-action:none}
 
 .fq{font-size:18px;font-weight:600;line-height:1.35;margin:0 0 12px}
 .fans{display:grid;grid-template-columns:1fr;gap:6px}
@@ -215,6 +218,17 @@ textarea.hc-input{min-height:160px;padding:12px 14px;font-size:14px;line-height:
 .sc-tally div{padding:2vh 2.2vh;border-radius:2.2vh}
 .sc-tally b{display:block;font-family:var(--dot);font-weight:900;font-size:8vh;line-height:1}
 .sc-tally span{font-size:1.7vh;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.sc-pict{width:100%;height:100%;display:flex;flex-direction:column;padding:3vh 3vw;box-sizing:border-box}
+.sc-pict__top{display:flex;align-items:center;justify-content:space-between;gap:3vw;margin-bottom:2vh}
+.sc-pict__who{display:flex;align-items:center;gap:1.4vh;font-size:3.2vh;font-weight:600}
+.sc-pict__who i{width:1.8vh;height:1.8vh;border-radius:50%;background:var(--c)}
+.sc-pict__stat{display:flex;gap:3vw}
+.sc-pict__stat div{text-align:center}
+.sc-pict__stat b{display:block;font-family:var(--dot);font-weight:900;font-size:4vh;line-height:1}
+.sc-pict__stat span{font-size:1.5vh;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.sc-pict__timer{font-family:var(--dot);font-weight:900;font-size:4.2vh;font-variant-numeric:tabular-nums}
+.sc-pict__canvas{flex:1;border-radius:2vh;overflow:hidden;background:#fff;display:flex;min-height:0}
+.sc-pict__canvas canvas{width:100%;height:100%;display:block}
 .sc-stream{display:flex;flex-wrap:wrap;gap:1vh;margin:3vh 0 0;min-height:5vh}
 .sc-stream span{padding:.8vh 1.6vh;border-radius:1vh;font-size:2.1vh;font-weight:600;border:1px solid var(--line2);animation:fadeup .35s ease both}
 .sc-stream .ok{background:#16271d;border-color:#2c5a3e;color:#8ff0b6}
