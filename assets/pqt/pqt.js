@@ -1515,7 +1515,7 @@ function pqtMain() {
     if (m.t === 'fx') m.id = Math.random().toString(36).slice(2, 10);
     if (hbc) try { hbc.postMessage(m); } catch (e) {}
     if (conn && conn.open) try { conn.send(m); } catch (e) {}
-    if (hmq && H.code && (m.t === 'state' || m.t === 'fx')) hmq.pub(TOPIC + H.code + '/' + (m.t === 'state' ? 'state' : 'fx'), m, m.t === 'state');
+    if (hmq && H.code && (m.t === 'state' || m.t === 'fx' || m.t === 'draw')) hmq.pub(TOPIC + H.code + '/' + (m.t === 'state' ? 'state' : 'fx'), m, m.t === 'state');
   }
   function startHostMQ(code) {
     if (hmq) hmq.end(); mqScreen = false; scrOn = {};
