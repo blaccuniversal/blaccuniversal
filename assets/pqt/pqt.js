@@ -1110,7 +1110,7 @@ function pqtMain() {
           nrace: ['A countdown — 5, 4, 3, 2, 1 — then two numbers appear.', 'First team to call the right answer (the host’s chosen operation on both numbers) wins the battle.', 'Bangarang: three battles. 1v1: first to win two. 3 points per battle won. Champion 3 game points, runner-up 2, every other team 1.'],
           pw: ['Ten letters light up, one at a time. Each one starts a hidden word.', 'The describer gives a one-word clue. The guesser names the word.', 'Each letter lasts 10 seconds. Every word guessed is a point.'],
           bmo: ['Teams take turns adding one word to a shared board. Answer on your phone.', 'A word scores its length, plus bonuses: Maverick, Concord and Regen.', 'No time to answer? The turn is skipped and play moves on.'],
-          charades: ['One actor per turn. Act it out — no talking, no spelling, no pointing at objects.', 'Your team shouts guesses. Get it right, tap ✓ and the next word comes up.', (CHA_TIME / 1000) + ' seconds per turn. Every word guessed is a point.']
+          charades: ['One actor per turn. Act it out — no talking, no spelling, no pointing at objects.', 'Your team shouts guesses. Get it right, tap ✓ and the next word comes up.', 'One continuous timer per turn, set by the host (up to 10 minutes). Every word guessed is a point.']
         };
         PARTY_ROUNDS.forEach(function (r) { QR[r.key] = r.rules; });
         if (S.roundType === 'lyrics') return '<div class="sc-intro sc-intro--hold"><p class="sc-intro__r">Round ' + (S.round || 1) + (S.rounds ? ' of ' + S.rounds : '') + ' · Finish The Lyrics</p><h1 class="sc-intro__t">Use Presentation</h1><p class="sc-intro__sub">Interface is getting curated.</p>' + (S.lyr ? '<div class="sc-chips" style="margin-top:5vh"><span class="sc-chip"><i style="background:' + S.lyr.color + '"></i>' + (S.lyr.res != null ? (S.lyr.res ? (S.lyr.pv === 1 ? 'Bonus point · ' : 'Point · ') + esc(S.lyr.res) : 'Nobody got it') : (S.lyr.bonus ? 'Bonus · ' : '') + esc(S.lyr.team) + ' · you’re up') + '</span></div>' : '') + '</div>';
@@ -1183,7 +1183,7 @@ function pqtMain() {
       },
       charades: function () {
         var c = S.cha; if (!c) return '<div class="sc-intro"><p class="sc-intro__r">Charades</p><h1 class="sc-intro__t">Loading…</h1></div>';
-        if (c.phase === 'ready') return '<div class="sc-turn" style="--c:' + c.color + '"><p class="sc-intro__r">Charades</p><h1 class="sc-turn__team"><i></i>' + esc(c.team) + '</h1><p class="sc-turn__sub">Actor, take the host phone. No talking, no spelling, no pointing at objects. ' + (CHA_TIME / 1000) + ' seconds.</p></div>';
+        if (c.phase === 'ready') { var secs = c.secs || 60, dur = secs % 60 === 0 && secs >= 60 ? (secs / 60) + (secs === 60 ? ' minute' : ' minutes') : secs + ' seconds'; return '<div class="sc-turn" style="--c:' + c.color + '"><p class="sc-intro__r">Charades</p><h1 class="sc-turn__team"><i></i>' + esc(c.team) + '</h1><p class="sc-turn__sub">Actor, take the host phone. No talking, no spelling, no pointing at objects. ' + dur + '.</p></div>'; }
         if (c.phase === 'count') return '<div class="pw"><div class="pw-head"><p class="sc-intro__r">Charades</p><span class="pw-team" style="--c:' + c.color + '"><i></i>' + esc(c.team) + '</span></div><div class="pw-count"><span>3</span><span>2</span><span>1</span><span class="is-go">Act!</span></div></div>';
         if (c.phase === 'play') {
           var C = 2 * Math.PI * 46;
@@ -1359,7 +1359,7 @@ function pqtMain() {
     star: { team: 0, preset: 'late-night', bpm: 80, level: 'beginner', bars: 16, seed: 0, phase: 'idle', done: [], score: null, startedAt: 0 },
     qa: { type: '', mode: 'board', idx: 0, clue: 1, revealed: false, mark: '', phase: 'ask' }, qaUsed: {}, qaPos: {},
     wheelTxt: null, wheelLeft: null, bxWins: [], pwTxt: window.PQT_SAMPLE_PW || '', pw: { qi: 0, team: 0, phase: 'idle', cur: 0, res: [], done: [], used: [] },
-    charadesTxt: CHA_DEFAULT, cha: { team: 0, phase: 'idle', curIdx: -1, curWord: '', log: [], got: 0, done: [], bag: [] }
+    charadesTxt: CHA_DEFAULT, cha: { team: 0, phase: 'idle', curIdx: -1, curWord: '', log: [], got: 0, done: [], bag: [], ms: CHA_TIME }
   };
   PARTY_ROUNDS.forEach(function (r) { DEF[r.key + 'Txt'] = ''; });
   var H = store('pqt_host') || JSON.parse(JSON.stringify(DEF));
@@ -2242,13 +2242,14 @@ function pqtMain() {
 
   /* ---------- Charades: one continuous timer per turn; act it out, no talking ---------- */
   var chaT = null;
-  function chaReset() { H.cha = { team: 0, phase: 'idle', curIdx: -1, curWord: '', log: [], got: 0, done: [], bag: [] }; }
+  var CHA_LENGTHS = [[30000, '30s'], [60000, '60s'], [90000, '90s'], [120000, '2m'], [180000, '3m'], [300000, '5m'], [600000, '10m']];
+  function chaReset() { var ms = (H.cha && H.cha.ms) || CHA_TIME; H.cha = { team: 0, phase: 'idle', curIdx: -1, curWord: '', log: [], got: 0, done: [], bag: [], ms: ms }; }
   function chaBag() { var c = H.cha; if (!c.bag || !c.bag.length) c.bag = CHA.length ? shuffle(CHA.map(function (_, i) { return i; })) : []; return c.bag; }
   function chaDraw() { var c = H.cha, bag = chaBag(); if (!bag.length) { c.curIdx = -1; c.curWord = ''; return; } c.curIdx = bag.shift(); c.curWord = CHA[c.curIdx] || ''; }
   function chaPub() {
     var c = H.cha; if (!c || H.roundType !== 'charades') return null;
     var t = H.teams[c.team] || { name: '', color: '#fff' };
-    return { phase: c.phase, team: t.name, color: t.color, got: c.got, n: c.log.length, why: c.why || 'done' };
+    return { phase: c.phase, team: t.name, color: t.color, got: c.got, n: c.log.length, why: c.why || 'done', secs: Math.round((c.ms || CHA_TIME) / 1000) };
   }
   function chaMark(kind) {
     var c = H.cha; if (c.phase !== 'play') return; snap();
@@ -2263,7 +2264,7 @@ function pqtMain() {
     if (c.done.indexOf(c.team) < 0) c.done.push(c.team);
     fx('end'); push(); renderAll();
   }
-  function chaBegin() { var c = H.cha; if (c.phase !== 'count') return; c.phase = 'play'; c.log = []; c.got = 0; chaDraw(); H.timer.total = CHA_TIME; H.timer.remaining = CHA_TIME; H.timer.running = true; H.timer.endsAt = Date.now() + CHA_TIME; push(); renderAll(); }
+  function chaBegin() { var c = H.cha; if (c.phase !== 'count') return; c.phase = 'play'; c.log = []; c.got = 0; chaDraw(); var ms = c.ms || CHA_TIME; H.timer.total = ms; H.timer.remaining = ms; H.timer.running = true; H.timer.endsAt = Date.now() + ms; push(); renderAll(); }
   function chaAct(a) {
     var c = H.cha;
     if (a === 'ready') { snap(); c.phase = 'ready'; H.view = 'charades'; H.timer.running = false; }
@@ -2299,9 +2300,10 @@ function pqtMain() {
       return out;
     }
     out += '<div class="hc-starset"><label><span>Team</span><select class="hc-sel" data-cha-k="team">' + H.teams.map(function (x, i) { return '<option value="' + i + '"' + (i === c.team ? ' selected' : '') + '>' + esc(x.name) + (c.done.indexOf(i) > -1 ? ' · played' : '') + '</option>'; }).join('') + '</select></label></div>';
+    if (c.phase !== 'ready') out += '<div class="hc-wset__t" style="margin:0 0 14px;flex-wrap:wrap"><span>Turn length</span>' + CHA_LENGTHS.map(function (x) { return '<button class="pbtn pbtn--sm' + ((c.ms || CHA_TIME) === x[0] ? ' is-on' : '') + '" data-chatset="' + x[0] + '" type="button">' + x[1] + '</button>'; }).join('') + '</div>';
     out += c.phase === 'ready' && H.view === 'charades'
       ? '<button class="pbtn pbtn--o pbtn--lg pbtn--block" data-cha="start" type="button">Start · 3, 2, 1</button><p class="hc-note">Hand this phone to ' + esc(t.name) + '’s actor — nobody else should see the screen.</p>'
-      : '<button class="pbtn pbtn--o pbtn--lg pbtn--block" data-cha="ready" type="button">Show “' + esc(t.name) + ' up next”</button><p class="hc-note">No talking, no spelling, no pointing at objects. ' + (CHA_TIME / 1000) + ' seconds per turn · 1 point per word acted out correctly.</p>';
+      : '<button class="pbtn pbtn--o pbtn--lg pbtn--block" data-cha="ready" type="button">Show “' + esc(t.name) + ' up next”</button><p class="hc-note">No talking, no spelling, no pointing at objects. ' + Math.round((c.ms || CHA_TIME) / 1000) + ' seconds per turn · 1 point per word acted out correctly.</p>';
     return out;
   }
 
@@ -2815,6 +2817,7 @@ function pqtMain() {
     else if (b.hasAttribute('data-tgo')) { H.timer.running ? timerPause() : timerStart(); }
     else if (b.hasAttribute('data-treset')) timerReset();
     else if (d.tset) timerReset(+d.tset);
+    else if (d.chatset) { snap(); H.cha.ms = +d.chatset; push(); renderAll(); }
     else if (d.tadd) timerAdd(+d.tadd);
     else if (b.hasAttribute('data-addteam')) { if (H.teams.length < MAXT) { snap(); H.teams.push({ name: teamDefault(H.teams.length), color: COLORS[H.teams.length % COLORS.length], score: 0 }); push(); renderTeams(); } }
     else if (b.hasAttribute('data-rmteam')) { if (H.teams.length > 1) { snap(); H.teams.pop(); if (H.words.team >= H.teams.length) H.words.team = 0; push(); renderAll(); } }
