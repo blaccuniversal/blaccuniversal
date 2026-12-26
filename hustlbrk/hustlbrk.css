@@ -37,10 +37,11 @@
 .hb-hero .mk-hero__bg::after{background:
   linear-gradient(90deg,rgba(0,0,0,.8) 0%,rgba(0,0,0,.55) 38%,rgba(0,0,0,.15) 62%,rgba(0,0,0,0) 80%),
   linear-gradient(180deg,rgba(0,0,0,.4) 0%,rgba(0,0,0,.25) 30%,rgba(0,0,0,.65) 70%,#000 100%)}
-.hb-hero .mk-hero__in{gap:6px}
-.hb-hero__name{margin:10px 0 -.32em;font-size:clamp(54px,10vw,136px);font-weight:300;letter-spacing:-.02em;line-height:.9}
+.hb-hero{align-items:flex-end}
+.hb-hero .mk-hero__in{justify-content:flex-start;gap:6px}
+.hb-hero__name{margin:10px 0 -.06em;font-size:clamp(54px,10vw,136px);font-weight:300;letter-spacing:-.02em;line-height:.9}
 .hb-hero__tag{margin:0 0 0;max-width:52em;font-size:clamp(15px,1.4vw,18px);line-height:1.65;color:#cfcfcf}
-.hb-hero__row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:26px}
+.hb-hero__row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:4px}
 
 /* category + gallery tiles — type-only, same device market uses before a store has photos */
 .shop-card__img--sq{aspect-ratio:1}
