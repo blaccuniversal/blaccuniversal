@@ -2,7 +2,7 @@
 :root{
   --bg:#0b0907;--bg2:#120e0a;--bg3:#1a140e;--line:rgba(242,232,216,.12);--line2:rgba(242,232,216,.22);
   --cream:#f2e8d8;--cream2:#cdbfa8;--mute:#8d806c;--brass:#c4894f;--brass2:#e0ae78;--clay:#b5713f;--wood:#6b4026;
-  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:'Open Sans',system-ui,-apple-system,sans-serif;--head:'Tenor Sans',var(--sans);
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:'Open Sans',system-ui,-apple-system,sans-serif;--head:'Josefin Sans',var(--sans);
   --ease:cubic-bezier(.2,.7,.2,1)
 }
 *{box-sizing:border-box}
@@ -21,7 +21,7 @@ em{font-style:normal;color:var(--brass2)}
 /* type */
 .eyebrow{margin:0 0 18px;font-size:11px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--brass)}
 .eyebrow em{font-family:var(--serif);font-size:15px;letter-spacing:.04em;text-transform:none;color:var(--cream2)}
-.h2{margin:0 0 22px;font-family:var(--head);font-weight:400;font-size:clamp(34px,5vw,60px);line-height:1.12;letter-spacing:-.005em;text-wrap:balance}
+.h2{margin:0 0 22px;font-family:var(--head);font-weight:400;font-size:clamp(34px,5vw,60px);line-height:1.14;letter-spacing:0;text-wrap:balance}
 .h2 em{font-weight:400}
 .lead{margin:0 0 28px;font-size:clamp(15px,1.4vw,17px);line-height:1.75;color:var(--cream2);max-width:34em;text-wrap:pretty}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
