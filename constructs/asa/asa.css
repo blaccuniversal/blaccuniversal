@@ -1,8 +1,13 @@
 /* ÀṢÀ Bar & Kitchen · concept by BLACC Universal */
+@font-face{
+  font-family:'CS Mordica Demo';
+  src:url('/constructs/asa/fonts/CSMordicaDemo.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap
+}
 :root{
   --bg:#0b0907;--bg2:#120e0a;--bg3:#1a140e;--line:rgba(242,232,216,.12);--line2:rgba(242,232,216,.22);
   --cream:#f2e8d8;--cream2:#cdbfa8;--mute:#8d806c;--brass:#c4894f;--brass2:#e0ae78;--clay:#b5713f;--wood:#6b4026;
-  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:'Open Sans',system-ui,-apple-system,sans-serif;--head:'Josefin Sans',var(--sans);
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:'Open Sans',system-ui,-apple-system,sans-serif;--head:'CS Mordica Demo',var(--sans);
   --ease:cubic-bezier(.2,.7,.2,1)
 }
 *{box-sizing:border-box}
