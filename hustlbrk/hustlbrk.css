@@ -5,6 +5,9 @@
    don't already cover lives here: the demo banner, the calendar, event
    status badges, the registration stepper and the gallery lightbox. */
 
+/* HUSTLBRK headings: Garamond, scoped to this module only (site-wide .h-section/.mk-hero__name stay Open Sans elsewhere) */
+.hb .h-section,.hb .mk-hero__name,.hb .inv-gate h1,.hb .inv-doc h2,.hb .ct-tool h1{font-family:'EB Garamond',Georgia,'Times New Roman',serif}
+
 /* push the fixed topbar below the sticky demo banner, scoped to this module only */
 .hb .page{position:relative}
 .demo-banner{background:#0b0b0b;border-bottom:1px solid #2a2a2a;color:#9a9a9a;font-size:13.5px;text-align:center;padding:11px 16px;line-height:1.5}
