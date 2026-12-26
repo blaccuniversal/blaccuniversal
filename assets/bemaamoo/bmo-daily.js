@@ -82,6 +82,19 @@
     dict.catch(function () { dict = null; });
     return dict;
   }
+  // The "possible words" ceiling for today's word: how many dictionary words its letters can spell,
+  // excluding the full word itself. Computed once per day (it only depends on the dictionary and
+  // today's word, not on what's been found so far) and cached on st so the live progress bar and the
+  // result screen never redo the ~170k-word walk more than once.
+  function ensureAll() {
+    if (st.all != null) return Promise.resolve(st);
+    return dictP().then(function (D) {
+      var c = counts(base), all = 0, maxp = WORD_MULT * B.tri(base.length);
+      D.full.forEach(function (w) { if (w.length >= MIN && w.length < base.length && canMake(w, c)) { all++; maxp += B.tri(w.length); } });
+      st.max = maxp; st.all = all; put(st);
+      return st;
+    }, function () { return st; });
+  }
 
   /* ---------- paint ---------- */
   function msg(t, bad) { el.msg.textContent = t || ''; el.msg.classList.toggle('is-bad', !!bad); }
@@ -121,8 +134,17 @@
       '<button type="button" class="pchip pchip--part" data-d="perks"><span class="c-acc">Regen</span><b>' + fmt(T.acc) + '</b></button>' +
       '<button type="button" class="pchip pchip--part" data-d="perks"><span class="c-key">Keystone</span><b>' + fmt(T.key) + '</b></button>';
   }
+  function paintProgress() {
+    if (!el.prog) return;
+    if (st.all == null) { el.prog.hidden = true; return; }
+    var n = entries(st).filter(function (e) { return !e.x; }).length;
+    var p = st.all ? Math.min(100, n / st.all * 100) : 0;
+    el.prog.hidden = false;
+    el.progFill.style.width = p + '%';
+    el.progPct.textContent = Math.round(p) + '%';
+  }
   function paintFound() {
-    strip(); board(el.board);
+    strip(); board(el.board); paintProgress();
     el.undo.hidden = !entries(st).length;
     requestAnimationFrame(function () { el.board.scrollTop = el.board.scrollHeight; });
   }
@@ -211,6 +233,7 @@
     el.inp.value = ''; msg('');
     paintTiles(); paintFound();
     dictP().catch(function () { msg('Couldn’t load the dictionary. Check your connection.', true); });
+    ensureAll().then(paintProgress);   // reveals/fills the live progress bar once the word-count ceiling is known
   }
   function begin() {
     var n = (el.name.value || '').trim().replace(/\s+/g, ' ').slice(0, 18);
@@ -368,14 +391,10 @@
     }
     rows(st.all);
     lbLoad(S);
-    dictP().then(function (D) {
-      // st.max is a ceiling (max points obtainable from words alone, daily word included at its best
-      // multiplier) used only for the "out of a possible X" share text below — it's never added to or
-      // reconciled against the actual score, so it can't cause the final-score figures to disagree.
-      var c = counts(base), all = 0, maxp = WORD_MULT * B.tri(base.length);
-      D.full.forEach(function (w) { if (w.length >= MIN && w.length < base.length && canMake(w, c)) { all++; maxp += B.tri(w.length); } });
-      st.max = maxp; st.all = all; rows(all);
-    }, function () {});
+    // st.max is a ceiling (max points obtainable from words alone, daily word included at its best
+    // multiplier) used only for the "out of a possible X" share text below — it's never added to or
+    // reconciled against the actual score, so it can't cause the final-score figures to disagree.
+    ensureAll().then(function () { rows(st.all); });
     tick();
   }
   var tmr2 = 0;
@@ -472,7 +491,7 @@
   /* ---------- wire ---------- */
   function init(e) {
     env = e;
-    el = { pre: $('[data-d-pre]'), game: $('[data-d-game]'), strip: $('[data-d-strip]'), feed: $('[data-d-feed]'), start: $('[data-d-start]'), name: $('[data-d-name]'), timer: $('[data-d-timer]'), board: $('[data-d-board]'), undo: $('[data-d-undo]'), play: $('[data-d-play]'), res: $('[data-d-res]'), tiles: $('[data-d-tiles]'), inp: $('[data-d-in]'), msg: $('[data-d-msg]'), list: $('[data-d-list]'), pts: $('[data-d-pts]'), cnt: $('[data-d-cnt]'), empty: $('[data-d-empty]'), fin: $('[data-d-fin]') };
+    el = { pre: $('[data-d-pre]'), game: $('[data-d-game]'), strip: $('[data-d-strip]'), feed: $('[data-d-feed]'), start: $('[data-d-start]'), name: $('[data-d-name]'), timer: $('[data-d-timer]'), board: $('[data-d-board]'), undo: $('[data-d-undo]'), play: $('[data-d-play]'), res: $('[data-d-res]'), tiles: $('[data-d-tiles]'), inp: $('[data-d-in]'), msg: $('[data-d-msg]'), list: $('[data-d-list]'), pts: $('[data-d-pts]'), cnt: $('[data-d-cnt]'), empty: $('[data-d-empty]'), fin: $('[data-d-fin]'), prog: $('[data-d-prog]'), progFill: $('[data-d-progfill]'), progPct: $('[data-d-progpct]') };
     $('[data-scr="daily"]').addEventListener('click', function (ev) {
       var t = ev.target.closest('[data-d]'); if (!t) { var q = ev.target.closest('.dtile'); if (q) { el.inp.value += q.getAttribute('data-l'); paintTiles(); } return; }
       var a = t.getAttribute('data-d');

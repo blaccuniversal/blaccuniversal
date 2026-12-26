@@ -158,6 +158,14 @@ svg{display:block}
 
 /* player strip */
 .pstrip{display:flex;gap:6px;overflow-x:auto;padding:10px clamp(10px,2vw,24px);scrollbar-width:none;flex:none;border-bottom:1px solid #111}
+.dprog__row{display:flex;align-items:center;gap:8px;flex:none;margin:0 clamp(10px,2vw,24px) 10px}
+.dprog{position:relative;flex:1;height:10px;border-radius:999px;background:#151515;border:1px solid #232323;overflow:hidden}
+.dprog__fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--mav),var(--acc),var(--con),var(--key));background-size:300% 100%;transition:width .45s cubic-bezier(.22,.9,.3,1);box-shadow:0 0 10px -1px rgba(255,255,255,.35);animation:dprog-flow 3.5s linear infinite}
+.dprog__fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);width:40%;animation:dprog-shine 1.8s ease-in-out infinite}
+.dprog__pct{flex:none;min-width:34px;text-align:right;font-size:11px;font-weight:800;letter-spacing:.01em;color:#9a9a9a;font-variant-numeric:tabular-nums}
+@keyframes dprog-flow{0%{background-position:0% 0}100%{background-position:300% 0}}
+@keyframes dprog-shine{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+@media (prefers-reduced-motion:reduce){.dprog__fill,.dprog__fill::after{animation:none}}
 .pstrip::-webkit-scrollbar{display:none}
 .pchip{display:flex;align-items:center;gap:8px;flex:none;min-height:40px;padding:0 12px;border:1px solid var(--bd);border-radius:2px;background:#060606;transition:border-color .2s,background .2s}
 .pchip i{width:8px;height:8px;border-radius:50%;flex:none}
