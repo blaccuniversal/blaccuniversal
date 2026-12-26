@@ -6,7 +6,7 @@
    status badges, the registration stepper and the gallery lightbox. */
 
 /* HUSTLBRK headings: Garamond, scoped to this module only (site-wide .h-section/.mk-hero__name stay Open Sans elsewhere) */
-.hb .h-section,.hb .mk-hero__name,.hb .inv-gate h1,.hb .inv-doc h2,.hb .ct-tool h1{font-family:'EB Garamond',Georgia,'Times New Roman',serif}
+.hb .h-section,.hb .mk-hero__name,.hb .inv-gate h1,.hb .inv-doc h2,.hb .ct-tool h1,.hb-hero__name{font-family:'EB Garamond',Georgia,'Times New Roman',serif}
 
 /* push the fixed topbar below the sticky demo banner, scoped to this module only */
 .hb .page{position:relative}
