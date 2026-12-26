@@ -8,6 +8,10 @@
 
   function $(s, r) { return (r || document).querySelector(s); }
   function pct(n, all) { return all ? (n / all * 100).toFixed(1) : '0.0'; }
+  // Last line of defense for every number shown on screen, in the share image and on the leaderboard:
+  // whatever produced it, a non-finite value (NaN/undefined/Infinity, e.g. from a corrupted old save)
+  // renders as 0, never as "NaN" or a garbled string.
+  function fmt(n) { n = Number(n); return (isFinite(n) ? n : 0).toLocaleString('en'); }
   function dayNo() { return Math.floor((Date.now() + 3600000) / 86400000); }   // Lagos (UTC+1) midnight
   function num() { return today - START + 1; }
   function wordFor(n) { return W.length ? W[((n - 1) % W.length + W.length) % W.length] : 'TARNATION'; }
@@ -24,7 +28,18 @@
       delete s.found;
     }
     if (!s.done && !s.t0 && B.round(s.g).entries.length) { s.t0 = Date.now(); put(s); }   // game begun before the timer existed
-    B.round(s.g).entries.forEach(function (e) { if (e.x && e.base === B.tri(e.w.length) * 2) { e.base = B.tri(e.w.length) * 3; e.total = e.base + e.mav + e.con + e.acc + e.key; } });   // older saves used x2
+    // Sanitize every entry on load: a save made before a scoring field existed (acc/Regen, key/Keystone)
+    // has that property missing entirely, and `undefined` added to a running total turns it into NaN —
+    // the "scored NaN out of a possible NaN" bug. Default every numeric field to 0 and recompute the
+    // total from the (now safe) parts, for every entry, every time — not just the known x2-era ones.
+    var numChanged = false;
+    B.round(s.g).entries.forEach(function (e) {
+      e.base = e.base || 0; e.mav = e.mav || 0; e.con = e.con || 0; e.acc = e.acc || 0; e.key = e.key || 0;
+      if (e.x && e.base === B.tri(e.w.length) * 2) { e.base = B.tri(e.w.length) * 3; }   // older saves used x2
+      var t = e.base + e.mav + e.con + e.acc + e.key;
+      if (t !== e.total) { e.total = t; numChanged = true; }
+    });
+    if (numChanged) put(s);   // persist the repaired entries so this only has to run once per save
     return s;
   }
   // second copy of "already started today", kept outside the main save (cookie + separate key),
@@ -100,11 +115,11 @@
   }
   function strip() {
     var T = B.tally(st.g)[0];
-    el.strip.innerHTML = '<div class="pchip is-on"><span>Score</span><b>' + T.total.toLocaleString('en') + '</b></div>' +
-      '<button type="button" class="pchip pchip--part" data-d="perks"><span class="c-mav">Maverick</span><b>' + T.mav.toLocaleString('en') + '</b></button>' +
-      '<button type="button" class="pchip pchip--part" data-d="perks"><span class="c-con">Concord</span><b>' + T.con.toLocaleString('en') + '</b></button>' +
-      '<button type="button" class="pchip pchip--part" data-d="perks"><span class="c-acc">Regen</span><b>' + T.acc.toLocaleString('en') + '</b></button>' +
-      '<button type="button" class="pchip pchip--part" data-d="perks"><span class="c-key">Keystone</span><b>' + T.key.toLocaleString('en') + '</b></button>';
+    el.strip.innerHTML = '<div class="pchip is-on"><span>Score</span><b>' + fmt(T.total) + '</b></div>' +
+      '<button type="button" class="pchip pchip--part" data-d="perks"><span class="c-mav">Maverick</span><b>' + fmt(T.mav) + '</b></button>' +
+      '<button type="button" class="pchip pchip--part" data-d="perks"><span class="c-con">Concord</span><b>' + fmt(T.con) + '</b></button>' +
+      '<button type="button" class="pchip pchip--part" data-d="perks"><span class="c-acc">Regen</span><b>' + fmt(T.acc) + '</b></button>' +
+      '<button type="button" class="pchip pchip--part" data-d="perks"><span class="c-key">Keystone</span><b>' + fmt(T.key) + '</b></button>';
   }
   function paintFound() {
     strip(); board(el.board);
@@ -162,7 +177,7 @@
     var b = $('[data-daily-btn]'); if (!b) return;
     today = dayNo(); var s = mine();
     var sub = $('[data-daily-sub]');
-    if (s.done) sub.textContent = 'Done today · ' + total(s).toLocaleString('en') + ' pts';
+    if (s.done) sub.textContent = 'Done today · ' + fmt(total(s)) + ' pts';
     else if (s.t0) sub.textContent = 'In progress';
     else sub.textContent = 'New word today';
   }
@@ -310,7 +325,7 @@
   }
   function lbPost(S) {
     if (!lbOn() || st.posted) return Promise.resolve();
-    var body = { day: num(), device: devId(), name: String(st.name || 'Player').slice(0, 18), score: S.T.total, words: S.E.length, perks: S.perks, found: !!S.found, found_bonus: !!S.foundBonus };
+    var body = { day: num(), device: devId(), name: String(st.name || 'Player').slice(0, 18), score: isFinite(S.T.total) ? S.T.total : 0, words: S.E.length, perks: S.perks, found: !!S.found, found_bonus: !!S.foundBonus };
     var h = lbHead(); h.Prefer = 'return=minimal';
     return fetch(lbUrl(), { method: 'POST', headers: h, body: JSON.stringify(body) }).then(function (r) {
       if (r.ok || r.status === 409) { st.posted = true; put(st); }
@@ -322,7 +337,7 @@
     if (!rows || !rows.length) { box.innerHTML = '<p class="sum__d">Today’s leaderboard</p><p class="dlb__e">No scores yet. You’re first.</p>'; box.hidden = false; return; }
     box.innerHTML = '<p class="sum__d">Today’s leaderboard</p><ol class="dlb">' + rows.map(function (r, i) {
       var tag = r.found ? (r.found_bonus ? '<em title="Found the word in the first ' + WORD_WINDOW + ' entries">' + WORD_MULT + '×</em>' : '<em title="Found the word">Found</em>') : '';
-      return '<li class="' + (r.name === (st.name || 'Player') && r.score === T.total ? 'is-me' : '') + '"><i>' + (i + 1) + '</i><span>' + esc(r.name) + (tag ? ' ' + tag : '') + '</span><b>' + Number(r.score).toLocaleString('en') + '</b></li>';
+      return '<li class="' + (r.name === (st.name || 'Player') && r.score === T.total ? 'is-me' : '') + '"><i>' + (i + 1) + '</i><span>' + esc(r.name) + (tag ? ' ' + tag : '') + '</span><b>' + fmt(Number(r.score)) + '</b></li>';
     }).join('') + '</ol>';
     box.hidden = false;
   }
@@ -337,17 +352,17 @@
   function paintResult() {
     var a = load(); st = mine();
     var S = stats(), T = S.T, n = S.sub.length, sk = streak();
-    $('[data-d-score]').textContent = T.total.toLocaleString('en');
+    $('[data-d-score]').textContent = fmt(T.total);
     $('[data-d-who]').textContent = 'Daily #' + num() + ' · Result';
     $('[data-d-meta]').textContent = sk > 1 ? sk + '-day streak' : '';
     function rows(all) {
       var parts = [['W', T.base, ''], ['M', T.mav, 'c-mav'], ['C', T.con, 'c-con'], ['R', T.acc, 'c-acc'], ['K', T.key, 'c-key']];
-      var row = '<div class="dpl"><div class="dpl__top"><b>' + esc(st.name || 'Player') + '</b><span>' + T.total.toLocaleString('en') + '</span></div><div class="dpl__parts">' + parts.map(function (x) { return '<span class="' + x[2] + '"><small>' + x[0] + '</small>' + x[1].toLocaleString('en') + '</span>'; }).join('') + '</div></div>';
+      var row = '<div class="dpl"><div class="dpl__top"><b>' + esc(st.name || 'Player') + '</b><span>' + fmt(T.total) + '</span></div><div class="dpl__parts">' + parts.map(function (x) { return '<span class="' + x[2] + '"><small>' + x[0] + '</small>' + fmt(x[1]) + '</span>'; }).join('') + '</div></div>';
       // Base word points + bonus points from perks always equals the final score (T.total): both
       // come straight from the same B.tally() call that produced every other figure on this screen,
       // so nothing here is computed separately from the real scoring transactions.
-      var r = [['Unique words found', all ? n + ' of ' + all + ' · ' + pct(n, all) + '%' : String(n)], ['Total possible words', all ? String(all) : '…'], ['Base word points', T.base.toLocaleString('en')],
-        ['Perks activated', String(S.perks)], ['Bonus points from perks', S.perkPts.toLocaleString('en')],
+      var r = [['Unique words found', all ? n + ' of ' + all + ' · ' + pct(n, all) + '%' : String(n)], ['Total possible words', all ? String(all) : '…'], ['Base word points', fmt(T.base)],
+        ['Perks activated', String(S.perks)], ['Bonus points from perks', fmt(S.perkPts)],
         ['Daily word', S.found ? (S.foundBonus ? 'Found · ' + WORD_MULT + '× multiplier' : 'Found') : 'Not found']];
       $('[data-d-sum]').innerHTML = row + '<p class="sum__d">Today’s challenge</p><div class="sum sum--rounds">' + r.map(function (x, i) { return '<div class="sum__rr' + (i === 5 && S.found ? ' is-x' : '') + '"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div>';
     }
@@ -393,8 +408,8 @@
     var S = stats(), T = S.T, W = 1284, FONT = '-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif';
     var EM = '#6ee7b7', gold = css('--mav', '#ffd23f'), blue = css('--con', '#4aa8ff'), purple = css('--acc', '#b48cff'), key = css('--key', '#ff6a4d');
     var n = S.sub.length;
-    var rows = [['Unique words found', st.all ? n + ' of ' + st.all + ' · ' + pct(n, st.all) + '%' : String(n)], ['Total possible words', st.all ? String(st.all) : '-'], ['Base word points', T.base.toLocaleString('en')],
-      ['Perks activated', String(S.perks)], ['Bonus points from perks', S.perkPts.toLocaleString('en')], ['Daily word', S.found ? (S.foundBonus ? 'Found · ' + WORD_MULT + '× multiplier' : 'Found') : 'Not found']];
+    var rows = [['Unique words found', st.all ? n + ' of ' + st.all + ' · ' + pct(n, st.all) + '%' : String(n)], ['Total possible words', st.all ? String(st.all) : '-'], ['Base word points', fmt(T.base)],
+      ['Perks activated', String(S.perks)], ['Bonus points from perks', fmt(S.perkPts)], ['Daily word', S.found ? (S.foundBonus ? 'Found · ' + WORD_MULT + '× multiplier' : 'Found') : 'Not found']];
     var cx = 65, cw = 1153, L = 119, R = 1166, top = 62, pitch = 129;
     var firstDiv = 763, lastDiv = firstDiv + rows.length * pitch, capY = lastDiv + 82, urlY = capY + 66, cardB = urlY + 70, H = cardB + 62;
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d');
@@ -404,16 +419,16 @@
     function line(y) { c.strokeStyle = '#1f1f1f'; c.lineWidth = 2; c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); }
     c.textAlign = 'center'; c.fillStyle = '#9a9a9a'; c.font = '600 35px ' + FONT; try { c.letterSpacing = '8px'; } catch (e) {}
     c.fillText(('Daily #' + num() + ' · Result').toUpperCase(), W / 2 + 4, 157); try { c.letterSpacing = '0px'; } catch (e) {}
-    c.fillStyle = '#fff'; c.font = '800 84px ' + FONT; c.fillText(T.total.toLocaleString('en') + ' points', W / 2, 240);
+    c.fillStyle = '#fff'; c.font = '800 84px ' + FONT; c.fillText(fmt(T.total) + ' points', W / 2, 240);
     line(365);
     c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = '700 58px ' + FONT; c.fillText(st.name || 'Player', L, 463);
-    c.textAlign = 'right'; c.font = '800 76px ' + FONT; c.fillText(T.total.toLocaleString('en'), R, 463);
+    c.textAlign = 'right'; c.font = '800 76px ' + FONT; c.fillText(fmt(T.total), R, 463);
     var parts = [['W', T.base, '#fff'], ['M', T.mav, gold], ['C', T.con, blue], ['R', T.acc, purple], ['K', T.key, key]]; c.textAlign = 'left';
-    var ws = parts.map(function (t) { c.font = '700 31px ' + FONT; var a1 = c.measureText(t[0]).width + 14; c.font = '700 50px ' + FONT; return a1 + c.measureText(t[1].toLocaleString('en')).width; });
+    var ws = parts.map(function (t) { c.font = '700 31px ' + FONT; var a1 = c.measureText(t[0]).width + 14; c.font = '700 50px ' + FONT; return a1 + c.measureText(fmt(t[1])).width; });
     var gap = ((R - L) - ws.reduce(function (a2, b2) { return a2 + b2; }, 0)) / (parts.length - 1), x = L;
     parts.forEach(function (t, i) {
       c.fillStyle = '#7a7a7a'; c.font = '700 31px ' + FONT; c.fillText(t[0], x, 582); var lw = c.measureText(t[0]).width + 14;
-      c.fillStyle = t[2]; c.font = '700 50px ' + FONT; c.fillText(t[1].toLocaleString('en'), x + lw, 580); x += ws[i] + gap;
+      c.fillStyle = t[2]; c.font = '700 50px ' + FONT; c.fillText(fmt(t[1]), x + lw, 580); x += ws[i] + gap;
     });
     line(652);
     c.fillStyle = '#6f6f6f'; c.font = '500 36px ' + FONT; c.fillText('Today’s challenge', L, 722);
@@ -432,8 +447,8 @@
     // st.max is a words-only ceiling (see the comment above sheetImage) — it doesn't count Maverick,
     // Concord, Regen or Keystone points, so a perk-heavy score can genuinely beat it. Only quote it
     // when the real score still fits under it, so the caption never claims more than "a possible".
-    var cap = (st.max && T.total <= st.max) ? (' out of a possible ' + st.max.toLocaleString('en')) : '';
-    return 'Bemaamoo Daily Challenge #' + num() + '\n\nI scored ' + T.total.toLocaleString('en') + cap + '.\n\nCan you beat my score, and win the day?\nPlay here: blaccuniversal.com/bemaamoo';
+    var cap = (st.max && T.total <= st.max) ? (' out of a possible ' + fmt(st.max)) : '';
+    return 'Bemaamoo Daily Challenge #' + num() + '\n\nI scored ' + fmt(T.total) + cap + '.\n\nCan you beat my score, and win the day?\nPlay here: blaccuniversal.com/bemaamoo';
   }
   function share() {
     var b = $('[data-d-share] span');

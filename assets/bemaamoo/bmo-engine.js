@@ -267,10 +267,13 @@
     var t = G.players.map(function (p) { return { id: p.id, name: p.name, base: 0, mav: 0, con: 0, acc: 0, key: 0, total: 0, words: 0, mavs: 0, cons: 0, keys: 0 }; });
     var rounds = onlyRound ? [onlyRound] : G.rounds;
     rounds.forEach(function (R) {
-      (R.gaps || []).forEach(function (g) { var s = g.claim && t[g.claim.p]; if (!s) return; s.base += g.claim.pts; s.total += g.claim.pts; s.words++; s.claims = (s.claims || 0) + 1; });
+      (R.gaps || []).forEach(function (g) { var s = g.claim && t[g.claim.p]; if (!s) return; var pts = g.claim.pts || 0; s.base += pts; s.total += pts; s.words++; s.claims = (s.claims || 0) + 1; });
       R.entries.forEach(function (e) {
         var s = t[e.p]; if (!s) return;
-        s.base += e.base; s.mav += e.mav; s.con += e.con; s.acc += e.acc || 0; s.key += e.key; s.total += e.total; s.words++;
+        // `|| 0` on every field: an entry loaded from a save made before a field existed (e.g. acc/Regen,
+        // key/Keystone) has that property missing (undefined), and undefined + anything is NaN — this
+        // guards the tally itself so a stale save can never poison a live total again.
+        s.base += e.base || 0; s.mav += e.mav || 0; s.con += e.con || 0; s.acc += e.acc || 0; s.key += e.key || 0; s.total += e.total || 0; s.words++;
         s.mavs += e.mavs.length; if (e.con) s.cons++; if (e.key) s.keys++;
       });
     });
