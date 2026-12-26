@@ -2,7 +2,7 @@
 :root{
   --bg:#0b0907;--bg2:#120e0a;--bg3:#1a140e;--line:rgba(242,232,216,.12);--line2:rgba(242,232,216,.22);
   --cream:#f2e8d8;--cream2:#cdbfa8;--mute:#8d806c;--brass:#c4894f;--brass2:#e0ae78;--clay:#b5713f;--wood:#6b4026;
-  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:'Open Sans',system-ui,-apple-system,sans-serif;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:'Open Sans',system-ui,-apple-system,sans-serif;--head:'Tenor Sans',var(--sans);
   --ease:cubic-bezier(.2,.7,.2,1)
 }
 *{box-sizing:border-box}
@@ -16,12 +16,12 @@ button{background:none;border:0;padding:0;cursor:pointer}
 [hidden]{display:none!important}
 :focus-visible{outline:1px solid var(--brass2);outline-offset:4px}
 .wrap{width:100%;max-width:1240px;margin:0 auto;padding-left:clamp(20px,5vw,48px);padding-right:clamp(20px,5vw,48px)}
-em{font-style:italic;color:var(--brass2)}
+em{font-style:normal;color:var(--brass2)}
 
 /* type */
 .eyebrow{margin:0 0 18px;font-size:11px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--brass)}
 .eyebrow em{font-family:var(--serif);font-size:15px;letter-spacing:.04em;text-transform:none;color:var(--cream2)}
-.h2{margin:0 0 22px;font-family:var(--serif);font-weight:500;font-size:clamp(36px,5.2vw,64px);line-height:1.04;letter-spacing:-.01em;text-wrap:balance}
+.h2{margin:0 0 22px;font-family:var(--head);font-weight:400;font-size:clamp(34px,5vw,60px);line-height:1.12;letter-spacing:-.005em;text-wrap:balance}
 .h2 em{font-weight:400}
 .lead{margin:0 0 28px;font-size:clamp(15px,1.4vw,17px);line-height:1.75;color:var(--cream2);max-width:34em;text-wrap:pretty}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
@@ -73,7 +73,7 @@ em{font-style:italic;color:var(--brass2)}
 .hero .eyebrow{color:var(--brass2);text-shadow:0 1px 12px rgba(0,0,0,.6)}
 .hero__t{margin:0 0 0 -.4%}
 .hero__sub{margin:14px 0 0;font-size:clamp(11px,1.1vw,13px);font-weight:600;letter-spacing:.6em;text-transform:uppercase;color:var(--cream2)}
-.hero__line{margin:26px 0 30px;font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.4vw,30px);color:var(--brass2)}
+.hero__line{margin:26px 0 30px;font-family:var(--serif);font-style:normal;font-size:clamp(22px,2.4vw,30px);color:var(--brass2)}
 .hero__hours{position:absolute;right:clamp(20px,5vw,48px);bottom:clamp(28px,5vh,44px);margin:0;display:flex;align-items:center;gap:10px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--cream2)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--brass);box-shadow:0 0 0 0 rgba(201,161,74,.6);animation:pulse 2.4s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(201,161,74,0)}100%{box-shadow:0 0 0 0 rgba(201,161,74,0)}}
@@ -153,7 +153,7 @@ em{font-style:italic;color:var(--brass2)}
 .mgrp{margin-bottom:48px}
 .mgrp__t{display:flex;align-items:center;gap:16px;margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--brass2)}
 .mgrp__t::after{content:"";flex:1;height:1px;background:var(--line)}
-.mgrp__n{margin:4px 0 6px;font-family:var(--serif);font-style:italic;font-size:18px;color:var(--cream2)}
+.mgrp__n{margin:4px 0 6px;font-family:var(--serif);font-style:normal;font-size:18px;color:var(--cream2)}
 .dishes span{white-space:nowrap}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr);gap:0 64px}
 @media (min-width:760px){.mrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -218,7 +218,7 @@ em{font-style:italic;color:var(--brass2)}
 /* chinese banner */
 .mban{position:relative;margin:0 0 44px;aspect-ratio:21/9;overflow:hidden;border-radius:2px;background:var(--bg3)}
 .mban img{width:100%;height:100%;object-fit:cover;object-position:50% 82%}
-.mban figcaption{position:absolute;left:20px;bottom:18px;font-family:var(--serif);font-style:italic;font-size:24px;color:var(--cream);text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.mban figcaption{position:absolute;left:20px;bottom:18px;font-family:var(--serif);font-style:normal;font-size:24px;color:var(--cream);text-shadow:0 2px 14px rgba(0,0,0,.6)}
 @media (max-width:700px){.mban{aspect-ratio:4/3}}
 
 /* visit */
