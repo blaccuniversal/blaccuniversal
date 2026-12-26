@@ -920,16 +920,18 @@ function pqtMain() {
 
     /* link */
     var bc = null, peer = null, idTries = 0, sinks = [], mq = null, mqOn = false, lastSeq = 0, seenFx = [];
-    var pictStrokes = [], pictCur = null;
+    var pictStrokeMap = {}, pictStrokeOrder = [], pictEpoch = -1;
     function pictCtx() { var cv = document.querySelector('[data-pcanvas]'); return cv ? cv.getContext('2d') : null; }
+    function pictResetStrokes() { pictStrokeMap = {}; pictStrokeOrder = []; }
     function pictRedraw() {
       var ctx = pictCtx(); if (!ctx) return;
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#fff';
-      pictStrokes.concat(pictCur ? [pictCur] : []).forEach(function (s) {
-        if (!s || s.length < 2) return;
-        ctx.beginPath(); ctx.moveTo(s[0][0], s[0][1]);
-        for (var i = 1; i < s.length; i++) ctx.lineTo(s[i][0], s[i][1]);
+      pictStrokeOrder.forEach(function (sid) {
+        var pts = (pictStrokeMap[sid] || []).slice().sort(function (a, b) { return a[0] - b[0]; });
+        if (pts.length < 2) return;
+        ctx.beginPath(); ctx.moveTo(pts[0][1], pts[0][2]);
+        for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][1], pts[i][2]);
         ctx.stroke();
       });
     }
@@ -945,16 +947,13 @@ function pqtMain() {
         if (m.id) { if (seenFx.indexOf(m.id) > -1) return; seenFx.push(m.id); if (seenFx.length > 60) seenFx.shift(); } if (m.fx === 'splash') { showSplash(m.text, m.sub); FX.ding(); return; } if (FX[m.fx]) FX[m.fx](); if (m.fx === 'buzz' && m.bigX) bigX(); }
       else if (m.t === 'ping') reply({ t: 'ack' });
       else if (m.t === 'draw') {
-        if (m.op === 'clear') { pictStrokes = []; pictCur = null; pictRedraw(); }
-        else if (m.op === 'undo') { pictStrokes.pop(); pictCur = null; pictRedraw(); }
-        else if (m.op === 'start') { pictCur = [[m.x, m.y]]; }
-        else if (m.op === 'pt') {
-          if (!pictCur) pictCur = [[m.x, m.y]];
-          var ctx = pictCtx();
-          if (ctx && pictCur.length) { var p0 = pictCur[pictCur.length - 1]; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(m.x, m.y); ctx.stroke(); }
-          pictCur.push([m.x, m.y]);
-        }
-        else if (m.op === 'end') { if (pictCur && pictCur.length > 1) pictStrokes.push(pictCur); pictCur = null; }
+        if (pictEpoch === -1 && m.ep != null) pictEpoch = m.ep;
+        if (m.op === 'clear') { pictEpoch = m.ep != null ? m.ep : pictEpoch + 1; pictResetStrokes(); pictRedraw(); }
+        else if (m.ep !== pictEpoch) { /* stray message from a stale word/epoch — ignore */ }
+        else if (m.op === 'undo') { if (m.sid != null) { delete pictStrokeMap[m.sid]; var oi = pictStrokeOrder.indexOf(m.sid); if (oi > -1) pictStrokeOrder.splice(oi, 1); } pictRedraw(); }
+        else if (m.op === 'start') { if (!pictStrokeMap[m.sid]) { pictStrokeMap[m.sid] = []; pictStrokeOrder.push(m.sid); } pictStrokeMap[m.sid].push([m.seq || 0, m.x, m.y]); pictRedraw(); }
+        else if (m.op === 'pt') { if (!pictStrokeMap[m.sid]) { pictStrokeMap[m.sid] = []; pictStrokeOrder.push(m.sid); } pictStrokeMap[m.sid].push([m.seq || 0, m.x, m.y]); pictRedraw(); }
+        else if (m.op === 'end') { /* strokes are already committed incrementally above */ }
       }
     }
     function startMQ() {
@@ -1227,7 +1226,7 @@ function pqtMain() {
         if (c.phase === 'ready') { var secs = c.secs || 60, dur = secs % 60 === 0 && secs >= 60 ? (secs / 60) + (secs === 60 ? ' minute' : ' minutes') : secs + ' seconds'; return '<div class="sc-turn" style="--c:' + c.color + '"><p class="sc-intro__r">Pictionary</p><h1 class="sc-turn__team"><i></i>' + esc(c.team) + '</h1><p class="sc-turn__sub">Artist, take the host phone. No talking, no letters, no numbers, no gestures — only drawing. ' + dur + '.</p></div>'; }
         if (c.phase === 'count') return '<div class="pw"><div class="pw-head"><p class="sc-intro__r">Pictionary</p><span class="pw-team" style="--c:' + c.color + '"><i></i>' + esc(c.team) + '</span></div><div class="pw-count"><span>3</span><span>2</span><span>1</span><span class="is-go">Draw!</span></div></div>';
         if (c.phase === 'play') {
-          pictStrokes = []; pictCur = null;
+          pictResetStrokes();
           return '<div class="sc-pict"><div class="sc-pict__top"><div class="sc-pict__who"><i style="background:' + c.color + '"></i><b>' + esc(c.team) + '</b></div><div class="sc-pict__stat"><div><b>' + c.got + '</b><span>Correct</span></div><div><b>' + Math.max(0, c.n - c.got) + '</b><span>Passed</span></div></div><div class="sc-pict__timer" data-ringnum>' + fmtT(timerRun ? timerEnd - Date.now() : timerLeft) + '</div></div><div class="sc-pict__canvas"><canvas data-pcanvas width="800" height="600"></canvas></div></div>';
         }
         return '<div class="sc-turn" style="--c:' + c.color + '"><p class="sc-intro__r">' + (c.why === 'ended' ? 'Turn ended' : 'Time’s up') + '</p><h1 class="sc-turn__team"><i></i>' + esc(c.team) + '</h1><div class="sc-tally sc-tally--big"><div class="card card--o"><b>+' + c.got + '</b><span>Points this turn</span></div></div></div>';
@@ -2355,6 +2354,7 @@ function pqtMain() {
   /* ---------- Pictionary: drawer sketches on this phone, strokes stream live to the screen ---------- */
   var pictT = null;
   var hostStrokes = [], hostCur = null, hostDrawing = false, hostLastSend = 0;
+  var pictEpoch = 0, pictSid = 0, pictPtSeq = 0;
   function hostPCanvas() { return $('[data-hcanvas]'); }
   function hostPCtx() { var cv = hostPCanvas(); return cv ? cv.getContext('2d') : null; }
   function hostPRedraw() {
@@ -2368,8 +2368,8 @@ function pqtMain() {
       ctx.stroke();
     });
   }
-  function hostPClear(bcast) { hostStrokes = []; hostCur = null; hostPRedraw(); if (bcast !== false) send({ t: 'draw', op: 'clear' }); }
-  function hostPUndo() { hostStrokes.pop(); hostCur = null; hostPRedraw(); send({ t: 'draw', op: 'undo' }); }
+  function hostPClear(bcast) { hostStrokes = []; hostCur = null; hostPRedraw(); pictEpoch++; pictSid = 0; pictPtSeq = 0; if (bcast !== false) send({ t: 'draw', op: 'clear', ep: pictEpoch }); }
+  function hostPUndo() { hostStrokes.pop(); hostCur = null; hostPRedraw(); send({ t: 'draw', op: 'undo', ep: pictEpoch, sid: pictSid }); pictSid--; }
   function hostPPoint(e) {
     var cv = hostPCanvas(); if (!cv) return null;
     var r = cv.getBoundingClientRect();
@@ -3233,7 +3233,8 @@ function pqtMain() {
     e.preventDefault(); e.target.setPointerCapture(e.pointerId); hostDrawing = true;
     var p = hostPPoint(e); if (!p) return;
     hostCur = [[p.x, p.y]]; hostPRedraw(); hostLastSend = Date.now();
-    send({ t: 'draw', op: 'start', x: p.x, y: p.y });
+    pictSid++; pictPtSeq = 0;
+    send({ t: 'draw', op: 'start', x: p.x, y: p.y, ep: pictEpoch, sid: pictSid, seq: pictPtSeq });
   }, { passive: false });
   root.addEventListener('pointermove', function (e) {
     if (!hostDrawing || !e.target.hasAttribute('data-hcanvas')) return;
@@ -3243,10 +3244,10 @@ function pqtMain() {
     if (ctx && p0) { ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p.x, p.y); ctx.stroke(); }
     hostCur.push([p.x, p.y]);
     var now = Date.now();
-    if (now - hostLastSend >= 35) { hostLastSend = now; send({ t: 'draw', op: 'pt', x: p.x, y: p.y }); }
+    if (now - hostLastSend >= 35) { hostLastSend = now; pictPtSeq++; send({ t: 'draw', op: 'pt', x: p.x, y: p.y, ep: pictEpoch, sid: pictSid, seq: pictPtSeq }); }
   }, { passive: false });
-  root.addEventListener('pointerup', function (e) { if (!hostDrawing) return; hostDrawing = false; if (hostCur && hostCur.length > 1) hostStrokes.push(hostCur); hostCur = null; send({ t: 'draw', op: 'end' }); });
-  root.addEventListener('pointercancel', function (e) { if (!hostDrawing) return; hostDrawing = false; if (hostCur && hostCur.length > 1) hostStrokes.push(hostCur); hostCur = null; send({ t: 'draw', op: 'end' }); });
+  root.addEventListener('pointerup', function (e) { if (!hostDrawing) return; hostDrawing = false; if (hostCur && hostCur.length > 1) hostStrokes.push(hostCur); hostCur = null; send({ t: 'draw', op: 'end', ep: pictEpoch, sid: pictSid }); });
+  root.addEventListener('pointercancel', function (e) { if (!hostDrawing) return; hostDrawing = false; if (hostCur && hostCur.length > 1) hostStrokes.push(hostCur); hostCur = null; send({ t: 'draw', op: 'end', ep: pictEpoch, sid: pictSid }); });
 
   // every visit starts fresh: a game in progress is autosaved and can be resumed from Saved games
   if (hasGame()) saveGame(H.title, true);
