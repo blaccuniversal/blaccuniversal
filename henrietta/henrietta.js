@@ -81,19 +81,19 @@
     modalBody.innerHTML = html;
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
+    if (letter.id) { try { history.replaceState(null, '', '#' + letter.id); } catch (e) {} }
   }
   function closeLetter() {
     modal.hidden = true;
     document.body.style.overflow = '';
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   }
   modalClose.addEventListener('click', closeLetter);
   modal.addEventListener('click', function (ev) { if (ev.target === modal) closeLetter(); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !modal.hidden) closeLetter(); });
 
-  function letterText(letter) {
-    var out = letter.body.join('\n\n');
-    if (letter.spotify) out += '\n\nSong for this one: https://open.spotify.com/track/' + letter.spotify;
-    return out;
+  function letterUrl(letter) {
+    return location.origin + location.pathname + '#' + letter.id;
   }
   function showTip(text) {
     shareTip.textContent = text;
@@ -105,13 +105,13 @@
   if (shareBtn) {
     shareBtn.addEventListener('click', function () {
       if (!curLetter) return;
-      var text = letterText(curLetter);
+      var url = letterUrl(curLetter);
       if (navigator.share) {
-        navigator.share({ text: text }).catch(function () {});   // user-cancelled shares reject too; nothing to show for those
+        navigator.share({ url: url }).catch(function () {});   // user-cancelled shares reject too; nothing to show for those
         return;
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { showTip('Copied'); }, function () { showTip('Couldn’t copy'); });
+        navigator.clipboard.writeText(url).then(function () { showTip('Link copied'); }, function () { showTip('Couldn’t copy'); });
       } else {
         showTip('Couldn’t copy');
       }
@@ -128,7 +128,16 @@
     gate.hidden = true;
     doc.hidden = false;
     renderList();
-    window.scrollTo(0, 0);
+    var wanted = location.hash.slice(1);
+    var idx = -1;
+    if (wanted) {
+      for (var i = 0; i < letters.length; i++) { if (letters[i].id === wanted) { idx = i; break; } }
+    }
+    if (idx > -1) {
+      openLetter(idx);
+    } else {
+      window.scrollTo(0, 0);
+    }
   }
 
   try {
