@@ -1411,7 +1411,7 @@ function pqtMain() {
   // everything else (teams, scores, round state, saved games) stays shared across modes.
   var CARD_KEYS = ['wordsTxt', 'boardsTxt', 'namesTxt', 'spellTxt', 'writtenTxt', 'rouletteTxt', 'rapidTxt', 'talkTxt', 'alphaTxt', 'pwTxt', 'wheelTxt', 'bmoCat', 'bmoTurns', 'agendaTxt', 'agendaIdx'];
   PARTY_ROUNDS.forEach(function (r) { CARD_KEYS.push(r.key + 'Txt'); });
-  H.mode = (window.PQT_MODE === 'kids' || window.PQT_MODE === 'adult') ? window.PQT_MODE : 'regular';
+  H.mode = (window.PQT_MODE === 'kids' || window.PQT_MODE === 'adult' || window.PQT_MODE === 'party') ? window.PQT_MODE : 'regular';
   // Static copy that says "Teams" is patched once here for Adult 18+, which plays with named
   // individuals (so the host enters player names) rather than teams of several people.
   if (H.mode === 'adult') {
@@ -1427,8 +1427,9 @@ function pqtMain() {
       store('cards_regular', bank);
     }
     CARD_KEYS.forEach(function (k) { H[k] = (bank && bank[k] !== undefined) ? bank[k] : JSON.parse(JSON.stringify(DEF[k])); });
-    // Adult 18+'s first-ever visit on a code starts with ready-made decks for its own rounds.
-    if (!bank && H.mode === 'adult') PARTY_ROUNDS.forEach(function (r) { H[r.key + 'Txt'] = (ADULT_DEFAULTS[r.key] || []).join('\n'); });
+    // Adult 18+'s (and Party's, which plays every round including these) first-ever visit on a
+    // code starts with ready-made decks for the party-style rounds.
+    if (!bank && (H.mode === 'adult' || H.mode === 'party')) PARTY_ROUNDS.forEach(function (r) { H[r.key + 'Txt'] = (ADULT_DEFAULTS[r.key] || []).join('\n'); });
     // One-time content upgrade: codes that seeded Adult before this bigger content pass get the
     // new, larger decks too \u2014 but only for a round a host hasn't touched (still the old starter
     // text, exactly). A round the host has already edited is left alone. A round that's brand new
@@ -1448,10 +1449,11 @@ function pqtMain() {
       store('cards_adult', bank);
     }
   })();
-  (function () { var mb = $('[data-mode-badge]'); if (mb && H.mode !== 'regular') { mb.hidden = false; mb.textContent = H.mode === 'kids' ? 'Kids' : 'Adult 18+'; } })();
-  // Adult mode's Cards tab shows only its own party-round sections; Regular/Kids show the
-  // standard set. Each Cards-tab <details> block is tagged data-cardmode="party" or "std".
-  (function () { var want = H.mode === 'adult' ? 'party' : 'std'; $$('[data-cardmode]').forEach(function (el) { el.hidden = el.getAttribute('data-cardmode') !== want; }); })();
+  (function () { var mb = $('[data-mode-badge]'); if (mb && H.mode !== 'regular') { mb.hidden = false; mb.textContent = H.mode === 'kids' ? 'Kids' : H.mode === 'party' ? 'Party' : 'Adult 18+'; } })();
+  // Adult mode's Cards tab shows only its own party-round sections; Classic/Kids show only the
+  // standard set; Party plays every round, so it shows both. Each Cards-tab <details> block is
+  // tagged data-cardmode="party" or "std".
+  (function () { $$('[data-cardmode]').forEach(function (el) { var tag = el.getAttribute('data-cardmode'); el.hidden = H.mode === 'party' ? false : H.mode === 'adult' ? tag !== 'party' : tag !== 'std'; }); })();
   var WORDS = parseWords(H.wordsTxt), BOARDS = parseBoards(H.boardsTxt);
   var QA = {};
   var PW = [];
@@ -1744,11 +1746,15 @@ function pqtMain() {
   var GNAME = { lyrics: 'Finish The Lyrics', pw: 'Password', race: 'Word Race', nrace: 'Number Race', catchphrase: 'Catchphrase', words: 'All Except These Ones', answers: 'Quests Feud', names: 'Hi, My Name Is…', spell: 'Spelling Bee', written: 'Written Round', roulette: 'Roulette', rapid: 'Rapid Fire', talk: 'Discussion', alpha: 'AlphaSum', star: 'Superstar', bmo: 'Bemaamoo', impostor: 'Impostor', charades: 'Charades', pictionary: 'Pictionary' };
   PARTY_ROUNDS.forEach(function (r) { GNAME[r.key] = r.label; });
   // Adult 18+'s round picker is just its own party-game rounds — Bemaamoo, Spelling Bee and the
-  // rest of the standard list don't belong in an 18+ game night. Regular and Kids are unaffected.
-  // Impostor is bespoke (not a PARTY_ROUNDS card round) but belongs in Adult's list alongside them.
+  // rest of the standard list don't belong in an 18+ game night. Classic and Kids keep the
+  // standard list only. Party is every round the console has, standard and party-style alike —
+  // a full game night in one mode. Impostor is bespoke (not a PARTY_ROUNDS card round) but
+  // belongs in Adult's (and Party's) list alongside them.
   var GORDER = H.mode === 'adult'
     ? PARTY_ROUNDS.map(function (r) { return r.key; }).concat(['impostor', 'charades', 'pictionary']).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); })
-    : Object.keys(GNAME).filter(function (k) { return !PARTY[k] && k !== 'impostor'; }).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); });
+    : H.mode === 'party'
+      ? Object.keys(GNAME).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); })
+      : Object.keys(GNAME).filter(function (k) { return !PARTY[k] && k !== 'impostor'; }).sort(function (a, b) { return GNAME[a].localeCompare(GNAME[b]); });
   function nextPlanned() { return H.round < H.plan.length ? H.plan[H.round] : null; }
   // Written Round / AlphaSum: counts set on the score sheet (and phone results) are added when the round is left, even if "Add" wasn't tapped
   function addPending() {
@@ -2900,7 +2906,7 @@ function pqtMain() {
     else if (b.hasAttribute('data-su-add')) { if (SU.teams.length < MAXT) { var used = SU.teams.map(function (t) { return t.color; }); SU.teams.push({ name: teamDefault(SU.teams.length), color: COLORS.filter(function (c) { return used.indexOf(c) < 0; })[0] || COLORS[0] }); paintSetup(); var ins = $$('[data-su-name]'); ins[ins.length - 1].select(); } }
     else if (d.suDel != null) { if (SU.teams.length > 2) { SU.teams.splice(+d.suDel, 1); paintSetup(); } }
     else if (d.suCol != null) { var tt = SU.teams[+d.suCol], usedC = SU.teams.map(function (x) { return x.color; }), ci = COLORS.indexOf(tt.color); for (var s2 = 1; s2 <= COLORS.length; s2++) { var nc = COLORS[(ci + s2) % COLORS.length]; if (usedC.indexOf(nc) < 0 || s2 === COLORS.length) { tt.color = nc; break; } } paintSetup(); }
-    else if (d.suN) { var nn = Math.max(1, Math.min(12, SU.plan.length + +d.suN)); if (!SU.fresh) nn = Math.max(nn, H.round || 1); var cyc = H.mode === 'adult' ? GORDER : ['words', 'answers', 'names', 'spell', 'written', 'rapid']; while (SU.plan.length < nn) SU.plan.push(cyc[SU.plan.length % cyc.length]); SU.plan.length = nn; paintSetup(); }
+    else if (d.suN) { var nn = Math.max(1, Math.min(12, SU.plan.length + +d.suN)); if (!SU.fresh) nn = Math.max(nn, H.round || 1); var cyc = (H.mode === 'adult' || H.mode === 'party') ? GORDER : ['words', 'answers', 'names', 'spell', 'written', 'rapid']; while (SU.plan.length < nn) SU.plan.push(cyc[SU.plan.length % cyc.length]); SU.plan.length = nn; paintSetup(); }
     else if (b.hasAttribute('data-su-go')) applySetup();
     else if (b.hasAttribute('data-end-go')) { closeSheets(); endGame(); }
     else if (b.hasAttribute('data-end-back')) { closeSheets(); var g2 = pickGap(); if (g2) { var bi = -1; H.teams.forEach(function (t, i) { if (bi < 0 && t.name === g2.behind[0].name) bi = i; }); if (H.qa.bd && !H.qa.bd.adv) H.qa.bd.adv = true; H.qa.turn = bi < 0 ? 0 : bi; } H.tab = 'quiz'; qaBoard(); }

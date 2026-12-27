@@ -1,9 +1,11 @@
-/* PQT host mode picker: Kids / Regular / Adult 18+.
+/* PQT host mode picker: Kids / Classic / Party / Adult 18+.
    Shown every time a host opens /pqt/host/, before the host-code gate. The choice only
    picks which card-bank namespace pqt.js reads/writes (see pqt.js's H.mode and its
    cards_<mode> storage) — the live game itself (teams, scores, rounds, saved games) is
    the same no matter which mode is active. Independent of pqt-gate.js: pqt.js's boot
-   waits for both this and the gate before it loads any state. */
+   waits for both this and the gate before it loads any state.
+   Note: Classic's internal mode value is still 'regular' (only the label changed) so
+   that hosts' existing card banks (stored as cards_regular) keep working unchanged. */
 (function () {
   'use strict';
   if (document.body.dataset.mode !== 'host') { window.PQT_MODE_READY = true; return; }
@@ -25,12 +27,14 @@
       '<p class="eyebrow" style="margin-top:22px">Host console</p>' +
       '<h1 class="pq-gate__title">Who\u2019s playing tonight?</h1>' +
       '<p class="hc-note" style="margin:0 0 4px">Each mode has its own set of cards. You can pick a different one next time you host.</p>' +
-      '<button class="pbtn pbtn--o pbtn--lg pbtn--block" type="button" data-pqm="regular">Regular</button>' +
+      '<button class="pbtn pbtn--o pbtn--lg pbtn--block" type="button" data-pqm="regular">Classic</button>' +
       '<button class="pbtn pbtn--lg pbtn--block" type="button" data-pqm="kids">Kids</button>' +
+      '<button class="pbtn pbtn--lg pbtn--block" type="button" data-pqm="party">Party</button>' +
       '<button class="pbtn pbtn--lg pbtn--block" type="button" data-pqm="adult">Adult 18+</button>' +
       '<a class="pq-gate__back" href="/pqt/">\u2190 Back to PQT</a></div>';
     wrap.querySelector('[data-pqm="regular"]').addEventListener('click', function () { pick('regular'); });
     wrap.querySelector('[data-pqm="kids"]').addEventListener('click', function () { pick('kids'); });
+    wrap.querySelector('[data-pqm="party"]').addEventListener('click', function () { pick('party'); });
     wrap.querySelector('[data-pqm="adult"]').addEventListener('click', renderAdultConfirm);
   }
 
