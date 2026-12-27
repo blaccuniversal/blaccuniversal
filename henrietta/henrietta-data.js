@@ -24,6 +24,7 @@ window.HENRIETTA_LETTERS = [
   {
     id: "letter-02",
     postedAt: "2026-12-27T01:12:00+01:00",
+    spotify: "5Y77SQxEr1eiofPeUTPHxM",
     body: [
       "Heyy mama,",
       "It’s been a minute since I wrote you one of these, so here goes something… Maybe?",
