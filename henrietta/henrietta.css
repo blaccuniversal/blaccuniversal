@@ -30,6 +30,10 @@
 .hn-empty{color:#7a7a7a;font-size:14.5px;padding:22px 2px}
 
 /* ---- open letter (reuses .mk-rel / .mk-rel__c / .mk-rel__x) ---- */
+.hn-share{right:52px}
+.hn-share.is-copied{color:#fff}
+.hn-share__tip{position:absolute;top:54px;right:8px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a7a7a;pointer-events:none;opacity:0;transition:opacity .2s}
+.hn-share__tip.is-on{opacity:1}
 .mk-rel__c--letter{max-width:600px;padding:clamp(34px,6vw,48px) clamp(26px,6vw,46px) 40px}
 .hn-letter__date{display:block;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7a7a7a;margin:0 0 20px}
 .hn-letter__track{margin:0 0 26px}

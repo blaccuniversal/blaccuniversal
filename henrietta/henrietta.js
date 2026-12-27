@@ -62,10 +62,14 @@
   var modal = document.getElementById('hn-modal');
   var modalBody = document.getElementById('hnm-body');
   var modalClose = document.getElementById('hnm-close');
+  var shareBtn = document.getElementById('hnm-share');
+  var shareTip = document.getElementById('hnm-share-tip');
+  var curLetter = null;
 
   function openLetter(i) {
     var letter = letters[i];
     if (!letter) return;
+    curLetter = letter;
     var html = '<span class="hn-letter__date">' + fmtDate(letter.postedAt) + '</span>';
     if (letter.spotify) {
       html += '<div class="hn-letter__track">' +
@@ -85,6 +89,34 @@
   modalClose.addEventListener('click', closeLetter);
   modal.addEventListener('click', function (ev) { if (ev.target === modal) closeLetter(); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !modal.hidden) closeLetter(); });
+
+  function letterText(letter) {
+    var out = letter.body.join('\n\n');
+    if (letter.spotify) out += '\n\nSong for this one: https://open.spotify.com/track/' + letter.spotify;
+    return out;
+  }
+  function showTip(text) {
+    shareTip.textContent = text;
+    shareTip.hidden = false;
+    shareTip.classList.add('is-on');
+    clearTimeout(showTip._t);
+    showTip._t = setTimeout(function () { shareTip.classList.remove('is-on'); setTimeout(function () { shareTip.hidden = true; }, 200); }, 1600);
+  }
+  if (shareBtn) {
+    shareBtn.addEventListener('click', function () {
+      if (!curLetter) return;
+      var text = letterText(curLetter);
+      if (navigator.share) {
+        navigator.share({ text: text }).catch(function () {});   // user-cancelled shares reject too; nothing to show for those
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { showTip('Copied'); }, function () { showTip('Couldn’t copy'); });
+      } else {
+        showTip('Couldn’t copy');
+      }
+    });
+  }
 
   listEl.addEventListener('click', function (ev) {
     var btn = ev.target.closest('[data-letter-index]');
