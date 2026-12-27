@@ -20,5 +20,19 @@ window.HENRIETTA_LETTERS = [
       "You are an amazing woman. You inspire me in more ways than you probably realise. And while you sometimes say I should want to win and achieve things for myself whenever I tell you I’m doing it for us, I want you to understand something. When those victories finally come and sooner than later, it’ll be ours to enjoy, together. We will finally get the rest we deserve, live a little, and just enjoy the goodness, mercy and rewards of God.",
       "I love you more than anything. You are my soulmate, my person, and I honestly can’t wait to spend the rest of my life with you."
     ]
+  },
+  {
+    id: "letter-02",
+    postedAt: "2026-12-27T01:12:00+01:00",
+    body: [
+      "Heyy mama,",
+      "It’s been a minute since I wrote you one of these, so here goes something… Maybe?",
+      "These past few weeks have been electric. We’ve been going strong, and it makes me happy. My mind has wandered a lot less, I’ve felt calmer, and there’s been a certain peace I’ve found myself enjoying. I don’t know if you realise just how much of that has to do with you, so I had to tell you.",
+      "You’ve always been amazing, and honestly, words can’t quite describe it. The little things, our conversations, the inside jokes, the laughter, and how we show up for each other. I appreciate all of it. I appreciate you.",
+      "I love how things have been between us lately. I love that we’re finding our rhythm, even when everything isn’t quite figured out yet. We will be fine.",
+      "I hope you know that I don’t take any of this for granted. None of it, and most certainly not the woman you are.",
+      "If the past few weeks and these holidays are anything to go by, I have even more reasons to look forward to everything ahead of us.",
+      "I love you. More than I probably say, and definitely more than words can explain, and I just hope you know that."
+    ]
   }
 ];
